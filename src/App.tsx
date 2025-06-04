@@ -10,6 +10,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NostrLoginProvider } from '@nostrify/react/login';
 import { AppProvider } from './components/AppProvider';
+import { AnimatedBackground } from './components/AnimatedBackground';
 import AppRouter from './AppRouter';
 
 const queryClient = new QueryClient({
@@ -29,6 +30,7 @@ export function App() {
         <NostrLoginProvider storageKey='nostr:login'>
           <NostrProvider>
               <TooltipProvider>
+                <AnimatedBackground />
                 <Toaster />
                 <Sonner />
                 <Suspense fallback={<div className="bg-black flex items-center justify-center h-screen"><Spinner /></div>}>
