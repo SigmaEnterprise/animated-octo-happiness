@@ -87,7 +87,7 @@ const Index = () => {
 
   return (
     <Layout>
-      <div className="space-y-8 py-8">
+      <div className="space-y-8 py-8 px-4 sm:px-0">
         {/* Hero Section */}
         <div className="text-center space-y-6 sm:space-y-8">
           <div className="space-y-4">

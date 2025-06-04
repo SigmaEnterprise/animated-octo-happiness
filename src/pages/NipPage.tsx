@@ -62,10 +62,12 @@ export default function NipPage({ nipId, isOfficialNip }: NipPageProps) {
   if (!nipId) {
     return (
       <Layout>
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>Invalid NIP identifier</AlertDescription>
-        </Alert>
+        <div className="px-4 sm:px-0">
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>Invalid NIP identifier</AlertDescription>
+          </Alert>
+        </div>
       </Layout>
     );
   }
@@ -83,7 +85,7 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
   if (isLoading) {
     return (
       <Layout>
-        <div className="space-y-4">
+        <div className="space-y-4 px-4 sm:px-0">
           <Button variant="ghost" asChild>
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -91,7 +93,7 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
               <span className="sm:hidden">Back</span>
             </Link>
           </Button>
-          <Card>
+          <Card className="rounded-none sm:rounded-lg mx-0 sm:mx-0">
             <CardHeader>
               <Skeleton className="h-8 w-48" />
               <Skeleton className="h-4 w-24" />
@@ -112,7 +114,7 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
   if (error) {
     return (
       <Layout>
-        <div className="space-y-4">
+        <div className="space-y-4 px-4 sm:px-0">
           <Button variant="ghost" asChild>
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -133,7 +135,7 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
   return (
     <Layout>
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between px-4 sm:px-0">
           <Button variant="ghost" asChild>
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -188,7 +190,7 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
           </TooltipProvider>
         </div>
 
-        <Card className="glass border-primary/20 shadow-lg shadow-primary/5">
+        <Card className="glass border-primary/20 shadow-lg shadow-primary/5 rounded-none sm:rounded-lg mx-0 sm:mx-0">
           <CardHeader className="border-b border-primary/10">
             <div className="flex items-center justify-between">
               <div className="space-y-2">
@@ -301,14 +303,14 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
   if (isLoading) {
     return (
       <Layout>
-        <div className="space-y-4">
+        <div className="space-y-4 px-4 sm:px-0">
           <Button variant="ghost" asChild>
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Home
             </Link>
           </Button>
-          <Card>
+          <Card className="rounded-none sm:rounded-lg mx-0 sm:mx-0">
             <CardHeader>
               <Skeleton className="h-8 w-48" />
               <Skeleton className="h-4 w-24" />
@@ -329,7 +331,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
   if (error) {
     return (
       <Layout>
-        <div className="space-y-4">
+        <div className="space-y-4 px-4 sm:px-0">
           <Button variant="ghost" asChild>
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -350,7 +352,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
   return (
     <Layout>
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between px-4 sm:px-0">
           <Button variant="ghost" asChild>
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -435,7 +437,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
           </TooltipProvider>
         </div>
 
-        <Card className="glass border-accent/20 shadow-lg shadow-accent/5">
+        <Card className="glass border-accent/20 shadow-lg shadow-accent/5 rounded-none sm:rounded-lg mx-0 sm:mx-0">
           <CardHeader className="border-b border-accent/10">
             <div className="flex items-start justify-between">
               <div className="space-y-3 flex-1">

@@ -15,7 +15,7 @@ export function CommentsSection({ naddr }: CommentsSectionProps) {
 
   if (error) {
     return (
-      <Card>
+      <Card className="rounded-none sm:rounded-lg mx-0 sm:mx-0">
         <CardContent className="p-6">
           <div className="text-center text-muted-foreground">
             <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
@@ -28,7 +28,7 @@ export function CommentsSection({ naddr }: CommentsSectionProps) {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="rounded-none sm:rounded-lg mx-0 sm:mx-0">
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
             <MessageSquare className="h-5 w-5" />

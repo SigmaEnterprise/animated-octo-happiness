@@ -114,7 +114,7 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
       
-      <main className="container mx-auto px-4 py-4 sm:py-8 relative overflow-x-hidden flex-1">
+      <main className="container mx-auto px-0 sm:px-4 py-4 sm:py-8 relative overflow-x-hidden flex-1">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none"></div>
         <div className="relative z-10 min-w-0">
           {children}
