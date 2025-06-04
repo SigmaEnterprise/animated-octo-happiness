@@ -1,8 +1,8 @@
-# NIPs on Nostr
+# NostrHub
 
 A website for viewing official Nostr Implementation Possibilities (NIPs) and publishing custom NIPs on the Nostr network.
 
-🌐 **Live Site**: [https://nostrnips.com/](https://nostrnips.com/)
+🌐 **Live Site**: [https://nostrhub.io/](https://nostrhub.io/)
 
 ## Features
 

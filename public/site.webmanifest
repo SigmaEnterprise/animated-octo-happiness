@@ -1,10 +1,10 @@
 {
-  "name": "NIPs on Nostr",
-  "short_name": "NIPs",
+  "name": "NostrHub",
+  "short_name": "NostrHub",
   "description": "Discover and publish Nostr Implementation Possibilities",
   "start_url": "/",
   "scope": "/",
-  "id": "https://nostrnips.com/",
+  "id": "https://nostrhub.io/",
   "display": "standalone",
   "background_color": "#0a0a0f",
   "theme_color": "#8b5cf6",

@@ -29,10 +29,10 @@ export function Footer() {
               to="/naddr1qvzqqqrcvypzqprpljlvcnpnw3pejvkkhrc3y6wvmd7vjuad0fg2ud3dky66gaxaqqxku6tswvkk7m3ddehhxarjqk4nmy"
               className="flex items-center text-muted-foreground hover:text-primary transition-colors duration-300"
             >
-              NIPs on Nostr Spec
+              NostrHub Spec
             </Link>
             <a
-              href="https://gitlab.com/soapbox-pub/nostrnips"
+              href="https://gitlab.com/soapbox-pub/nostrhub"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-muted-foreground hover:text-primary transition-colors duration-300"

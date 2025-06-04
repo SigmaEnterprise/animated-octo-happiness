@@ -30,7 +30,7 @@ export function Layout({ children }: LayoutProps) {
               <div className="absolute inset-0 bg-accent/20 rounded-full blur-xl group-hover:bg-primary/20 transition-colors duration-300"></div>
             </div>
             <div className="flex flex-col">
-              <span className="text-lg sm:text-xl font-bold gradient-text">NIPs on Nostr</span>
+              <span className="text-lg sm:text-xl font-bold gradient-text">NostrHub</span>
               <span className="text-xs text-muted-foreground hidden sm:block">Decentralized Protocol Hub</span>
             </div>
           </Link>

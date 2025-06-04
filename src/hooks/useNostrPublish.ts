@@ -21,7 +21,7 @@ export function useNostrPublish() {
 
         // Add the client tag if it doesn't exist
         if (!tags.some((tag) => tag[0] === "client")) {
-          tags.push(["client", "nostrnips.com"]);
+          tags.push(["client", "nostrhub.io"]);
         }
 
         const event = await user.signer.signEvent({
