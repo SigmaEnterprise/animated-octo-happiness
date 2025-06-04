@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { TestApp } from '@/test/TestApp';
 import NipPage from './NipPage';
 
@@ -103,9 +102,22 @@ describe('NipPage', () => {
     );
 
     expect(screen.getByText('NIP-01')).toBeInTheDocument();
-    expect(screen.getByText('View on GitHub')).toBeInTheDocument();
-    expect(screen.getByText('Fork NIP')).toBeInTheDocument();
-    expect(screen.getByText('Download NIP')).toBeInTheDocument();
+    
+    // Check for the presence of action buttons by their links/functionality
+    const githubLink = screen.getByRole('link', { name: /github/i });
+    expect(githubLink).toHaveAttribute('href', 'https://github.com/nostr-protocol/nips/blob/master/01.md');
+    
+    const forkLink = screen.getByRole('link', { name: /fork/i });
+    expect(forkLink).toHaveAttribute('href', '/create?officialFork=01');
+    
+    // Check for download button by finding a button with download icon
+    const buttons = screen.getAllByRole('button');
+    const downloadButton = buttons.find(button => 
+      button.querySelector('svg') && 
+      button.onclick !== null
+    );
+    expect(downloadButton).toBeInTheDocument();
+    
     expect(screen.getByText('Official Protocol')).toBeInTheDocument();
     expect(screen.getByTestId('official-nip-comments')).toBeInTheDocument();
     expect(screen.getByText('Comments for NIP 01')).toBeInTheDocument();
@@ -135,16 +147,16 @@ describe('NipPage', () => {
     expect(screen.getByText('Fork of')).toBeInTheDocument();
   });
 
-  it('includes fork option in dropdown menu for custom NIPs', () => {
+  it('includes fork option for custom NIPs', () => {
     render(
       <TestApp>
         <NipPage nipId="test-naddr" isOfficialNip={false} />
       </TestApp>
     );
 
-    // The fork option should be in the dropdown menu
-    const forkLinks = screen.getAllByText('Fork NIP');
-    expect(forkLinks.length).toBeGreaterThan(0);
+    // The fork option should be available as a link
+    const forkLink = screen.getByRole('link', { name: /fork/i });
+    expect(forkLink).toHaveAttribute('href', '/create?fork=test-naddr');
   });
 
   it('shows official fork information for NIPs forked from official NIPs', () => {
@@ -159,23 +171,20 @@ describe('NipPage', () => {
     expect(screen.getByText('NIP-01')).toBeInTheDocument();
   });
 
-  it('includes download option in dropdown menu for custom NIPs', async () => {
-    const user = userEvent.setup();
-    
+  it('includes download option for custom NIPs', () => {
     render(
       <TestApp>
         <NipPage nipId="test-naddr" isOfficialNip={false} />
       </TestApp>
     );
 
-    // Find the dropdown trigger by looking for the MoreVertical icon
-    const dropdownTrigger = screen.getByRole('button', { 
-      expanded: false 
-    });
-    await user.click(dropdownTrigger);
-
-    // Check that download option is present
-    expect(screen.getByText('Download NIP')).toBeInTheDocument();
+    // Check that download option is present as a button
+    const buttons = screen.getAllByRole('button');
+    const downloadButton = buttons.find(button => 
+      button.querySelector('svg') && 
+      button.onclick !== null
+    );
+    expect(downloadButton).toBeInTheDocument();
   });
 
   it('download button is clickable for official NIPs', () => {
@@ -185,11 +194,13 @@ describe('NipPage', () => {
       </TestApp>
     );
 
-    // Find and click the download button
-    const downloadButton = screen.getByText('Download NIP');
+    // Find the download button by looking for buttons with click handlers
+    const buttons = screen.getAllByRole('button');
+    const downloadButton = buttons.find(button => 
+      button.querySelector('svg') && 
+      button.onclick !== null
+    );
     expect(downloadButton).toBeInTheDocument();
-    
-    // The button should be clickable (not disabled)
-    expect(downloadButton.closest('button')).not.toBeDisabled();
+    expect(downloadButton).not.toBeDisabled();
   });
 });

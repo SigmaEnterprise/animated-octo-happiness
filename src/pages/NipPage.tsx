@@ -10,13 +10,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useAuthor } from '@/hooks/useAuthor';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCustomNip } from '@/hooks/useCustomNip';
@@ -29,7 +29,6 @@ import {
   Edit,
   ExternalLink,
   GitFork,
-  MoreVertical,
   Trash2,
 } from 'lucide-react';
 import { nip19 } from 'nostr-tools';
@@ -141,34 +140,52 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
               Back to Home
             </Link>
           </Button>
-          <div className="flex gap-2">
-            <Button 
-              variant="outline" 
-              onClick={() => downloadNipAsMarkdown(data!.content, `NIP-${nipNumber}.md`)}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              <span className="hidden sm:inline">Download NIP</span>
-              <span className="sm:hidden">Download</span>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to={`/create?officialFork=${nipNumber}`}>
-                <GitFork className="h-4 w-4 mr-2" />
-                <span className="hidden sm:inline">Fork NIP</span>
-                <span className="sm:hidden">Fork</span>
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <a
-                href={`https://github.com/nostr-protocol/nips/blob/master/${nipNumber}.md`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink className="h-4 w-4 mr-2" />
-                <span className="hidden sm:inline">View on GitHub</span>
-                <span className="sm:hidden">GitHub</span>
-              </a>
-            </Button>
-          </div>
+          <TooltipProvider>
+            <div className="flex gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="icon"
+                    onClick={() => downloadNipAsMarkdown(data!.content, `NIP-${nipNumber}.md`)}
+                  >
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Download</p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="outline" size="icon" asChild>
+                    <Link to={`/create?officialFork=${nipNumber}`}>
+                      <GitFork className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Fork</p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="outline" size="icon" asChild>
+                    <a
+                      href={`https://github.com/nostr-protocol/nips/blob/master/${nipNumber}.md`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>View on GitHub</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </TooltipProvider>
         </div>
 
         <Card className="glass border-primary/20 shadow-lg shadow-primary/5">
@@ -340,53 +357,82 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
               Back to Home
             </Link>
           </Button>
-          <div className="flex items-stretch sm:items-center gap-2 sm:space-x-2">
-            {isOwner ? (
-              <Button asChild size="sm" className="sm:size-default">
-                <Link to={`/edit/${naddr}`}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline">Edit NIP</span>
-                  <span className="sm:hidden">Edit</span>
-                </Link>
-              </Button>
-            ) : (
-              <Button variant="outline" asChild size="sm" className="sm:size-default">
-                <Link to={`/create?fork=${naddr}`}>
-                  <GitFork className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline">Fork NIP</span>
-                  <span className="sm:hidden">Fork</span>
-                </Link>
-              </Button>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem 
-                  onClick={() => downloadNipAsMarkdown(event!.content, 'NIP.md')}
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Download NIP
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setShowSourceDialog(true)}>
-                  <Code className="h-4 w-4 mr-2" />
-                  View Source
-                </DropdownMenuItem>
-                {isOwner && (
-                  <DropdownMenuItem
-                    onClick={() => setDeleteDialogOpen(true)}
-                    className="text-destructive focus:text-destructive"
+          <TooltipProvider>
+            <div className="flex items-center gap-2">
+              {isOwner ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button asChild size="icon">
+                      <Link to={`/edit/${naddr}`}>
+                        <Edit className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Edit NIP</p>
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" asChild size="icon">
+                      <Link to={`/create?fork=${naddr}`}>
+                        <GitFork className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Fork NIP</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="icon"
+                    onClick={() => downloadNipAsMarkdown(event!.content, 'NIP.md')}
                   >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Delete NIP
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Download</p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="icon"
+                    onClick={() => setShowSourceDialog(true)}
+                  >
+                    <Code className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>View Source</p>
+                </TooltipContent>
+              </Tooltip>
+              {isOwner && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setDeleteDialogOpen(true)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Delete NIP</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+            </div>
+          </TooltipProvider>
         </div>
 
         <Card className="glass border-accent/20 shadow-lg shadow-accent/5">
