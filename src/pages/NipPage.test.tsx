@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { TestApp } from '@/test/TestApp';
 import NipPage from './NipPage';
 
@@ -91,8 +92,10 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
+
+
 describe('NipPage', () => {
-  it('renders official NIP with GitHub link and fork button', () => {
+  it('renders official NIP with GitHub link, fork button, and download button', () => {
     render(
       <TestApp>
         <NipPage nipId="01" isOfficialNip={true} />
@@ -102,6 +105,7 @@ describe('NipPage', () => {
     expect(screen.getByText('NIP-01')).toBeInTheDocument();
     expect(screen.getByText('View on GitHub')).toBeInTheDocument();
     expect(screen.getByText('Fork NIP')).toBeInTheDocument();
+    expect(screen.getByText('Download NIP')).toBeInTheDocument();
     expect(screen.getByText('Official Protocol')).toBeInTheDocument();
     expect(screen.getByTestId('official-nip-comments')).toBeInTheDocument();
     expect(screen.getByText('Comments for NIP 01')).toBeInTheDocument();
@@ -153,5 +157,39 @@ describe('NipPage', () => {
     expect(screen.getByRole('heading', { name: 'Test Official Fork NIP' })).toBeInTheDocument();
     expect(screen.getByText('Fork of')).toBeInTheDocument();
     expect(screen.getByText('NIP-01')).toBeInTheDocument();
+  });
+
+  it('includes download option in dropdown menu for custom NIPs', async () => {
+    const user = userEvent.setup();
+    
+    render(
+      <TestApp>
+        <NipPage nipId="test-naddr" isOfficialNip={false} />
+      </TestApp>
+    );
+
+    // Find the dropdown trigger by looking for the MoreVertical icon
+    const dropdownTrigger = screen.getByRole('button', { 
+      expanded: false 
+    });
+    await user.click(dropdownTrigger);
+
+    // Check that download option is present
+    expect(screen.getByText('Download NIP')).toBeInTheDocument();
+  });
+
+  it('download button is clickable for official NIPs', () => {
+    render(
+      <TestApp>
+        <NipPage nipId="01" isOfficialNip={true} />
+      </TestApp>
+    );
+
+    // Find and click the download button
+    const downloadButton = screen.getByText('Download NIP');
+    expect(downloadButton).toBeInTheDocument();
+    
+    // The button should be clickable (not disabled)
+    expect(downloadButton.closest('button')).not.toBeDisabled();
   });
 });

@@ -25,6 +25,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Code,
+  Download,
   Edit,
   ExternalLink,
   GitFork,
@@ -42,6 +43,18 @@ interface NipPageProps {
 
 interface User {
   pubkey: string;
+}
+
+function downloadNipAsMarkdown(content: string, filename: string) {
+  const blob = new Blob([content], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 export default function NipPage({ nipId, isOfficialNip }: NipPageProps) {
@@ -129,6 +142,14 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
             </Link>
           </Button>
           <div className="flex gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => downloadNipAsMarkdown(data!.content, `NIP-${nipNumber}.md`)}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              <span className="hidden sm:inline">Download NIP</span>
+              <span className="sm:hidden">Download</span>
+            </Button>
             <Button variant="outline" asChild>
               <Link to={`/create?officialFork=${nipNumber}`}>
                 <GitFork className="h-4 w-4 mr-2" />
@@ -344,6 +365,12 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem 
+                  onClick={() => downloadNipAsMarkdown(event!.content, `${title.replace(/[^a-zA-Z0-9]/g, '-')}.md`)}
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Download NIP
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setShowSourceDialog(true)}>
                   <Code className="h-4 w-4 mr-2" />
                   View Source
