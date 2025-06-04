@@ -5,4 +5,4 @@ https://nostrproto.com/ https://nostrhub.io/ 301
 https://nostrproto.com/* https://nostrhub.io/:splat 301
 
 # SPA fallback
-/* /index.html 200
+https://nostrhub.io/* /index.html 200
