@@ -1,5 +1,6 @@
 import { CustomNipCard } from '@/components/CustomNipCard';
 import { Layout } from '@/components/Layout';
+import { RelaySelector } from '@/components/RelaySelector';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -259,17 +260,27 @@ const Index = () => {
               filteredCustomNips.map((event) => <CustomNipCard key={event.id} event={event} />)
             ) : recentNips && recentNips.length > 0 && searchTerm ? (
               <div className="col-span-full">
-                <Card>
-                  <CardContent className="p-4 text-center text-muted-foreground">
-                    No custom NIPs found matching your search.
+                <Card className="border-dashed">
+                  <CardContent className="py-12 px-8 text-center">
+                    <div className="max-w-sm mx-auto space-y-6">
+                      <p className="text-muted-foreground">
+                        No results found.
+                      </p>
+                      <RelaySelector className="w-full" />
+                    </div>
                   </CardContent>
                 </Card>
               </div>
             ) : (
               <div className="col-span-full">
-                <Card>
-                  <CardContent className="p-4 text-center text-muted-foreground">
-                    No custom NIPs found. Be the first to create one!
+                <Card className="border-dashed">
+                  <CardContent className="py-12 px-8 text-center">
+                    <div className="max-w-sm mx-auto space-y-6">
+                      <p className="text-muted-foreground">
+                        No custom NIPs found. Try another relay?
+                      </p>
+                      <RelaySelector className="w-full" />
+                    </div>
                   </CardContent>
                 </Card>
               </div>

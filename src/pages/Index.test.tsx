@@ -101,9 +101,7 @@ describe('Index', () => {
       </TestApp>
     );
 
-    expect(
-      screen.getByText('No custom NIPs found. Be the first to create one!')
-    ).toBeInTheDocument();
+    expect(screen.getByText('No custom NIPs found. Try another relay?')).toBeInTheDocument();
   });
 
   it('filters custom NIPs based on search term', () => {
@@ -209,7 +207,7 @@ describe('Index', () => {
     const searchInput = screen.getByPlaceholderText('Search the protocol universe...');
     fireEvent.change(searchInput, { target: { value: 'nonexistent' } });
 
-    expect(screen.getByText('No custom NIPs found matching your search.')).toBeInTheDocument();
+    expect(screen.getByText('No results found.')).toBeInTheDocument();
     expect(screen.queryByText('Test NIP')).not.toBeInTheDocument();
   });
 
