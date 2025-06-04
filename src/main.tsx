@@ -3,9 +3,9 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 
-// Client-side redirect from nostrnips.com to nostrhub.io
-if (window.location.hostname === 'nostrnips.com') {
-  const newUrl = window.location.href.replace('nostrnips.com', 'nostrhub.io');
+// Client-side redirect from nostrnips.com and nostrproto.com to nostrhub.io
+if (window.location.hostname === 'nostrnips.com' || window.location.hostname === 'nostrproto.com') {
+  const newUrl = window.location.href.replace(window.location.hostname, 'nostrhub.io');
   window.location.replace(newUrl);
 }
 
