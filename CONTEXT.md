@@ -9,17 +9,35 @@ This project is a Nostr client application built with React 18.x, TailwindCSS 3.
 - **Vite**: Fast build tool and development server
 - **shadcn/ui**: Unstyled, accessible UI components built with Radix UI and Tailwind
 - **Nostrify**: Nostr protocol framework for Deno and web
-- **React Router**: For client-side routing
+- **React Router**: For client-side routing with BrowserRouter and ScrollToTop functionality
 - **TanStack Query**: For data fetching, caching, and state management
 - **TypeScript**: For type-safe JavaScript development
 
 ## Project Structure
 
 - `/src/components/`: UI components including NostrProvider for Nostr integration
-- `/src/hooks/`: Custom hooks including `useNostr` and `useNostrQuery`
-- `/src/pages/`: Page components used by React Router
+  - `/src/components/ui/`: shadcn/ui components (48+ components available)
+  - `/src/components/auth/`: Authentication-related components (LoginArea, LoginDialog, etc.)
+- `/src/hooks/`: Custom hooks including:
+  - `useNostr`: Core Nostr protocol integration
+  - `useAuthor`: Fetch user profile data by pubkey
+  - `useCurrentUser`: Get currently logged-in user
+  - `useNostrPublish`: Publish events to Nostr
+  - `useUploadFile`: Upload files via Blossom servers
+  - `useAppContext`: Access global app configuration
+  - `useTheme`: Theme management
+  - `useToast`: Toast notifications
+  - `useLocalStorage`: Persistent local storage
+  - `useLoggedInAccounts`: Manage multiple accounts
+  - `useLoginActions`: Authentication actions
+  - `useIsMobile`: Responsive design helper
+- `/src/pages/`: Page components used by React Router (Index, NotFound)
 - `/src/lib/`: Utility functions and shared logic
+- `/src/contexts/`: React context providers (AppContext)
+- `/src/test/`: Testing utilities including TestApp component
 - `/public/`: Static assets
+- `App.tsx`: Main app component with provider setup
+- `AppRouter.tsx`: React Router configuration
 
 ## UI Components
 
@@ -42,7 +60,7 @@ The project uses shadcn/ui components located in `@/components/ui`. These are un
 - **Command**: Command palette for keyboard-first interfaces
 - **ContextMenu**: Right-click menu component
 - **Dialog**: Modal window overlay
-- **Drawer**: Side-sliding panel
+- **Drawer**: Side-sliding panel (using vaul)
 - **DropdownMenu**: Menu that appears from a trigger element
 - **Form**: Form validation and submission handling
 - **HoverCard**: Card that appears when hovering over an element
@@ -64,7 +82,6 @@ The project uses shadcn/ui components located in `@/components/ui`. These are un
 - **Skeleton**: Loading placeholder
 - **Slider**: Input for selecting a value from a range
 - **Sonner**: Toast notification manager
-- **Spinner**: Animated loading spinner
 - **Switch**: Toggle switch control
 - **Table**: Data table with headers and rows
 - **Tabs**: Tabbed interface component
@@ -168,7 +185,7 @@ interface NostrMetadata {
 
 ### The `useNostrPublish` Hook
 
-To publish events, use the `useNostrPublish` hook in this project.
+To publish events, use the `useNostrPublish` hook in this project. This hook automatically adds a "client" tag to published events.
 
 ```tsx
 import { useState } from 'react';
@@ -315,7 +332,7 @@ The `EditProfileForm` component displays just the form. It requires no props, an
 
 ### Uploading Files on Nostr
 
-Use the `useUploadFile` hook to upload files.
+Use the `useUploadFile` hook to upload files. This hook uses Blossom servers for file storage and returns NIP-94 compatible tags.
 
 ```tsx
 import { useUploadFile } from "@/hooks/useUploadFile";
@@ -379,6 +396,33 @@ export function Post(/* ...props */) {
 }
 ```
 
+## App Configuration
+
+The project includes an `AppProvider` that manages global application state including theme and relay configuration. The default configuration includes:
+
+```typescript
+const defaultConfig: AppConfig = {
+  theme: "light",
+  relayUrl: "wss://relay.nostr.band",
+};
+```
+
+Preset relays are available including Ditto, Nostr.Band, Damus, and Primal. The app uses local storage to persist user preferences.
+
+## Routing
+
+The project uses React Router with a centralized routing configuration in `AppRouter.tsx`. To add new routes:
+
+1. Create your page component in `/src/pages/`
+2. Import it in `AppRouter.tsx`
+3. Add the route above the catch-all `*` route:
+
+```tsx
+<Route path="/your-path" element={<YourComponent />} />
+```
+
+The router includes automatic scroll-to-top functionality and a 404 NotFound page for unmatched routes.
+
 ## Development Practices
 
 - Uses React Query for data fetching and caching
@@ -386,7 +430,107 @@ export function Post(/* ...props */) {
 - Implements Path Aliases with `@/` prefix for cleaner imports
 - Uses Vite for fast development and production builds
 - Component-based architecture with React hooks
-- Default connection to multiple Nostr relays for network redundancy
+- Default connection to one Nostr relay for best performance
+- Comprehensive provider setup with NostrLoginProvider, QueryClientProvider, and custom AppProvider
+
+## Loading States
+
+**Use skeleton loading** for structured content (feeds, profiles, forms). **Use spinners** only for buttons or short operations.
+
+```tsx
+// Skeleton example matching component structure
+<Card>
+  <CardHeader>
+    <div className="flex items-center space-x-3">
+      <Skeleton className="h-10 w-10 rounded-full" />
+      <div className="space-y-1">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-3 w-16" />
+      </div>
+    </div>
+  </CardHeader>
+  <CardContent>
+    <div className="space-y-2">
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-4/5" />
+    </div>
+  </CardContent>
+</Card>
+```
+
+## Design Customization
+
+**Tailor the site's look and feel based on the user's specific request.** This includes:
+
+- **Color schemes**: Incorporate the user's color preferences when specified, and choose an appropriate scheme that matches the application's purpose and aesthetic
+- **Typography**: Choose fonts that match the requested aesthetic (modern, elegant, playful, etc.)
+- **Layout**: Follow the requested structure (3-column, sidebar, grid, etc.)
+- **Component styling**: Use appropriate border radius, shadows, and spacing for the desired feel
+- **Interactive elements**: Style buttons, forms, and hover states to match the theme
+
+### Adding Fonts
+
+To add custom fonts, follow these steps:
+
+1. **Install a font package** using the npm_add_package tool:
+   
+   **Any Google Font can be installed** using the @fontsource packages. Examples:
+   - For Inter Variable: `npm_add_package({ name: "@fontsource-variable/inter" })`
+   - For Roboto: `npm_add_package({ name: "@fontsource/roboto" })`
+   - For Outfit Variable: `npm_add_package({ name: "@fontsource-variable/outfit" })`
+   - For Poppins: `npm_add_package({ name: "@fontsource/poppins" })`
+   - For Open Sans: `npm_add_package({ name: "@fontsource/open-sans" })`
+   
+   **Format**: `@fontsource/[font-name]` or `@fontsource-variable/[font-name]` (for variable fonts)
+
+2. **Import the font** in `src/main.tsx`:
+   ```typescript
+   import '@fontsource-variable/inter';
+   ```
+
+3. **Update Tailwind configuration** in `tailwind.config.ts`:
+   ```typescript
+   export default {
+     theme: {
+       extend: {
+         fontFamily: {
+           sans: ['Inter Variable', 'Inter', 'system-ui', 'sans-serif'],
+         },
+       },
+     },
+   }
+   ```
+
+### Recommended Font Choices by Use Case
+
+- **Modern/Clean**: Inter Variable, Outfit Variable, or Manrope
+- **Professional/Corporate**: Roboto, Open Sans, or Source Sans Pro  
+- **Creative/Artistic**: Poppins, Nunito, or Comfortaa
+- **Technical/Code**: JetBrains Mono, Fira Code, or Source Code Pro (for monospace)
+
+### Theme System
+
+The project includes a complete light/dark theme system using CSS custom properties. The theme can be controlled via:
+
+- `useTheme` hook for programmatic theme switching
+- CSS custom properties defined in `src/index.css`
+- Automatic dark mode support with `.dark` class
+
+### Color Scheme Implementation
+
+When users specify color schemes:
+- Update CSS custom properties in `src/index.css` (both `:root` and `.dark` selectors)
+- Use Tailwind's color palette or define custom colors
+- Ensure proper contrast ratios for accessibility
+- Apply colors consistently across components (buttons, links, accents)
+- Test both light and dark mode variants
+
+### Component Styling Patterns
+
+- Use `cn()` utility for conditional class merging
+- Follow shadcn/ui patterns for component variants
+- Implement responsive design with Tailwind breakpoints
+- Add hover and focus states for interactive elements
 
 ## Writing Tests
 
@@ -394,7 +538,13 @@ export function Post(/* ...props */) {
 
 ### Test Setup
 
-Wrap components with the `TestApp` component to provide required context providers:
+The project uses Vitest with jsdom environment and includes comprehensive test setup:
+
+- **Testing Library**: React Testing Library with jest-dom matchers
+- **Test Environment**: jsdom with mocked browser APIs (matchMedia, scrollTo, IntersectionObserver, ResizeObserver)
+- **Test App**: `TestApp` component provides all necessary context providers for testing
+
+The project includes a `TestApp` component that provides all necessary context providers for testing. Wrap components with this component to provide required context providers:
 
 ```tsx
 import { describe, it, expect } from 'vitest';
