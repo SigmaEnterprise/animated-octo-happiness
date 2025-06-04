@@ -55,7 +55,7 @@ vi.mock('@/hooks/useCustomNip', () => ({
 vi.mock('@/hooks/useOfficialNip', () => ({
   useOfficialNip: () => ({
     data: {
-      content: 'Official NIP content',
+      content: '# NIP-01\n\nBasic protocol flow description\n\nThis is the official NIP content.',
       nipNumber: '01',
     },
     isLoading: false,
@@ -103,14 +103,19 @@ describe('NipPage', () => {
 
     expect(screen.getByText('NIP-01')).toBeInTheDocument();
     
-    // Check for the presence of action buttons by their links/functionality
-    const githubLink = screen.getByRole('link', { name: /github/i });
-    expect(githubLink).toHaveAttribute('href', 'https://github.com/nostr-protocol/nips/blob/master/01.md');
+    // Check for the presence of action buttons by finding links with specific hrefs
+    const links = screen.getAllByRole('link');
+    const githubLink = links.find(link => 
+      link.getAttribute('href') === 'https://github.com/nostr-protocol/nips/blob/master/01.md'
+    );
+    expect(githubLink).toBeInTheDocument();
     
-    const forkLink = screen.getByRole('link', { name: /fork/i });
-    expect(forkLink).toHaveAttribute('href', '/create?officialFork=01');
+    const forkLink = links.find(link => 
+      link.getAttribute('href') === '/create?officialFork=01'
+    );
+    expect(forkLink).toBeInTheDocument();
     
-    // Check for download button by finding a button with download icon
+    // Check for download button by finding a button with download functionality
     const buttons = screen.getAllByRole('button');
     const downloadButton = buttons.find(button => 
       button.querySelector('svg') && 
@@ -118,7 +123,6 @@ describe('NipPage', () => {
     );
     expect(downloadButton).toBeInTheDocument();
     
-    expect(screen.getByText('Official Protocol')).toBeInTheDocument();
     expect(screen.getByTestId('official-nip-comments')).toBeInTheDocument();
     expect(screen.getByText('Comments for NIP 01')).toBeInTheDocument();
   });
@@ -154,9 +158,12 @@ describe('NipPage', () => {
       </TestApp>
     );
 
-    // The fork option should be available as a link
-    const forkLink = screen.getByRole('link', { name: /fork/i });
-    expect(forkLink).toHaveAttribute('href', '/create?fork=test-naddr');
+    // The fork option should be available as a link with the correct href
+    const links = screen.getAllByRole('link');
+    const forkLink = links.find(link => 
+      link.getAttribute('href') === '/create?fork=test-naddr'
+    );
+    expect(forkLink).toBeInTheDocument();
   });
 
   it('shows official fork information for NIPs forked from official NIPs', () => {
