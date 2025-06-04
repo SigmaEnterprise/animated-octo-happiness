@@ -366,7 +366,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem 
-                  onClick={() => downloadNipAsMarkdown(event!.content, `${title.replace(/[^a-zA-Z0-9]/g, '-')}.md`)}
+                  onClick={() => downloadNipAsMarkdown(event!.content, 'NIP.md')}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Download NIP
