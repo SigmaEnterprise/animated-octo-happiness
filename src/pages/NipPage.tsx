@@ -86,10 +86,10 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
     return (
       <Layout>
         <div className="space-y-4 px-4 sm:px-0">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="p-0">
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              <span className="hidden sm:inline">Back to Home</span>
+              <span className="hidden sm:inline">Home</span>
               <span className="sm:hidden">Back</span>
             </Link>
           </Button>
@@ -115,10 +115,10 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
     return (
       <Layout>
         <div className="space-y-4 px-4 sm:px-0">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="p-0">
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
+              Home
             </Link>
           </Button>
           <Alert variant="destructive">
@@ -136,10 +136,10 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
     <Layout>
       <div className="space-y-4">
         <div className="flex items-center justify-between px-4 sm:px-0">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="p-0">
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
+              Home
             </Link>
           </Button>
           <TooltipProvider>
@@ -191,18 +191,6 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
         </div>
 
         <Card className="glass border-primary/20 shadow-lg shadow-primary/5 rounded-none sm:rounded-lg mx-0 sm:mx-0">
-          <CardHeader className="border-b border-primary/10">
-            <div className="flex items-center justify-between">
-              <div className="space-y-2">
-                <CardTitle className="text-2xl sm:text-3xl gradient-text">
-                  NIP-{nipNumber}
-                </CardTitle>
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
-                  Official Protocol
-                </Badge>
-              </div>
-            </div>
-          </CardHeader>
           <CardContent className="p-4 sm:p-8">
             <MarkdownRenderer content={data!.content} />
           </CardContent>
@@ -304,10 +292,10 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
     return (
       <Layout>
         <div className="space-y-4 px-4 sm:px-0">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="p-0">
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
+              Home
             </Link>
           </Button>
           <Card className="rounded-none sm:rounded-lg mx-0 sm:mx-0">
@@ -332,10 +320,10 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
     return (
       <Layout>
         <div className="space-y-4 px-4 sm:px-0">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="p-0">
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
+              Home
             </Link>
           </Button>
           <Alert variant="destructive">
@@ -353,10 +341,10 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
     <Layout>
       <div className="space-y-4">
         <div className="flex items-center justify-between px-4 sm:px-0">
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="p-0">
             <Link to="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
+              Home
             </Link>
           </Button>
           <TooltipProvider>
