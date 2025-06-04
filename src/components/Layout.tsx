@@ -31,7 +31,6 @@ export function Layout({ children }: LayoutProps) {
             </div>
             <div className="flex flex-col">
               <span className="text-lg sm:text-xl font-bold gradient-text">NostrHub</span>
-              <span className="text-xs text-muted-foreground hidden sm:block">Decentralized Nostr Protocol</span>
             </div>
           </Link>
           
