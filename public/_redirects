@@ -1,1 +1,6 @@
+# SPA fallback
 /* /index.html 200
+
+# Domain redirects
+https://nostrnips.com/* https://nostrhub.io/:splat 301!
+https://nostrproto.com/* https://nostrhub.io/:splat 301!
