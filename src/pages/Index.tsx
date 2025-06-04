@@ -101,7 +101,7 @@ const Index = () => {
                 className="text-primary font-semibold"
                 target="_blank"
               >
-                Official NIPs
+                NIPs
               </a>{' '}
               and publish your own
               <Link
@@ -136,7 +136,7 @@ const Index = () => {
               <div className="p-2 rounded-lg bg-accent/10 border border-accent/20 flex-shrink-0">
                 <BookOpen className="h-5 w-5 sm:h-6 sm:w-6 text-accent" />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold gradient-text">Official NIPs</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold gradient-text">NIPs</h2>
             </div>
           </div>
 
@@ -158,7 +158,7 @@ const Index = () => {
               <CardContent className="p-4 text-center text-muted-foreground">
                 <div className="flex items-center justify-center space-x-2 text-destructive">
                   <AlertTriangle className="h-4 w-4" />
-                  <span>Failed to load official NIPs</span>
+                  <span>Failed to load NIPs</span>
                 </div>
               </CardContent>
             </Card>
