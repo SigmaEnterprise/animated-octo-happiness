@@ -8,7 +8,7 @@ import type { CarouselApi } from '@/components/ui/carousel';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useOfficialNips } from '@/hooks/useOfficialNips';
+import { OfficialNip, useOfficialNips } from '@/hooks/useOfficialNips';
 import { useRecentCustomNips } from '@/hooks/useRecentCustomNips';
 import { AlertTriangle, BookOpen, Plus, Search, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -25,14 +25,15 @@ const Index = () => {
     error: officialNipsError,
   } = useOfficialNips();
 
-  const filteredOfficialNips = (officialNips || []).filter((nip) => {
+  const filteredOfficialNips = ((officialNips || []) as OfficialNip[]).filter((nip) => {
     const nipIdentifier = `NIP-${nip.number}`;
     const normalizedNip = nipIdentifier.toLowerCase().replace('-', '');
     const normalizedSearch = searchTerm.toLowerCase().replace('-', '');
 
     return (
       normalizedNip.includes(normalizedSearch) ||
-      nip.title.toLowerCase().includes(searchTerm.toLowerCase())
+      nip.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      nip.eventKinds?.some((eventKind) => eventKind.kind.toLowerCase() === searchTerm.toLowerCase())
     );
   });
 
@@ -183,15 +184,36 @@ const Index = () => {
                     >
                       <Link to={`/${nip.number}`} className="block h-full">
                         <Card className="glass border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 group h-full">
-                          <CardContent className="p-4">
+                          <CardContent className="p-4 flex flex-col justify-between h-full">
                             <div className="flex flex-col justify-between h-full">
-                              <div className="space-y-1 flex-1">
+                              <div>
                                 <h3 className="font-semibold text-primary group-hover:text-accent transition-colors">
                                   NIP-{nip.number}
                                 </h3>
                                 <p className="text-sm text-muted-foreground group-hover:text-foreground/80 transition-colors line-clamp-2">
                                   {nip.title}
                                 </p>
+                                {nip.eventKinds && nip.eventKinds.length > 0 && (
+                                  <div className="flex items-center flex-wrap gap-1 mt-2">
+                                    <span className="text-xs text-muted-foreground flex-shrink-0">
+                                      Kinds:
+                                    </span>
+                                    {nip.eventKinds.slice(0, 2).map((eventKind) => (
+                                      <Badge
+                                        key={eventKind.kind}
+                                        variant="secondary"
+                                        className="text-xs bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 transition-colors cursor-pointer"
+                                      >
+                                        {eventKind.kind}
+                                      </Badge>
+                                    ))}
+                                    {nip.eventKinds.length > 2 && (
+                                      <span className="text-xs text-muted-foreground">
+                                        +{nip.eventKinds.length - 2} more
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
                               </div>
                               <div className="flex flex-wrap gap-1 mt-3">
                                 <Badge
@@ -263,9 +285,7 @@ const Index = () => {
                 <Card className="border-dashed">
                   <CardContent className="py-12 px-8 text-center">
                     <div className="max-w-sm mx-auto space-y-6">
-                      <p className="text-muted-foreground">
-                        No results found.
-                      </p>
+                      <p className="text-muted-foreground">No results found.</p>
                       <RelaySelector className="w-full" />
                     </div>
                   </CardContent>
