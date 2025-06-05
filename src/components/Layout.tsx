@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LoginArea } from "@/components/auth/LoginArea";
 import { Footer } from "@/components/Footer";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Plus, User, Zap, Menu, Bell } from "lucide-react";
 import { NotificationCounter } from "@/components/NotificationCounter";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -56,6 +57,7 @@ export function Layout({ children }: LayoutProps) {
                   <NotificationCounter />
                 </Link>
               </Button>
+              <ThemeToggle className="ml-2" />
               <div className="ml-4">
                 <LoginArea />
               </div>
@@ -65,6 +67,7 @@ export function Layout({ children }: LayoutProps) {
           {/* Mobile Navigation */}
           {isMobile && (
             <div className="flex items-center space-x-2">
+              <ThemeToggle />
               <div className="flex-shrink-0">
                 <LoginArea />
               </div>
@@ -108,9 +111,9 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
       
-      <main className="container mx-auto px-0 sm:px-4 py-4 sm:py-8 relative overflow-x-hidden flex-1">
+      <main className="relative flex-1">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none"></div>
-        <div className="relative z-10 min-w-0">
+        <div className="container px-0 sm:px-4 py-4 sm:py-8 relative z-10 min-w-0">
           {children}
         </div>
       </main>

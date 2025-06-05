@@ -3,6 +3,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 interface AppConfig {
   /** Selected relay URL */
   relayUrl: string;
+  /** Theme preference */
+  theme: 'light' | 'dark';
 }
 
 interface RelayInfo {
@@ -23,6 +25,7 @@ export const RELAY_OPTIONS: RelayInfo[] = [
 // Default application configuration
 const DEFAULT_CONFIG: AppConfig = {
   relayUrl: 'wss://relay.nostr.band',
+  theme: 'dark',
 };
 
 interface AppContextType {
@@ -68,6 +71,16 @@ export function AppProvider({ children }: AppProviderProps) {
     }
   }, [config]);
 
+  // Apply theme to document root
+  useEffect(() => {
+    const root = document.documentElement;
+    if (config.theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [config.theme]);
+
   // Generic config updater
   const updateConfig = <K extends keyof AppConfig>(key: K, value: AppConfig[K]) => {
     setConfig(prev => ({ ...prev, [key]: value }));
@@ -92,4 +105,26 @@ export function useAppConfig() {
     throw new Error('useAppConfig must be used within an AppProvider');
   }
   return context;
+}
+
+/**
+ * Hook to access and control theme
+ * @returns Theme utilities
+ */
+export function useTheme() {
+  const { config, updateConfig } = useAppConfig();
+  
+  const setTheme = (theme: 'light' | 'dark') => {
+    updateConfig('theme', theme);
+  };
+  
+  const toggleTheme = () => {
+    setTheme(config.theme === 'light' ? 'dark' : 'light');
+  };
+  
+  return {
+    theme: config.theme,
+    setTheme,
+    toggleTheme,
+  };
 }
