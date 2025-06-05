@@ -302,4 +302,57 @@ describe('Index', () => {
     expect(screen.queryByText('NIP-B0')).not.toBeInTheDocument();
     expect(screen.queryByText('NIP-29')).not.toBeInTheDocument();
   });
+
+  it('filters official NIPs based on event kinds', () => {
+    mockUseOfficialNips.mockReturnValue({
+      data: [
+        {
+          number: '01',
+          title: 'Basic protocol flow description',
+          deprecated: false,
+          eventKinds: [
+            { kind: '1', description: 'Text note' },
+            { kind: '2', description: 'Recommend relay' },
+          ],
+        },
+        {
+          number: '42',
+          title: 'Custom event kinds',
+          deprecated: false,
+          eventKinds: [{ kind: '42', description: 'Custom event' }],
+        },
+        {
+          number: '29',
+          title: 'Relay Information Document',
+          deprecated: false,
+          eventKinds: [{ kind: '10002', description: 'Relay list' }],
+        },
+      ],
+      isLoading: false,
+      error: null,
+    });
+
+    mockUseRecentCustomNips.mockReturnValue({
+      data: [],
+      isLoading: false,
+    });
+
+    render(
+      <TestApp>
+        <Index />
+      </TestApp>
+    );
+
+    const searchInput = screen.getByPlaceholderText('Search the protocol universe...');
+
+    // Test searching by kind number
+    fireEvent.change(searchInput, { target: { value: '1' } });
+    expect(screen.getByText('NIP-01')).toBeInTheDocument();
+    expect(screen.queryByText('NIP-42')).not.toBeInTheDocument();
+    expect(screen.queryByText('NIP-29')).not.toBeInTheDocument();
+
+    // Test searching with non-existent kind
+    fireEvent.change(searchInput, { target: { value: '99999' } });
+    expect(screen.getByText('No NIPs found matching your search.')).toBeInTheDocument();
+  });
 });
