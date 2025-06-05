@@ -1,5 +1,7 @@
 /* Syntax highlighting for code blocks - dark theme */
 @import 'highlight.js/styles/github-dark.css';
+/* Syntax highlighting for code blocks - light theme */
+@import 'highlight.js/styles/github.css';
 
 @tailwind base;
 @tailwind components;
@@ -7,24 +9,24 @@
 
 @layer base {
   :root {
-    /* Futuristic purple/cyan theme */
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    /* Light theme - clean and modern */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
 
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
 
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
 
     --primary: 263 70% 50%;
     --primary-foreground: 0 0% 98%;
 
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
 
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
 
     --accent: 180 100% 50%;
     --accent-foreground: 240 10% 3.9%;
@@ -32,24 +34,24 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
     --ring: 263 70% 50%;
 
     --radius: 0.75rem;
 
-    /* Gradient colors */
+    /* Gradient colors for light theme */
     --gradient-from: 263 70% 50%;
     --gradient-via: 280 100% 70%;
     --gradient-to: 180 100% 50%;
 
-    --sidebar-background: 240 10% 3.9%;
-    --sidebar-foreground: 0 0% 98%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.9% 10%;
     --sidebar-primary: 263 70% 50%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 240 5.9% 90%;
     --sidebar-ring: 263 70% 50%;
   }
 
@@ -105,13 +107,25 @@
 
   body {
     @apply bg-background text-foreground;
+    background-attachment: fixed;
+    overflow-x: hidden;
+    min-width: 320px; /* Minimum mobile width */
+  }
+
+  /* Light theme background */
+  body:not(.dark) {
+    background-image: 
+      radial-gradient(at 40% 20%, hsl(var(--gradient-from) / 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsl(var(--gradient-via) / 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsl(var(--gradient-to) / 0.1) 0px, transparent 50%);
+  }
+
+  /* Dark theme background */
+  .dark body {
     background-image: 
       radial-gradient(at 40% 20%, hsl(var(--gradient-from)) 0px, transparent 50%),
       radial-gradient(at 80% 0%, hsl(var(--gradient-via)) 0px, transparent 50%),
       radial-gradient(at 0% 50%, hsl(var(--gradient-to)) 0px, transparent 50%);
-    background-attachment: fixed;
-    overflow-x: hidden;
-    min-width: 320px; /* Minimum mobile width */
   }
 
   /* Prevent horizontal scroll on mobile */
@@ -273,39 +287,77 @@
     color: hsl(var(--foreground)) !important;
   }
 
-  .hljs-keyword,
-  .hljs-selector-tag,
-  .hljs-literal,
-  .hljs-section,
-  .hljs-link {
+  /* Dark theme syntax highlighting */
+  .dark .hljs-keyword,
+  .dark .hljs-selector-tag,
+  .dark .hljs-literal,
+  .dark .hljs-section,
+  .dark .hljs-link {
     color: hsl(var(--primary)) !important;
   }
 
-  .hljs-string,
-  .hljs-title,
-  .hljs-name,
-  .hljs-type,
-  .hljs-attribute,
-  .hljs-symbol,
-  .hljs-bullet,
-  .hljs-addition,
-  .hljs-variable,
-  .hljs-template-tag,
-  .hljs-template-variable {
+  .dark .hljs-string,
+  .dark .hljs-title,
+  .dark .hljs-name,
+  .dark .hljs-type,
+  .dark .hljs-attribute,
+  .dark .hljs-symbol,
+  .dark .hljs-bullet,
+  .dark .hljs-addition,
+  .dark .hljs-variable,
+  .dark .hljs-template-tag,
+  .dark .hljs-template-variable {
     color: hsl(var(--accent)) !important;
   }
 
-  .hljs-comment,
-  .hljs-quote,
-  .hljs-deletion,
-  .hljs-meta {
+  .dark .hljs-comment,
+  .dark .hljs-quote,
+  .dark .hljs-deletion,
+  .dark .hljs-meta {
     color: hsl(var(--muted-foreground)) !important;
   }
 
-  .hljs-number,
-  .hljs-regexp,
-  .hljs-built_in,
-  .hljs-builtin-name {
+  .dark .hljs-number,
+  .dark .hljs-regexp,
+  .dark .hljs-built_in,
+  .dark .hljs-builtin-name {
+    color: hsl(var(--primary) / 0.8) !important;
+  }
+
+  /* Light theme syntax highlighting */
+  :not(.dark) .hljs-keyword,
+  :not(.dark) .hljs-selector-tag,
+  :not(.dark) .hljs-literal,
+  :not(.dark) .hljs-section,
+  :not(.dark) .hljs-link {
+    color: hsl(var(--primary)) !important;
+  }
+
+  :not(.dark) .hljs-string,
+  :not(.dark) .hljs-title,
+  :not(.dark) .hljs-name,
+  :not(.dark) .hljs-type,
+  :not(.dark) .hljs-attribute,
+  :not(.dark) .hljs-symbol,
+  :not(.dark) .hljs-bullet,
+  :not(.dark) .hljs-addition,
+  :not(.dark) .hljs-variable,
+  :not(.dark) .hljs-template-tag,
+  :not(.dark) .hljs-template-variable {
+    color: hsl(var(--accent)) !important;
+  }
+
+  :not(.dark) .hljs-comment,
+  :not(.dark) .hljs-quote,
+  :not(.dark) .hljs-deletion,
+  :not(.dark) .hljs-meta {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  :not(.dark) .hljs-number,
+  :not(.dark) .hljs-regexp,
+  :not(.dark) .hljs-built_in,
+  :not(.dark) .hljs-builtin-name {
     color: hsl(var(--primary) / 0.8) !important;
   }
 }
