@@ -15,12 +15,14 @@ interface RelayInfo {
 // Available relay options
 export const RELAY_OPTIONS: RelayInfo[] = [
   { url: 'wss://ditto.pub/relay', name: 'Ditto' },
-  { url: 'wss://relay.wikifreedia.xyz', name: 'Wikifreedia' },
+  { url: 'wss://relay.nostr.band', name: 'Nostr.Band' },
+  { url: 'wss://relay.damus.io', name: 'Damus' },
+  { url: 'wss://relay.primal.net', name: 'Primal' },
 ];
 
 // Default application configuration
 const DEFAULT_CONFIG: AppConfig = {
-  relayUrl: 'wss://ditto.pub/relay',
+  relayUrl: 'wss://relay.nostr.band',
 };
 
 interface AppContextType {
