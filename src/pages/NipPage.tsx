@@ -5,6 +5,7 @@ import { Layout } from '@/components/Layout';
 import { LikeButton } from '@/components/LikeButton';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { OfficialNipCommentsSection } from '@/components/OfficialNipCommentsSection';
+import { ZapCustomNip } from '@/components/ZapCustomNip';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -499,6 +500,9 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
             <MarkdownRenderer content={event!.content} />
           </CardContent>
         </Card>
+
+        {/* Zap Section */}
+        <ZapCustomNip event={event!} />
 
         {/* Comments Section */}
         <CommentsSection naddr={naddr} />
