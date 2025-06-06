@@ -7,7 +7,7 @@ import { nip19 } from 'nostr-tools';
 import { NostrEvent } from '@/types/nostr';
 import { genUserName } from '@/lib/genUserName';
 import { GitFork } from 'lucide-react';
-import { ZapCustomNipCompact } from '@/components/ZapCustomNip';
+
 
 /**
  * Extracts the first paragraph from markdown/text content, skipping headers and other elements
@@ -139,9 +139,7 @@ export function CustomNipCard({
                     Fork
                   </Badge>
                 )}
-                <div onClick={(e) => e.stopPropagation()}>
-                  <ZapCustomNipCompact event={event} />
-                </div>
+
                 {actions && (
                   <div onClick={(e) => e.stopPropagation()}>
                     {actions}
