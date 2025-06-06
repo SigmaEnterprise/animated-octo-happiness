@@ -62,7 +62,7 @@ export function useZap() {
       const zapRequestEvent = nip57.makeZapRequest(zapRequestParams);
 
       // Handle addressable events (eventCoordinate) manually since nip57 expects event object
-      if (eventCoordinate && !eventId) {
+      if (eventCoordinate) {
         zapRequestEvent.tags.push(['a', eventCoordinate]);
       }
 

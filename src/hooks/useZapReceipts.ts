@@ -14,14 +14,13 @@ interface ZapReceipt {
 interface UseZapReceiptsOptions {
   eventId?: string;
   pubkey?: string;
-  eventCoordinate?: string;
 }
 
-export function useZapReceipts({ eventId, pubkey, eventCoordinate }: UseZapReceiptsOptions) {
+export function useZapReceipts({ eventId, pubkey }: UseZapReceiptsOptions) {
   const { nostr } = useNostr();
 
   return useQuery({
-    queryKey: ['zapReceipts', eventId, pubkey, eventCoordinate],
+    queryKey: ['zapReceipts', eventId, pubkey],
     queryFn: async ({ signal }) => {
       const filters: Array<{ kinds: number[]; '#e'?: string[]; '#p'?: string[]; '#a'?: string[] }> = [];
 
@@ -31,10 +30,6 @@ export function useZapReceipts({ eventId, pubkey, eventCoordinate }: UseZapRecei
 
       if (pubkey) {
         filters.push({ kinds: [9735], '#p': [pubkey] });
-      }
-
-      if (eventCoordinate) {
-        filters.push({ kinds: [9735], '#a': [eventCoordinate] });
       }
 
       if (filters.length === 0) {
@@ -92,10 +87,15 @@ export function useZapReceipts({ eventId, pubkey, eventCoordinate }: UseZapRecei
         }
       }
 
+      // Deduplicate zap receipts by event ID (in case same receipt has both e and a tags)
+      const uniqueZapReceipts = zapReceipts.filter((receipt, index, array) => 
+        array.findIndex(r => r.event.id === receipt.event.id) === index
+      );
+
       // Sort by amount (highest first)
-      return zapReceipts.sort((a, b) => b.amount - a.amount);
+      return uniqueZapReceipts.sort((a, b) => b.amount - a.amount);
     },
-    enabled: !!(eventId || pubkey || eventCoordinate),
+    enabled: !!(eventId || pubkey),
   });
 }
 
@@ -105,8 +105,4 @@ export function useZapReceiptsForEvent(eventId: string) {
 
 export function useZapReceiptsForPubkey(pubkey: string) {
   return useZapReceipts({ pubkey });
-}
-
-export function useZapReceiptsForCoordinate(eventCoordinate: string) {
-  return useZapReceipts({ eventCoordinate });
 }

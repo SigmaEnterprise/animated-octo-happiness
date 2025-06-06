@@ -95,7 +95,6 @@ function ZapReceiptSkeleton() {
 export function ZapReceipts({
   eventId,
   pubkey,
-  eventCoordinate,
   className,
   showTotal = true,
   maxDisplay = 5,
@@ -103,7 +102,6 @@ export function ZapReceipts({
   const { data: zapReceipts, isLoading, error } = useZapReceipts({
     eventId,
     pubkey,
-    eventCoordinate,
   });
 
   if (error) {

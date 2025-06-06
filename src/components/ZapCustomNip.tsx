@@ -22,6 +22,7 @@ export function ZapCustomNip({ event, className }: ZapCustomNipProps) {
           <CardTitle className="text-lg">Support this NIP</CardTitle>
           <ZapButton
             recipientPubkey={event.pubkey}
+            eventId={event.id}
             eventCoordinate={eventCoordinate}
             variant="default"
             size="sm"
@@ -37,6 +38,7 @@ export function ZapCustomNip({ event, className }: ZapCustomNipProps) {
         <Separator />
         
         <ZapReceipts
+          eventId={event.id}
           eventCoordinate={eventCoordinate}
           maxDisplay={3}
         />
@@ -54,6 +56,7 @@ export function ZapCustomNipCompact({ event }: { event: NostrEvent }) {
     <div className="flex items-center gap-2">
       <ZapButton
         recipientPubkey={event.pubkey}
+        eventId={event.id}
         eventCoordinate={eventCoordinate}
         variant="ghost"
         size="icon"
