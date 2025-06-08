@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { LoginArea } from "@/components/auth/LoginArea";
 import { Footer } from "@/components/Footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Plus, User, Zap, Menu, Bell } from "lucide-react";
+import { Plus, User, Zap, Menu, Bell, Smartphone } from "lucide-react";
 import { NotificationCounter } from "@/components/NotificationCounter";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
@@ -51,6 +51,12 @@ export function Layout({ children }: LayoutProps) {
                 </Link>
               </Button>
               <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                <Link to="/apps">
+                  <Smartphone className="h-4 w-4 mr-2" />
+                  Apps
+                </Link>
+              </Button>
+              <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
                 <Link to="/notifications" className="relative">
                   <Bell className="h-4 w-4 mr-2" />
                   Notifications
@@ -94,6 +100,12 @@ export function Layout({ children }: LayoutProps) {
                       <Link to="/my-nips">
                         <User className="h-4 w-4 mr-3" />
                         My NIPs
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                      <Link to="/apps">
+                        <Smartphone className="h-4 w-4 mr-3" />
+                        Apps
                       </Link>
                     </Button>
                     <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">

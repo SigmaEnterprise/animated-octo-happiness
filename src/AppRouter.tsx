@@ -9,6 +9,7 @@ import MyNipsPage from "./pages/MyNipsPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import KindPage from "./pages/KindPage";
 import Nip19Page from "./pages/Nip19Page";
+import AppsPage from "./pages/AppsPage";
 import NotFound from "./pages/NotFound";
 
 export function AppRouter() {
@@ -22,6 +23,7 @@ export function AppRouter() {
         <Route path="/edit/:naddr" element={<EditNipPage />} />
         <Route path="/my-nips" element={<MyNipsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/apps" element={<AppsPage />} />
         <Route path="/kind/:k" element={<KindPage />} />
         <Route path="/:nip19" element={<Nip19Page />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
