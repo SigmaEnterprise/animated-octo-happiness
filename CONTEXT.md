@@ -97,6 +97,101 @@ These components follow a consistent pattern using React's `forwardRef` and use 
 
 This project comes with custom hooks for querying and publishing events on the Nostr network.
 
+### Nostr Implementation Guidelines
+
+- Before implementing features on Nostr, use the `read_nips_index` tool to see what kinds are currently in use across all NIPs.
+- If any existing kind or NIP might offer the required functionality, use the `read_nip` tool to investigate. Several NIPs may need to be read before making a decision.
+- If there are no existing suitable kinds, new kind numbers can be generated with the `generate_kind` tool.
+
+Knowing when to create a new kind versus reusing an existing kind requires careful judgement. Introducing new kinds means the project won't be interoperable with existing clients. But deviating too far from the schema of a particular kind can cause different interoperability issues.
+
+#### Choosing Between Existing NIPs and Custom Kinds
+
+When implementing features that could use existing NIPs, follow this decision framework:
+
+1. **Prioritize Existing NIPs**: Always prefer extending or using existing NIPs over creating custom kinds, even if they require minor compromises in functionality.
+
+2. **Interoperability vs. Perfect Fit**: Consider the trade-off between:
+   - **Interoperability**: Using existing kinds means compatibility with other Nostr clients
+   - **Perfect Schema**: Custom kinds allow perfect data modeling but create ecosystem fragmentation
+
+3. **Extension Strategy**: When existing NIPs are close but not perfect:
+   - Use the existing kind as the base
+   - Add domain-specific tags for additional metadata
+   - Document the extensions in `NIP.md`
+
+4. **When to Create Custom Kinds**:
+   - No existing NIP covers the core functionality
+   - The data structure is fundamentally different from existing patterns
+   - The use case requires different storage characteristics (regular vs replaceable vs addressable)
+
+**Example Decision Process**:
+```
+Need: Equipment marketplace for farmers
+Options:
+1. NIP-15 (Marketplace) - Too structured for peer-to-peer sales
+2. NIP-99 (Classified Listings) - Good fit, can extend with farming tags
+3. Custom kind - Perfect fit but no interoperability
+
+Decision: Use NIP-99 + farming-specific tags for best balance
+```
+
+#### Tag Design Principles
+
+When designing tags for Nostr events, follow these principles:
+
+1. **Kind vs Tags Separation**:
+   - **Kind** = Schema/structure (how the data is organized)
+   - **Tags** = Semantics/categories (what the data represents)
+   - Don't create different kinds for the same data structure
+
+2. **Use Single-Letter Tags for Categories**:
+   - **Relays only index single-letter tags** for efficient querying
+   - Use `t` tags for categorization, not custom multi-letter tags
+   - Multiple `t` tags allow items to belong to multiple categories
+
+3. **Relay-Level Filtering**:
+   - Design tags to enable efficient relay-level filtering with `#t: ["category"]`
+   - Avoid client-side filtering when relay-level filtering is possible
+   - Consider query patterns when designing tag structure
+
+4. **Tag Examples**:
+   ```json
+   // ❌ Wrong: Multi-letter tag, not queryable at relay level
+   ["product_type", "electronics"]
+   
+   // ✅ Correct: Single-letter tag, relay-indexed and queryable
+   ["t", "electronics"]
+   ["t", "smartphone"]
+   ["t", "android"]
+   ```
+
+5. **Querying Best Practices**:
+   ```typescript
+   // ❌ Inefficient: Get all events, filter in JavaScript
+   const events = await nostr.query([{ kinds: [30402] }]);
+   const filtered = events.filter(e => hasTag(e, 'product_type', 'electronics'));
+   
+   // ✅ Efficient: Filter at relay level
+   const events = await nostr.query([{ kinds: [30402], '#t': ['electronics'] }]);
+   ```
+
+### Kind Ranges
+
+An event's kind number determines the event's behavior and storage characteristics:
+
+- **Regular Events** (1000 ≤ kind < 10000): Expected to be stored by relays permanently. Used for persistent content like notes, articles, etc.
+- **Replaceable Events** (10000 ≤ kind < 20000): Only the latest event per pubkey+kind combination is stored. Used for profile metadata, contact lists, etc.
+- **Addressable Events** (30000 ≤ kind < 40000): Identified by pubkey+kind+d-tag combination, only latest per combination is stored. Used for articles, long-form content, etc.
+
+Kinds below 1000 are considered "legacy" kinds, and may have different storage characteristics based on their kind definition. For example, kind 1 is regular, while kind 3 is replaceable.
+
+### NIP.md
+
+The file `NIP.md` is used by this project to define a custom Nostr protocol document. If the file doesn't exist, it means this project doesn't have any custom kinds associated with it.
+
+Whenever new kinds are generated, the `NIP.md` file in the project must be created or updated to document the custom event schema. Whenever the schema of one of these custom events changes, `NIP.md` must also be updated accordingly.
+
 ### The `useNostr` Hook
 
 The `useNostr` hook returns an object containing a `nostr` property, with `.query()` and `.event()` methods for querying and publishing Nostr events respectively.
@@ -134,6 +229,57 @@ function usePosts() {
 ```
 
 The data may be transformed into a more appropriate format if needed, and multiple calls to `nostr.query()` may be made in a single queryFn.
+
+#### Event Validation
+
+When querying events, if the event kind being returned has required tags or required JSON fields in the content, the events should be filtered through a validator function. This is not generally needed for kinds such as 1, where all tags are optional and the content is freeform text, but is especially useful for custom kinds as well as kinds with strict requirements.
+
+```typescript
+// Example validator function for NIP-52 calendar events
+function validateCalendarEvent(event: NostrEvent): boolean {
+  // Check if it's a calendar event kind
+  if (![31922, 31923].includes(event.kind)) return false;
+
+  // Check for required tags according to NIP-52
+  const d = event.tags.find(([name]) => name === 'd')?.[1];
+  const title = event.tags.find(([name]) => name === 'title')?.[1];
+  const start = event.tags.find(([name]) => name === 'start')?.[1];
+
+  // All calendar events require 'd', 'title', and 'start' tags
+  if (!d || !title || !start) return false;
+
+  // Additional validation for date-based events (kind 31922)
+  if (event.kind === 31922) {
+    // start tag should be in YYYY-MM-DD format for date-based events
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(start)) return false;
+  }
+
+  // Additional validation for time-based events (kind 31923)
+  if (event.kind === 31923) {
+    // start tag should be a unix timestamp for time-based events
+    const timestamp = parseInt(start);
+    if (isNaN(timestamp) || timestamp <= 0) return false;
+  }
+
+  return true;
+}
+
+function useCalendarEvents() {
+  const { nostr } = useNostr();
+
+  return useQuery({
+    queryKey: ['calendar-events'],
+    queryFn: async (c) => {
+      const signal = AbortSignal.any([c.signal, AbortSignal.timeout(1500)]);
+      const events = await nostr.query([{ kinds: [31922, 31923], limit: 20 }], { signal });
+      
+      // Filter events through validator to ensure they meet NIP-52 requirements
+      return events.filter(validateCalendarEvent);
+    },
+  });
+}
+```
 
 ### The `useAuthor` Hook
 
@@ -458,6 +604,29 @@ The router includes automatic scroll-to-top functionality and a 404 NotFound pag
 </Card>
 ```
 
+### Empty States and No Content Found
+
+When no content is found (empty search results, no data available, etc.), display a minimalist empty state with the `RelaySelector` component. This allows users to easily switch relays to discover content from different sources.
+
+```tsx
+import { RelaySelector } from '@/components/RelaySelector';
+import { Card, CardContent } from '@/components/ui/card';
+
+// Empty state example
+<div className="col-span-full">
+  <Card className="border-dashed">
+    <CardContent className="py-12 px-8 text-center">
+      <div className="max-w-sm mx-auto space-y-6">
+        <p className="text-muted-foreground">
+          No results found. Try another relay?
+        </p>
+        <RelaySelector className="w-full" />
+      </div>
+    </CardContent>
+  </Card>
+</div>
+```
+
 ## Design Customization
 
 **Tailor the site's look and feel based on the user's specific request.** This includes:
@@ -485,7 +654,7 @@ To add custom fonts, follow these steps:
 
 2. **Import the font** in `src/main.tsx`:
    ```typescript
-   import '@fontsource-variable/inter';
+   import '@fontsource-variable/<font-name>';
    ```
 
 3. **Update Tailwind configuration** in `tailwind.config.ts`:
