@@ -3,6 +3,7 @@ import { nip19 } from 'nostr-tools';
 import { Layout } from '@/components/Layout';
 import { CustomNipCard } from '@/components/CustomNipCard';
 import { AppCard } from '@/components/AppCard';
+import { RelaySelector } from '@/components/RelaySelector';
 import { useAuthor } from '@/hooks/useAuthor';
 import { useCustomNipsByAuthor } from '@/hooks/useCustomNipsByAuthor';
 import { useAppsByAuthor } from '@/hooks/useAppsByAuthor';
@@ -14,11 +15,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ArrowLeft, AlertCircle, ExternalLink, MapPin, Globe, Zap, MoreVertical, Edit, Trash2, Plus } from 'lucide-react';
+import { ArrowLeft, AlertCircle, ExternalLink, MapPin, Globe, Zap, MoreVertical, Edit, Trash2, Plus, FileText, Smartphone } from 'lucide-react';
 import { EditProfileForm } from '@/components/EditProfileForm';
 import { genUserName } from '@/lib/genUserName';
 import { useToast } from '@/hooks/useToast';
@@ -428,31 +429,59 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           )}
 
           {nipsError && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                Failed to load Custom NIPs for this author.
-              </AlertDescription>
-            </Alert>
+            <Card className="border-dashed border-destructive/50">
+              <CardContent className="py-12 px-8 text-center">
+                <div className="max-w-sm mx-auto space-y-6">
+                  <div className="flex justify-center">
+                    <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                      <AlertCircle className="h-8 w-8 text-destructive" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-lg">Failed to Load Custom NIPs</h3>
+                    <p className="text-muted-foreground">
+                      Unable to fetch Custom NIPs from this relay. Try switching to another relay or check your connection.
+                    </p>
+                  </div>
+                  <RelaySelector className="w-full" />
+                </div>
+              </CardContent>
+            </Card>
           )}
 
           {customNips && customNips.length === 0 && (
-            <Card className="glass border-muted/20">
-              <CardContent className="p-8 text-center">
-                <p className="text-muted-foreground mb-4">
-                  {isOwnProfile 
-                    ? "You haven't published any Custom NIPs yet." 
-                    : "This author hasn't published any Custom NIPs yet."
-                  }
-                </p>
-                {isOwnProfile && (
-                  <Button asChild>
-                    <Link to="/create">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Your First NIP
-                    </Link>
-                  </Button>
-                )}
+            <Card className="border-dashed">
+              <CardContent className="py-12 px-8 text-center">
+                <div className="max-w-sm mx-auto space-y-6">
+                  <div className="flex justify-center">
+                    <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
+                      <FileText className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-lg">
+                      {isOwnProfile ? "No Custom NIPs Yet" : "No Custom NIPs Found"}
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {isOwnProfile 
+                        ? "You haven't published any Custom NIPs yet. Create your first NIP to get started!" 
+                        : "This author hasn't published any Custom NIPs on this relay. Try switching to another relay to discover more content."
+                      }
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    {isOwnProfile ? (
+                      <Button asChild>
+                        <Link to="/create">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create Your First NIP
+                        </Link>
+                      </Button>
+                    ) : (
+                      <RelaySelector className="w-full" />
+                    )}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           )}
@@ -502,31 +531,59 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           )}
 
           {appsError && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                Failed to load Apps for this author.
-              </AlertDescription>
-            </Alert>
+            <Card className="border-dashed border-destructive/50">
+              <CardContent className="py-12 px-8 text-center">
+                <div className="max-w-sm mx-auto space-y-6">
+                  <div className="flex justify-center">
+                    <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                      <AlertCircle className="h-8 w-8 text-destructive" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-lg">Failed to Load Apps</h3>
+                    <p className="text-muted-foreground">
+                      Unable to fetch Apps from this relay. Try switching to another relay or check your connection.
+                    </p>
+                  </div>
+                  <RelaySelector className="w-full" />
+                </div>
+              </CardContent>
+            </Card>
           )}
 
           {apps && apps.length === 0 && (
-            <Card className="glass border-muted/20">
-              <CardContent className="p-8 text-center">
-                <p className="text-muted-foreground mb-4">
-                  {isOwnProfile 
-                    ? "You haven't published any Apps yet." 
-                    : "This author hasn't published any Apps yet."
-                  }
-                </p>
-                {isOwnProfile && (
-                  <Button asChild>
-                    <Link to="/apps/submit">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Submit Your First App
-                    </Link>
-                  </Button>
-                )}
+            <Card className="border-dashed">
+              <CardContent className="py-12 px-8 text-center">
+                <div className="max-w-sm mx-auto space-y-6">
+                  <div className="flex justify-center">
+                    <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
+                      <Smartphone className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-lg">
+                      {isOwnProfile ? "No Apps Yet" : "No Apps Found"}
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {isOwnProfile 
+                        ? "You haven't published any Apps yet. Submit your first app to showcase your work!" 
+                        : "This author hasn't published any Apps on this relay. Try switching to another relay to discover more content."
+                      }
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    {isOwnProfile ? (
+                      <Button asChild>
+                        <Link to="/apps/submit">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Submit Your First App
+                        </Link>
+                      </Button>
+                    ) : (
+                      <RelaySelector className="w-full" />
+                    )}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           )}
