@@ -45,15 +45,9 @@ export function Layout({ children }: LayoutProps) {
                 </Link>
               </Button>
               <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                <Link to="/my-nips">
+                <Link to="/my-content">
                   <User className="h-4 w-4 mr-2" />
-                  My NIPs
-                </Link>
-              </Button>
-              <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                <Link to="/my-apps">
-                  <Smartphone className="h-4 w-4 mr-2" />
-                  My Apps
+                  My Content
                 </Link>
               </Button>
               <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
@@ -103,15 +97,9 @@ export function Layout({ children }: LayoutProps) {
                       </Link>
                     </Button>
                     <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                      <Link to="/my-nips">
+                      <Link to="/my-content">
                         <User className="h-4 w-4 mr-3" />
-                        My NIPs
-                      </Link>
-                    </Button>
-                    <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                      <Link to="/my-apps">
-                        <Smartphone className="h-4 w-4 mr-3" />
-                        My Apps
+                        My Content
                       </Link>
                     </Button>
                     <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">

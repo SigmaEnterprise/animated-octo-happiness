@@ -15,7 +15,7 @@ export default function EditAppPage() {
   const { data: app, isLoading, error } = useApp(naddr || '');
 
   if (!naddr) {
-    return <Navigate to="/my-apps" replace />;
+    return <Navigate to="/my-content" replace />;
   }
 
   if (!user) {

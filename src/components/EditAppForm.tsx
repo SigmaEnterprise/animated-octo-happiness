@@ -211,7 +211,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
             title: 'App Updated Successfully!',
             description: 'Your app changes have been published to the Nostr network.',
           });
-          navigate('/my-apps');
+          navigate('/my-content');
         },
         onError: (error) => {
           toast({
@@ -631,7 +631,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => navigate('/my-apps')}
+              onClick={() => navigate('/my-content')}
             >
               Cancel
             </Button>
