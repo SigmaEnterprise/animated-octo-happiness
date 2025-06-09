@@ -355,4 +355,45 @@ describe('Index', () => {
     fireEvent.change(searchInput, { target: { value: '99999' } });
     expect(screen.getByText('No NIPs found matching your search.')).toBeInTheDocument();
   });
+
+  it('renders official NIP kind badges as clickable elements', () => {
+    mockUseOfficialNips.mockReturnValue({
+      data: [
+        {
+          number: '01',
+          title: 'Basic protocol flow description',
+          deprecated: false,
+          eventKinds: [
+            { kind: '1', description: 'Text note' },
+            { kind: '2', description: 'Recommend relay' },
+          ],
+        },
+      ],
+      isLoading: false,
+      error: null,
+    });
+
+    mockUseRecentCustomNips.mockReturnValue({
+      data: [],
+      isLoading: false,
+    });
+
+    render(
+      <TestApp>
+        <Index />
+      </TestApp>
+    );
+
+    // Find the kind badges in the official NIPs section
+    const kindBadges = screen.getAllByText('1').filter(el => 
+      el.classList.contains('cursor-pointer')
+    );
+    
+    expect(kindBadges.length).toBeGreaterThan(0);
+    
+    // Verify the badge has the clickable styling
+    const kindBadge = kindBadges[0];
+    expect(kindBadge).toHaveClass('cursor-pointer');
+    expect(kindBadge).toHaveClass('hover:bg-primary/20');
+  });
 });

@@ -12,9 +12,10 @@ import { OfficialNip, useOfficialNips } from '@/hooks/useOfficialNips';
 import { useRecentCustomNips } from '@/hooks/useRecentCustomNips';
 import { AlertTriangle, BookOpen, Plus, Search, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Index = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -203,6 +204,11 @@ const Index = () => {
                                         key={eventKind.kind}
                                         variant="secondary"
                                         className="text-xs bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 transition-colors cursor-pointer"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          navigate(`/kind/${eventKind.kind}`);
+                                        }}
                                       >
                                         {eventKind.kind}
                                       </Badge>
