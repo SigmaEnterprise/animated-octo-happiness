@@ -34,7 +34,14 @@ import {
 } from 'lucide-react';
 import { nip19 } from 'nostr-tools';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
+import { forwardRef } from 'react';
+
+// Create a ref-forwarding Link component to fix the slot warning
+const Link = forwardRef<HTMLAnchorElement, React.ComponentProps<typeof RouterLink>>(
+  (props, ref) => <RouterLink {...props} ref={ref} />
+);
+Link.displayName = 'Link';
 
 interface NipPageProps {
   nipId: string;
