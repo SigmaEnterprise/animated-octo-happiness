@@ -17,7 +17,7 @@ vi.mock('@/components/NotificationCounter', () => ({
 describe('Layout', () => {
 
 
-  it('should render notification counter on mobile hamburger menu', () => {
+  it('should render mobile hamburger menu without notification counter when logged out', () => {
     mockUseIsMobile.mockReturnValue(true);
 
     render(
@@ -28,12 +28,12 @@ describe('Layout', () => {
       </TestApp>
     );
 
-    // Should have notification counter on mobile hamburger menu
-    const counters = screen.getAllByTestId('notification-counter');
-    expect(counters.length).toBeGreaterThan(0);
-    
     // Should have the hamburger menu button
     expect(screen.getByText('Open menu')).toBeInTheDocument();
+    
+    // Should not have notification counter when logged out
+    const counters = screen.queryAllByTestId('notification-counter');
+    expect(counters.length).toBe(0);
   });
 
   it('should render the main content', () => {
