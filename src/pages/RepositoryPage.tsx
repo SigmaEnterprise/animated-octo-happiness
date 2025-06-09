@@ -17,13 +17,13 @@ import { useToast } from '@/hooks/useToast';
 import { Link } from 'react-router-dom';
 
 export default function RepositoryPage() {
-  const { naddr } = useParams<{ naddr: string }>();
+  const params = useParams<{ nip19: string }>();
   const { toast } = useToast();
 
   // Decode naddr to get pubkey and identifier
-  const decoded = naddr ? (() => {
+  const decoded = params.nip19 ? (() => {
     try {
-      const result = nip19.decode(naddr);
+      const result = nip19.decode(params.nip19);
       if (result.type === 'naddr' && result.data.kind === 30617) {
         return result.data;
       }

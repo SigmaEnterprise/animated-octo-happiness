@@ -46,7 +46,7 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">
             <Link 
-              to={`/repositories/${naddr}`}
+              to={`/${naddr}`}
               className="block group"
             >
               <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors truncate">

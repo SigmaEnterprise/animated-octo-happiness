@@ -4,6 +4,7 @@ import { nip19 } from 'nostr-tools';
 import NipPage from './NipPage';
 import AuthorPage from './AuthorPage';
 import NotFound from './NotFound';
+import RepositoryPage from './RepositoryPage';
 
 export default function Nip19Page() {
   const { nip19: nip19Param } = useParams<{ nip19: string }>();
@@ -26,7 +27,14 @@ export default function Nip19Page() {
     
     // Check if it's a supported nip19 type
     if (decoded.type === 'naddr') {
-      return <NipPage nipId={nip19Param} isOfficialNip={false} />;
+      switch (decoded.data.kind) {
+        case 30817:
+          return <NipPage nipId={nip19Param} isOfficialNip={false} />;
+        case 30617:
+          return <RepositoryPage />;
+        default:
+          return <NotFound />;
+      }
     } else if (decoded.type === 'nevent' || decoded.type === 'note') {
       // For now, we'll treat these as custom NIPs too
       // You might want to handle these differently in the future

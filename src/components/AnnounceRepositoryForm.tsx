@@ -149,7 +149,7 @@ export function AnnounceRepositoryForm() {
             pubkey: user.pubkey,
             kind: 30617,
           });
-          navigate(`/repositories/${naddr}`);
+          navigate(`/${naddr}`);
         },
         onError: (error) => {
           toast({
