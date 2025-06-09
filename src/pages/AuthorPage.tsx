@@ -17,7 +17,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ArrowLeft, AlertCircle, ExternalLink, MapPin, Globe, Zap, MoreVertical, Edit, Trash2, Plus } from 'lucide-react';
+import { EditProfileForm } from '@/components/EditProfileForm';
 import { genUserName } from '@/lib/genUserName';
 import { useToast } from '@/hooks/useToast';
 import { useState } from 'react';
@@ -362,6 +364,22 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
                     NIP Author
                   </Badge>
+                  {isOwnProfile && (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <Edit className="h-4 w-4 mr-2" />
+                          Edit Profile
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                        <DialogHeader>
+                          <DialogTitle>Edit Profile</DialogTitle>
+                        </DialogHeader>
+                        <EditProfileForm />
+                      </DialogContent>
+                    </Dialog>
+                  )}
                   <Button variant="outline" size="sm" asChild>
                     <a
                       href={`https://njump.me/${nip19.npubEncode(pubkey)}`}
