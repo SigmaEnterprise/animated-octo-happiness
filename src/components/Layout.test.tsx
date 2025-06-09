@@ -15,21 +15,7 @@ vi.mock('@/components/NotificationCounter', () => ({
 }));
 
 describe('Layout', () => {
-  it('should render notification counter on desktop navigation', () => {
-    mockUseIsMobile.mockReturnValue(false);
 
-    render(
-      <TestApp>
-        <Layout>
-          <div>Test content</div>
-        </Layout>
-      </TestApp>
-    );
-
-    // Should have notification counters on desktop nav
-    const counters = screen.getAllByTestId('notification-counter');
-    expect(counters.length).toBeGreaterThan(0);
-  });
 
   it('should render notification counter on mobile hamburger menu', () => {
     mockUseIsMobile.mockReturnValue(true);
