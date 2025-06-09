@@ -3,13 +3,17 @@ import { nip19 } from 'nostr-tools';
 import { Layout } from '@/components/Layout';
 import { CustomNipCard } from '@/components/CustomNipCard';
 import { AppCard } from '@/components/AppCard';
+import { RepositoryCard } from '@/components/RepositoryCard';
+import { RepositoryCardSkeleton } from '@/components/RepositoryCardSkeleton';
 import { RelaySelector } from '@/components/RelaySelector';
 import { useAuthor } from '@/hooks/useAuthor';
 import { useCustomNipsByAuthor } from '@/hooks/useCustomNipsByAuthor';
 import { useAppsByAuthor } from '@/hooks/useAppsByAuthor';
+import { useRepositoriesByAuthor } from '@/hooks/useRepositories';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useDeleteNip } from '@/hooks/useDeleteNip';
 import { useDeleteApp } from '@/hooks/useDeleteApp';
+import { useDeleteRepository } from '@/hooks/useDeleteRepository';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +23,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ArrowLeft, AlertCircle, ExternalLink, MapPin, Globe, Zap, MoreVertical, Edit, Trash2, Plus, FileText, Smartphone } from 'lucide-react';
+import { ArrowLeft, AlertCircle, ExternalLink, MapPin, Globe, Zap, MoreVertical, Edit, Trash2, Plus, FileText, Smartphone, GitBranch } from 'lucide-react';
 import { EditProfileForm } from '@/components/EditProfileForm';
 import { genUserName } from '@/lib/genUserName';
 import { useToast } from '@/hooks/useToast';
@@ -57,12 +61,15 @@ function AuthorView({ pubkey }: { pubkey: string }) {
   const author = useAuthor(pubkey);
   const { data: customNips, isLoading: nipsLoading, error: nipsError } = useCustomNipsByAuthor(pubkey);
   const { data: apps, isLoading: appsLoading, error: appsError } = useAppsByAuthor(pubkey);
+  const { data: repositories, isLoading: repositoriesLoading, error: repositoriesError } = useRepositoriesByAuthor(pubkey);
   const { user } = useCurrentUser();
   const { mutate: deleteNip } = useDeleteNip();
   const { mutate: deleteApp } = useDeleteApp();
+  const { mutate: deleteRepository } = useDeleteRepository();
   const { toast } = useToast();
   const [deletingNipId, setDeletingNipId] = useState<string | null>(null);
   const [deletingAppId, setDeletingAppId] = useState<string | null>(null);
+  const [deletingRepositoryId, setDeletingRepositoryId] = useState<string | null>(null);
   
   // Check if this is the current user's profile
   const isOwnProfile = user?.pubkey === pubkey;
@@ -110,6 +117,30 @@ function AuthorView({ pubkey }: { pubkey: string }) {
             variant: "destructive",
           });
           setDeletingAppId(null);
+        },
+      }
+    );
+  };
+
+  const handleDeleteRepository = (event: NostrEvent) => {
+    setDeletingRepositoryId(event.id);
+    deleteRepository(
+      { event },
+      {
+        onSuccess: () => {
+          toast({
+            title: "Repository deleted",
+            description: "Your repository has been deleted successfully.",
+          });
+          setDeletingRepositoryId(null);
+        },
+        onError: (error) => {
+          toast({
+            title: "Failed to delete repository",
+            description: error instanceof Error ? error.message : "An error occurred",
+            variant: "destructive",
+          });
+          setDeletingRepositoryId(null);
         },
       }
     );
@@ -223,6 +254,48 @@ function AuthorView({ pubkey }: { pubkey: string }) {
       </DropdownMenu>
     );
   };
+
+  const RepositoryActions = ({ event }: { event: NostrEvent }) => {
+    if (!isOwnProfile) return null;
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <MoreVertical className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete
+              </DropdownMenuItem>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Repository</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete this repository? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => handleDeleteRepository(event)}
+                  disabled={deletingRepositoryId === event.id}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {deletingRepositoryId === event.id ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
   
   const metadata = author.data?.metadata;
   const displayName = metadata?.display_name || metadata?.name || genUserName(pubkey);
@@ -273,6 +346,15 @@ function AuthorView({ pubkey }: { pubkey: string }) {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <Skeleton key={i} className="h-64" />
+              ))}
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-32" />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <RepositoryCardSkeleton key={i} />
               ))}
             </div>
           </div>
@@ -401,9 +483,11 @@ function AuthorView({ pubkey }: { pubkey: string }) {
         {(() => {
           const hasCustomNips = customNips && customNips.length > 0;
           const hasApps = apps && apps.length > 0;
+          const hasRepositories = repositories && repositories.length > 0;
           const showCustomNipsSection = isOwnProfile || hasCustomNips || nipsLoading || nipsError;
           const showAppsSection = isOwnProfile || hasApps || appsLoading || appsError;
-          const showCombinedEmptyState = !nipsLoading && !appsLoading && !nipsError && !appsError && !hasCustomNips && !hasApps && !isOwnProfile;
+          const showRepositoriesSection = isOwnProfile || hasRepositories || repositoriesLoading || repositoriesError;
+          const showCombinedEmptyState = !nipsLoading && !appsLoading && !repositoriesLoading && !nipsError && !appsError && !repositoriesError && !hasCustomNips && !hasApps && !hasRepositories && !isOwnProfile;
 
           if (showCombinedEmptyState) {
             return (
@@ -418,7 +502,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                     <div className="space-y-2">
                       <h3 className="font-semibold text-lg">No Content Found</h3>
                       <p className="text-muted-foreground">
-                        This author hasn't published any Custom NIPs or Apps on this relay. Try switching to another relay to discover more content.
+                        This author hasn't published any Custom NIPs, Apps, or Repositories on this relay. Try switching to another relay to discover more content.
                       </p>
                     </div>
                     <RelaySelector className="w-full" />
@@ -614,6 +698,104 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                           {isOwnProfile && (
                             <div className="absolute top-2 right-2">
                               <AppActions app={app} />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Repositories Section */}
+              {showRepositoriesSection && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl sm:text-2xl font-bold gradient-text">
+                      Repositories
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      {hasRepositories && (
+                        <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
+                          {repositories.length} Repositor{repositories.length !== 1 ? 'ies' : 'y'}
+                        </Badge>
+                      )}
+                      {isOwnProfile && (
+                        <Button size="sm" asChild>
+                          <Link to="/repositories/announce">
+                            <Plus className="h-4 w-4 mr-2" />
+                            Announce Repository
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {repositoriesLoading && (
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <RepositoryCardSkeleton key={i} />
+                      ))}
+                    </div>
+                  )}
+
+                  {repositoriesError && (
+                    <Card className="border-dashed border-destructive/50">
+                      <CardContent className="py-12 px-8 text-center">
+                        <div className="max-w-sm mx-auto space-y-6">
+                          <div className="flex justify-center">
+                            <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                              <AlertCircle className="h-8 w-8 text-destructive" />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">Failed to Load Repositories</h3>
+                            <p className="text-muted-foreground">
+                              Unable to fetch Repositories from this relay. Try switching to another relay or check your connection.
+                            </p>
+                          </div>
+                          <RelaySelector className="w-full" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {repositories && repositories.length === 0 && isOwnProfile && (
+                    <Card className="border-dashed">
+                      <CardContent className="py-12 px-8 text-center">
+                        <div className="max-w-sm mx-auto space-y-6">
+                          <div className="flex justify-center">
+                            <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
+                              <GitBranch className="h-8 w-8 text-muted-foreground" />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">No Repositories Yet</h3>
+                            <p className="text-muted-foreground">
+                              You haven't announced any repositories yet. Announce your first repository to showcase your code!
+                            </p>
+                          </div>
+                          <div className="space-y-3">
+                            <Button asChild>
+                              <Link to="/repositories/announce">
+                                <Plus className="h-4 w-4 mr-2" />
+                                Announce Your First Repository
+                              </Link>
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {hasRepositories && (
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {repositories.map((event) => (
+                        <div key={event.id} className="relative">
+                          <RepositoryCard event={event} />
+                          {isOwnProfile && (
+                            <div className="absolute top-2 right-2">
+                              <RepositoryActions event={event} />
                             </div>
                           )}
                         </div>
