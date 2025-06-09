@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LoginArea } from "@/components/auth/LoginArea";
 import { Footer } from "@/components/Footer";
-import { Plus, Zap, Menu, Smartphone, GitBranch } from "lucide-react";
+import { Plus, Zap, Menu, Smartphone, GitBranch, Moon, Sun } from "lucide-react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import {
   Sheet,
@@ -11,6 +11,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { RelaySelector } from "@/components/RelaySelector";
+import { Separator } from "@/components/ui/separator";
+import { useTheme } from "@/components/AppProvider";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -18,6 +21,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const isMobile = useIsMobile();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="min-h-screen bg-background cyber-grid flex flex-col">
@@ -71,26 +75,56 @@ export function Layout({ children }: LayoutProps) {
                   <SheetHeader>
                     <SheetTitle className="gradient-text">Navigation</SheetTitle>
                   </SheetHeader>
-                  <nav className="flex flex-col space-y-4 mt-6">
-                    <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                      <Link to="/create">
-                        <Plus className="h-4 w-4 mr-3" />
-                        Create NIP
-                      </Link>
-                    </Button>
-                    <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                      <Link to="/apps">
-                        <Smartphone className="h-4 w-4 mr-3" />
-                        Apps
-                      </Link>
-                    </Button>
-                    <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                      <Link to="/repositories">
-                        <GitBranch className="h-4 w-4 mr-3" />
-                        Repositories
-                      </Link>
-                    </Button>
-                  </nav>
+                  <div className="flex flex-col space-y-6 mt-6">
+                    {/* Navigation Links */}
+                    <nav className="flex flex-col space-y-4">
+                      <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                        <Link to="/create">
+                          <Plus className="h-4 w-4 mr-3" />
+                          Create NIP
+                        </Link>
+                      </Button>
+                      <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                        <Link to="/apps">
+                          <Smartphone className="h-4 w-4 mr-3" />
+                          Apps
+                        </Link>
+                      </Button>
+                      <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                        <Link to="/repositories">
+                          <GitBranch className="h-4 w-4 mr-3" />
+                          Repositories
+                        </Link>
+                      </Button>
+                    </nav>
+
+                    <Separator />
+
+                    {/* Theme Switcher */}
+                    <div className="space-y-3">
+                      <h3 className="text-sm font-medium text-muted-foreground">Theme</h3>
+                      <Button
+                        variant="ghost"
+                        onClick={toggleTheme}
+                        className="justify-start w-full text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300"
+                      >
+                        {theme === 'light' ? (
+                          <Moon className="h-4 w-4 mr-3" />
+                        ) : (
+                          <Sun className="h-4 w-4 mr-3" />
+                        )}
+                        Switch to {theme === 'light' ? 'dark' : 'light'} theme
+                      </Button>
+                    </div>
+
+                    <Separator />
+
+                    {/* Relay Selector */}
+                    <div className="space-y-3">
+                      <h3 className="text-sm font-medium text-muted-foreground">Relay</h3>
+                      <RelaySelector className="w-full" />
+                    </div>
+                  </div>
                 </SheetContent>
               </Sheet>
             </div>
