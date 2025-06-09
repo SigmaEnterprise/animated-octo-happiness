@@ -13,6 +13,21 @@ function validateRepositoryEvent(event: NostrEvent): boolean {
   const d = event.tags.find(([name]) => name === 'd')?.[1];
   if (!d) return false;
 
+  // Check for required 'name' tag
+  const name = event.tags.find(([name]) => name === 'name')?.[1];
+  if (!name) return false;
+
+  // Check for required 'clone' tag
+  const clone = event.tags.find(([name]) => name === 'clone')?.[1];
+  if (!clone) return false;
+
+  // Validate that 'clone' is a valid URL
+  try {
+    new URL(clone);
+  } catch {
+    return false;
+  }
+
   return true;
 }
 
