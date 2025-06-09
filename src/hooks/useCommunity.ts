@@ -40,16 +40,9 @@ export function useCommunityPosts(pubkey: string, identifier: string) {
       // Query for events that reference this community
       const communityTag = `34550:${pubkey}:${identifier}`;
       
-      // Query multiple kinds for backward compatibility:
-      // - kind 1: Legacy text notes that might exist
-      // - kind 11: Threaded text notes that might exist  
-      // - kind 1111: Comments (what we now use for all community posts)
-      // We query by both #a (community tag) and #A (uppercase community tag for NIP-22)
+      // Query only kind 1111 (comments) for community posts
+      // Use #A tag to find posts that reference this community as root content
       const events = await nostr.query([{
-        kinds: [1, 11, 1111],
-        '#a': [communityTag],
-        limit: 50,
-      }, {
         kinds: [1111],
         '#A': [communityTag],
         limit: 50,
@@ -105,5 +98,68 @@ export function extractCommunityMetadata(event: NostrEvent) {
     relays,
     author: event.pubkey,
     createdAt: event.created_at,
+  };
+}
+
+/**
+ * Check if an event is a top-level post (comments on the community itself)
+ */
+export function isTopLevelPost(event: NostrEvent, communityTag: string): boolean {
+  // Top-level posts have lowercase 'a' tag matching the community
+  // and no lowercase 'e' tag (no parent post)
+  const hasATag = event.tags.some(([name, value]) => name === 'a' && value === communityTag);
+  const hasETag = event.tags.some(([name]) => name === 'e');
+  
+  return hasATag && !hasETag;
+}
+
+/**
+ * Get the parent post ID for a reply
+ */
+export function getParentPostId(event: NostrEvent): string | null {
+  // Replies have lowercase 'e' tag pointing to parent post
+  const eTag = event.tags.find(([name]) => name === 'e');
+  return eTag ? eTag[1] : null;
+}
+
+/**
+ * Organize posts into threaded structure
+ */
+export function organizePostsIntoThreads(events: NostrEvent[], communityTag: string) {
+  const topLevelPosts: NostrEvent[] = [];
+  const replies: NostrEvent[] = [];
+  
+  // Separate top-level posts from replies
+  events.forEach(event => {
+    if (isTopLevelPost(event, communityTag)) {
+      topLevelPosts.push(event);
+    } else {
+      replies.push(event);
+    }
+  });
+  
+  // Sort top-level posts by creation time (newest first)
+  topLevelPosts.sort((a, b) => b.created_at - a.created_at);
+  
+  // Create a map of replies by parent post ID
+  const repliesByParent = new Map<string, NostrEvent[]>();
+  replies.forEach(reply => {
+    const parentId = getParentPostId(reply);
+    if (parentId) {
+      if (!repliesByParent.has(parentId)) {
+        repliesByParent.set(parentId, []);
+      }
+      repliesByParent.get(parentId)!.push(reply);
+    }
+  });
+  
+  // Sort replies within each thread by creation time (oldest first for chronological reading)
+  repliesByParent.forEach(replyList => {
+    replyList.sort((a, b) => a.created_at - b.created_at);
+  });
+  
+  return {
+    topLevelPosts,
+    repliesByParent,
   };
 }

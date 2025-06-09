@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RelaySelector } from '@/components/RelaySelector';
 
-import { useCommunity, useCommunityPosts, extractCommunityMetadata } from '@/hooks/useCommunity';
+import { useCommunity, useCommunityPosts, extractCommunityMetadata, organizePostsIntoThreads } from '@/hooks/useCommunity';
 import { CommunityPostForm } from '@/components/CommunityPostForm';
 import { CommunityPost } from '@/components/CommunityPost';
 
@@ -27,6 +27,10 @@ export default function CommunityPage() {
   );
 
   const communityMetadata = community ? extractCommunityMetadata(community) : null;
+  
+  // Organize posts into threads
+  const communityTag = `34550:${COMMUNITY_PUBKEY}:${COMMUNITY_IDENTIFIER}`;
+  const { topLevelPosts, repliesByParent } = posts ? organizePostsIntoThreads(posts, communityTag) : { topLevelPosts: [], repliesByParent: new Map() };
 
   return (
     <Layout>
@@ -94,7 +98,6 @@ export default function CommunityPage() {
                     <Badge variant="secondary">NIP-72 Community</Badge>
                     <Badge variant="outline">Developers</Badge>
                     <Badge variant="outline">Nostr Protocol</Badge>
-                    <Badge variant="outline">Comments & Discussion</Badge>
                   </div>
                 </div>
               </div>
@@ -117,7 +120,7 @@ export default function CommunityPage() {
             <h2 className="text-xl font-semibold">Community Posts</h2>
             {posts && (
               <Badge variant="outline">
-                {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+                {topLevelPosts.length} {topLevelPosts.length === 1 ? 'thread' : 'threads'}
               </Badge>
             )}
           </div>
@@ -156,7 +159,7 @@ export default function CommunityPage() {
                 </div>
               </CardContent>
             </Card>
-          ) : !posts || posts.length === 0 ? (
+          ) : !posts || topLevelPosts.length === 0 ? (
             <Card className="border-dashed">
               <CardContent className="py-12 text-center">
                 <div className="space-y-4">
@@ -168,14 +171,31 @@ export default function CommunityPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4">
-              {posts.map((post) => (
-                <CommunityPost
-                  key={post.id}
-                  event={post}
-                  communityPubkey={COMMUNITY_PUBKEY}
-                  communityIdentifier={COMMUNITY_IDENTIFIER}
-                />
+            <div className="space-y-6">
+              {topLevelPosts.map((post) => (
+                <div key={post.id} className="space-y-4">
+                  {/* Top-level post */}
+                  <CommunityPost
+                    event={post}
+                    communityPubkey={COMMUNITY_PUBKEY}
+                    communityIdentifier={COMMUNITY_IDENTIFIER}
+                  />
+                  
+                  {/* Replies to this post */}
+                  {repliesByParent.has(post.id) && (
+                    <div className="space-y-3">
+                      {repliesByParent.get(post.id)!.map((reply) => (
+                        <CommunityPost
+                          key={reply.id}
+                          event={reply}
+                          communityPubkey={COMMUNITY_PUBKEY}
+                          communityIdentifier={COMMUNITY_IDENTIFIER}
+                          isReply={true}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           )}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateCommunityEvent, extractCommunityMetadata } from './useCommunity';
+import { validateCommunityEvent, extractCommunityMetadata, isTopLevelPost, getParentPostId, organizePostsIntoThreads } from './useCommunity';
 import type { NostrEvent } from '@nostrify/nostrify';
 
 describe('useCommunity', () => {
@@ -113,6 +113,89 @@ describe('useCommunity', () => {
       
       expect(metadata?.name).toBe('test-community');
       expect(metadata?.identifier).toBe('test-community');
+    });
+  });
+
+  describe('threading functions', () => {
+    const communityTag = '34550:test-pubkey:test-community';
+
+    it('identifies top-level posts correctly', () => {
+      const topLevelPost: NostrEvent = {
+        id: 'top-level-id',
+        pubkey: 'author-pubkey',
+        created_at: 1234567890,
+        kind: 1111,
+        tags: [
+          ['A', communityTag],
+          ['K', '34550'],
+          ['P', 'test-pubkey'],
+          ['a', communityTag],
+          ['k', '34550'],
+          ['p', 'test-pubkey'],
+        ],
+        content: 'Top level post',
+        sig: 'test-sig',
+      };
+
+      expect(isTopLevelPost(topLevelPost, communityTag)).toBe(true);
+    });
+
+    it('identifies replies correctly', () => {
+      const reply: NostrEvent = {
+        id: 'reply-id',
+        pubkey: 'author-pubkey',
+        created_at: 1234567890,
+        kind: 1111,
+        tags: [
+          ['A', communityTag],
+          ['K', '34550'],
+          ['P', 'test-pubkey'],
+          ['e', 'parent-post-id', '', 'parent-author'],
+          ['k', '1111'],
+          ['p', 'parent-author'],
+        ],
+        content: 'Reply to post',
+        sig: 'test-sig',
+      };
+
+      expect(isTopLevelPost(reply, communityTag)).toBe(false);
+      expect(getParentPostId(reply)).toBe('parent-post-id');
+    });
+
+    it('organizes posts into threads correctly', () => {
+      const topLevelPost: NostrEvent = {
+        id: 'top-level-id',
+        pubkey: 'author-pubkey',
+        created_at: 1234567890,
+        kind: 1111,
+        tags: [
+          ['A', communityTag],
+          ['a', communityTag],
+        ],
+        content: 'Top level post',
+        sig: 'test-sig',
+      };
+
+      const reply: NostrEvent = {
+        id: 'reply-id',
+        pubkey: 'author-pubkey',
+        created_at: 1234567900,
+        kind: 1111,
+        tags: [
+          ['A', communityTag],
+          ['e', 'top-level-id', '', 'author-pubkey'],
+        ],
+        content: 'Reply to post',
+        sig: 'test-sig',
+      };
+
+      const { topLevelPosts, repliesByParent } = organizePostsIntoThreads([topLevelPost, reply], communityTag);
+
+      expect(topLevelPosts).toHaveLength(1);
+      expect(topLevelPosts[0].id).toBe('top-level-id');
+      expect(repliesByParent.has('top-level-id')).toBe(true);
+      expect(repliesByParent.get('top-level-id')).toHaveLength(1);
+      expect(repliesByParent.get('top-level-id')![0].id).toBe('reply-id');
     });
   });
 });

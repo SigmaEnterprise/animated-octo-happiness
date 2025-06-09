@@ -48,8 +48,9 @@ export function CommunityPost({
   const profileImage = metadata?.picture;
   const timeAgo = formatDistanceToNow(new Date(event.created_at * 1000), { addSuffix: true });
 
-  // Check if this is a reply by looking for 'e' tags with 'reply' marker
-  const replyToTag = event.tags.find(([name, , , marker]) => name === 'e' && marker === 'reply');
+  // Check if this is a reply by looking for lowercase 'e' tags (parent content)
+  // In NIP-22, replies have 'e' tags pointing to the parent post
+  const replyToTag = event.tags.find(([name]) => name === 'e');
   const isReplyPost = !!replyToTag;
 
   const handleReply = () => {
@@ -89,8 +90,6 @@ export function CommunityPost({
               <div className="flex items-center space-x-2">
                 <span className="font-semibold text-sm">{displayName}</span>
                 {isReplyPost && <Badge variant="secondary" className="text-xs">Reply</Badge>}
-                {event.kind === 11 && <Badge variant="outline" className="text-xs">Thread</Badge>}
-                {event.kind === 1111 && <Badge variant="outline" className="text-xs">Comment</Badge>}
               </div>
               <span className="text-xs text-muted-foreground">{timeAgo}</span>
             </div>
