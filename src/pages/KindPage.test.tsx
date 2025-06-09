@@ -4,8 +4,8 @@ import { TestApp } from '@/test/TestApp';
 import KindPage from './KindPage';
 
 // Mock the hooks
-vi.mock('@/hooks/useNipsByKind', () => ({
-  useNipsByKind: vi.fn(),
+vi.mock('@/hooks/useAllNipsByKind', () => ({
+  useAllNipsByKind: vi.fn(),
 }));
 
 vi.mock('@/hooks/useAuthor', () => ({
@@ -24,10 +24,10 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-import { useNipsByKind } from '@/hooks/useNipsByKind';
+import { useAllNipsByKind } from '@/hooks/useAllNipsByKind';
 import { useAuthor } from '@/hooks/useAuthor';
 
-const mockUseNipsByKind = useNipsByKind as ReturnType<typeof vi.fn>;
+const mockUseAllNipsByKind = useAllNipsByKind as ReturnType<typeof vi.fn>;
 const mockUseAuthor = useAuthor as ReturnType<typeof vi.fn>;
 
 describe('KindPage', () => {
@@ -42,7 +42,7 @@ describe('KindPage', () => {
   });
 
   it('renders loading state', () => {
-    mockUseNipsByKind.mockReturnValue({
+    mockUseAllNipsByKind.mockReturnValue({
       data: undefined,
       isLoading: true,
       error: null,
@@ -55,11 +55,11 @@ describe('KindPage', () => {
     );
 
     expect(screen.getByText('Kind 1 NIPs')).toBeInTheDocument();
-    expect(screen.getByText('Custom NIPs that define event kind 1')).toBeInTheDocument();
+    expect(screen.getByText('Official and custom NIPs that define event kind 1')).toBeInTheDocument();
   });
 
   it('renders error state', () => {
-    mockUseNipsByKind.mockReturnValue({
+    mockUseAllNipsByKind.mockReturnValue({
       data: undefined,
       isLoading: false,
       error: new Error('Failed to load'),
@@ -75,7 +75,7 @@ describe('KindPage', () => {
   });
 
   it('renders empty state', () => {
-    mockUseNipsByKind.mockReturnValue({
+    mockUseAllNipsByKind.mockReturnValue({
       data: [],
       isLoading: false,
       error: null,
@@ -88,27 +88,31 @@ describe('KindPage', () => {
     );
 
     expect(screen.getByText('No NIPs found')).toBeInTheDocument();
-    expect(screen.getByText('No custom NIPs have been created for kind 1 yet.')).toBeInTheDocument();
+    expect(screen.getByText('No NIPs have been found for kind 1 yet.')).toBeInTheDocument();
   });
 
   it('renders NIPs list', () => {
     const mockNips = [
       {
-        id: 'event1',
-        pubkey: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
-        created_at: 1000000,
-        kind: 30817,
-        tags: [
-          ['title', 'Test NIP'],
-          ['d', 'test-nip'],
-          ['k', '1'],
-        ],
-        content: 'This is a test NIP content that describes kind 1 events.',
-        sig: 'sig1',
+        type: 'custom' as const,
+        data: {
+          id: 'event1',
+          pubkey: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
+          created_at: 1000000,
+          kind: 30817,
+          tags: [
+            ['title', 'Test NIP'],
+            ['d', 'test-nip'],
+            ['k', '1'],
+          ],
+          content: 'This is a test NIP content that describes kind 1 events.',
+          sig: 'sig1',
+        },
+        sortKey: 1000000,
       },
     ];
 
-    mockUseNipsByKind.mockReturnValue({
+    mockUseAllNipsByKind.mockReturnValue({
       data: mockNips,
       isLoading: false,
       error: null,
@@ -132,25 +136,29 @@ describe('KindPage', () => {
   it('renders multiple kinds in NIP card', () => {
     const mockNips = [
       {
-        id: 'event1',
-        pubkey: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
-        created_at: 1000000,
-        kind: 30817,
-        tags: [
-          ['title', 'Multi-Kind NIP'],
-          ['d', 'multi-kind'],
-          ['k', '1'],
-          ['k', '2'],
-          ['k', '3'],
-          ['k', '4'],
-          ['k', '5'],
-        ],
-        content: 'This NIP defines multiple kinds.',
-        sig: 'sig1',
+        type: 'custom' as const,
+        data: {
+          id: 'event1',
+          pubkey: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
+          created_at: 1000000,
+          kind: 30817,
+          tags: [
+            ['title', 'Multi-Kind NIP'],
+            ['d', 'multi-kind'],
+            ['k', '1'],
+            ['k', '2'],
+            ['k', '3'],
+            ['k', '4'],
+            ['k', '5'],
+          ],
+          content: 'This NIP defines multiple kinds.',
+          sig: 'sig1',
+        },
+        sortKey: 1000000,
       },
     ];
 
-    mockUseNipsByKind.mockReturnValue({
+    mockUseAllNipsByKind.mockReturnValue({
       data: mockNips,
       isLoading: false,
       error: null,
@@ -169,5 +177,59 @@ describe('KindPage', () => {
     expect(screen.getByText('2')).toHaveClass('cursor-pointer');
     expect(screen.getByText('3')).toHaveClass('cursor-pointer');
     expect(screen.getByText('+2 more')).toBeInTheDocument();
+  });
+
+  it('renders official NIPs alongside custom NIPs', () => {
+    const mockNips = [
+      {
+        type: 'official' as const,
+        data: {
+          number: '01',
+          title: 'Basic protocol flow description',
+          deprecated: false,
+          eventKinds: [
+            { kind: '1', description: 'Text note', nips: ['01'] },
+          ],
+        },
+        sortKey: 1,
+      },
+      {
+        type: 'custom' as const,
+        data: {
+          id: 'event1',
+          pubkey: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
+          created_at: 1000000,
+          kind: 30817,
+          tags: [
+            ['title', 'Custom NIP'],
+            ['d', 'custom-nip'],
+            ['k', '1'],
+          ],
+          content: 'This is a custom NIP.',
+          sig: 'sig1',
+        },
+        sortKey: 1000000,
+      },
+    ];
+
+    mockUseAllNipsByKind.mockReturnValue({
+      data: mockNips,
+      isLoading: false,
+      error: null,
+    });
+
+    render(
+      <TestApp>
+        <KindPage />
+      </TestApp>
+    );
+
+    // Should show both official and custom NIPs
+    expect(screen.getByText('NIP-01')).toBeInTheDocument();
+    expect(screen.getByText('Basic protocol flow description')).toBeInTheDocument();
+    expect(screen.getByText('Official')).toBeInTheDocument();
+    
+    expect(screen.getByText('Custom NIP')).toBeInTheDocument();
+    expect(screen.getByText('Custom')).toBeInTheDocument();
   });
 });
