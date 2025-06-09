@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { nip19 } from 'nostr-tools';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -67,7 +69,13 @@ export function AppCard({ app }: AppCardProps) {
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-lg leading-tight truncate">{appName}</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              by {authorMetadata?.name || genUserName(app.pubkey)}
+              by{' '}
+              <Link 
+                to={`/${nip19.npubEncode(app.pubkey)}`}
+                className="hover:text-primary transition-colors hover:underline"
+              >
+                {authorMetadata?.name || genUserName(app.pubkey)}
+              </Link>
             </p>
           </div>
         </div>
@@ -85,9 +93,11 @@ export function AppCard({ app }: AppCardProps) {
           <h4 className="text-sm font-medium text-muted-foreground">Supports</h4>
           <div className="flex flex-wrap gap-1">
             {app.supportedKinds.slice(0, 3).map((kind) => (
-              <Badge key={kind} variant="secondary" className="text-xs">
-                {getKindName(kind)}
-              </Badge>
+              <Link key={kind} to={`/kind/${kind}`}>
+                <Badge variant="secondary" className="text-xs hover:bg-secondary/80 transition-colors cursor-pointer">
+                  {getKindName(kind)}
+                </Badge>
+              </Link>
             ))}
             {app.supportedKinds.length > 3 && (
               <Badge variant="outline" className="text-xs">
@@ -162,9 +172,11 @@ export function AppCard({ app }: AppCardProps) {
                     <h4 className="text-sm font-medium">All Supported Event Types</h4>
                     <div className="flex flex-wrap gap-1">
                       {app.supportedKinds.map((kind) => (
-                        <Badge key={kind} variant="secondary" className="text-xs">
-                          {getKindName(kind)}
-                        </Badge>
+                        <Link key={kind} to={`/kind/${kind}`}>
+                          <Badge variant="secondary" className="text-xs hover:bg-secondary/80 transition-colors cursor-pointer">
+                            {getKindName(kind)}
+                          </Badge>
+                        </Link>
                       ))}
                     </div>
                   </div>
