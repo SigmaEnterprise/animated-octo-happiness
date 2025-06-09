@@ -7,8 +7,9 @@ import { RelaySelector } from '@/components/RelaySelector';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, Smartphone, Globe, Zap } from 'lucide-react';
+import { Search, Smartphone, Globe, Zap, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 
 const POPULAR_KINDS = [
   { kind: 1, name: 'Text Notes', icon: '📝' },
@@ -61,16 +62,24 @@ export default function AppsPage() {
             Find the perfect app for your needs.
           </p>
           
-          {/* Stats */}
-          <div className="flex items-center justify-center space-x-6 text-sm text-muted-foreground">
-            <div className="flex items-center space-x-2">
-              <Smartphone className="h-4 w-4" />
-              <span>{totalApps} Apps</span>
+          {/* Stats and Submit Button */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex items-center space-x-6 text-sm text-muted-foreground">
+              <div className="flex items-center space-x-2">
+                <Smartphone className="h-4 w-4" />
+                <span>{totalApps} Apps</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Zap className="h-4 w-4" />
+                <span>{totalKinds} Event Types</span>
+              </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Zap className="h-4 w-4" />
-              <span>{totalKinds} Event Types</span>
-            </div>
+            <Button asChild className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70">
+              <Link to="/apps/submit">
+                <Plus className="h-4 w-4 mr-2" />
+                Submit Your App
+              </Link>
+            </Button>
           </div>
         </div>
 
