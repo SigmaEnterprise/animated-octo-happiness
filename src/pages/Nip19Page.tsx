@@ -5,6 +5,7 @@ import NipPage from './NipPage';
 import AuthorPage from './AuthorPage';
 import NotFound from './NotFound';
 import RepositoryPage from './RepositoryPage';
+import EventPage from './EventPage';
 
 export default function Nip19Page() {
   const { nip19: nip19Param } = useParams<{ nip19: string }>();
@@ -33,12 +34,12 @@ export default function Nip19Page() {
         case 30617:
           return <RepositoryPage />;
         default:
-          return <NotFound />;
+          // Generic addressable event viewer
+          return <EventPage nip19={nip19Param} />;
       }
     } else if (decoded.type === 'nevent' || decoded.type === 'note') {
-      // For now, we'll treat these as custom NIPs too
-      // You might want to handle these differently in the future
-      return <NipPage nipId={nip19Param} isOfficialNip={false} />;
+      // Generic event viewer for regular events
+      return <EventPage nip19={nip19Param} />;
     } else if (decoded.type === 'npub' || decoded.type === 'nprofile') {
       // Author page for npub and nprofile identifiers
       return <AuthorPage />;
