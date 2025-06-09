@@ -11,6 +11,9 @@ import Nip19Page from "./pages/Nip19Page";
 import AppsPage from "./pages/AppsPage";
 import SubmitAppPage from "./pages/SubmitAppPage";
 import EditAppPage from "./pages/EditAppPage";
+import RepositoriesPage from "./pages/RepositoriesPage";
+import RepositoryPage from "./pages/RepositoryPage";
+import AnnounceRepositoryPage from "./pages/AnnounceRepositoryPage";
 import NotFound from "./pages/NotFound";
 
 export function AppRouter() {
@@ -26,6 +29,9 @@ export function AppRouter() {
         <Route path="/apps" element={<AppsPage />} />
         <Route path="/apps/submit" element={<SubmitAppPage />} />
         <Route path="/apps/edit/:naddr" element={<EditAppPage />} />
+        <Route path="/repositories" element={<RepositoriesPage />} />
+        <Route path="/repositories/create" element={<AnnounceRepositoryPage />} />
+        <Route path="/repositories/:naddr" element={<RepositoryPage />} />
         <Route path="/kind/:k" element={<KindPage />} />
         <Route path="/:nip19" element={<Nip19Page />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
