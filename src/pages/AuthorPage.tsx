@@ -2,8 +2,10 @@ import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { Layout } from '@/components/Layout';
 import { CustomNipCard } from '@/components/CustomNipCard';
+import { AppCard } from '@/components/AppCard';
 import { useAuthor } from '@/hooks/useAuthor';
 import { useCustomNipsByAuthor } from '@/hooks/useCustomNipsByAuthor';
+import { useAppsByAuthor } from '@/hooks/useAppsByAuthor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -42,6 +44,7 @@ export default function AuthorPage() {
 function AuthorView({ pubkey }: { pubkey: string }) {
   const author = useAuthor(pubkey);
   const { data: customNips, isLoading: nipsLoading, error: nipsError } = useCustomNipsByAuthor(pubkey);
+  const { data: apps, isLoading: appsLoading, error: appsError } = useAppsByAuthor(pubkey);
   
   const metadata = author.data?.metadata;
   const displayName = metadata?.display_name || metadata?.name || genUserName(pubkey);
@@ -83,6 +86,15 @@ function AuthorView({ pubkey }: { pubkey: string }) {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <Skeleton key={i} className="h-32" />
+              ))}
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-24" />
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-64" />
               ))}
             </div>
           </div>
@@ -235,6 +247,55 @@ function AuthorView({ pubkey }: { pubkey: string }) {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {customNips.map((event) => (
                 <CustomNipCard key={event.id} event={event} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Apps Section */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl sm:text-2xl font-bold gradient-text">
+              Apps
+            </h2>
+            {apps && apps.length > 0 && (
+              <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
+                {apps.length} App{apps.length !== 1 ? 's' : ''}
+              </Badge>
+            )}
+          </div>
+
+          {appsLoading && (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-64" />
+              ))}
+            </div>
+          )}
+
+          {appsError && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                Failed to load Apps for this author.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {apps && apps.length === 0 && (
+            <Card className="glass border-muted/20">
+              <CardContent className="p-8 text-center">
+                <p className="text-muted-foreground">
+                  This author hasn't published any Apps yet.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {apps && apps.length > 0 && (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {apps.map((app) => (
+                <AppCard key={app.id} app={app} />
               ))}
             </div>
           )}
