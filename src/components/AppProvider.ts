@@ -24,7 +24,7 @@ export const RELAY_OPTIONS: RelayInfo[] = [
 
 // Default application configuration
 const DEFAULT_CONFIG: AppConfig = {
-  relayUrl: 'wss://relay.nostr.band',
+  relayUrl: 'wss://relay.primal.net',
   theme: 'dark',
 };
 
