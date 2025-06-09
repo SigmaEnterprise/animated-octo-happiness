@@ -1,7 +1,4 @@
-/* Syntax highlighting for code blocks - dark theme */
-@import 'highlight.js/styles/github-dark.css';
-/* Syntax highlighting for code blocks - light theme */
-@import 'highlight.js/styles/github.css';
+/* Custom syntax highlighting that adapts to our theme */
 
 @tailwind base;
 @tailwind components;
@@ -267,97 +264,24 @@
 
   /* Custom code block styling to match our theme */
   .prose pre {
-    background-color: hsl(var(--muted)) !important;
     border: 1px solid hsl(var(--primary) / 0.2) !important;
-    color: hsl(var(--foreground)) !important;
+    border-radius: calc(var(--radius) - 2px) !important;
     overflow-x: auto;
     max-width: 100%;
   }
 
   .prose pre code {
-    background-color: transparent !important;
-    color: hsl(var(--foreground)) !important;
     white-space: pre;
     word-wrap: normal;
   }
 
-  /* Override highlight.js colors for our theme */
+  /* Ensure highlight.js code blocks have proper styling */
   .hljs {
-    background: hsl(var(--muted)) !important;
-    color: hsl(var(--foreground)) !important;
-  }
-
-  /* Dark theme syntax highlighting */
-  .dark .hljs-keyword,
-  .dark .hljs-selector-tag,
-  .dark .hljs-literal,
-  .dark .hljs-section,
-  .dark .hljs-link {
-    color: hsl(var(--primary)) !important;
-  }
-
-  .dark .hljs-string,
-  .dark .hljs-title,
-  .dark .hljs-name,
-  .dark .hljs-type,
-  .dark .hljs-attribute,
-  .dark .hljs-symbol,
-  .dark .hljs-bullet,
-  .dark .hljs-addition,
-  .dark .hljs-variable,
-  .dark .hljs-template-tag,
-  .dark .hljs-template-variable {
-    color: hsl(var(--accent)) !important;
-  }
-
-  .dark .hljs-comment,
-  .dark .hljs-quote,
-  .dark .hljs-deletion,
-  .dark .hljs-meta {
-    color: hsl(var(--muted-foreground)) !important;
-  }
-
-  .dark .hljs-number,
-  .dark .hljs-regexp,
-  .dark .hljs-built_in,
-  .dark .hljs-builtin-name {
-    color: hsl(var(--primary) / 0.8) !important;
-  }
-
-  /* Light theme syntax highlighting */
-  :not(.dark) .hljs-keyword,
-  :not(.dark) .hljs-selector-tag,
-  :not(.dark) .hljs-literal,
-  :not(.dark) .hljs-section,
-  :not(.dark) .hljs-link {
-    color: hsl(var(--primary)) !important;
-  }
-
-  :not(.dark) .hljs-string,
-  :not(.dark) .hljs-title,
-  :not(.dark) .hljs-name,
-  :not(.dark) .hljs-type,
-  :not(.dark) .hljs-attribute,
-  :not(.dark) .hljs-symbol,
-  :not(.dark) .hljs-bullet,
-  :not(.dark) .hljs-addition,
-  :not(.dark) .hljs-variable,
-  :not(.dark) .hljs-template-tag,
-  :not(.dark) .hljs-template-variable {
-    color: hsl(var(--accent)) !important;
-  }
-
-  :not(.dark) .hljs-comment,
-  :not(.dark) .hljs-quote,
-  :not(.dark) .hljs-deletion,
-  :not(.dark) .hljs-meta {
-    color: hsl(var(--muted-foreground)) !important;
-  }
-
-  :not(.dark) .hljs-number,
-  :not(.dark) .hljs-regexp,
-  :not(.dark) .hljs-built_in,
-  :not(.dark) .hljs-builtin-name {
-    color: hsl(var(--primary) / 0.8) !important;
+    padding: 1rem !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+    overflow-x: auto !important;
   }
 }

@@ -1,11 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { TestApp } from '@/test/TestApp';
 
 describe('MarkdownRenderer', () => {
   it('renders inline code with relative font size', () => {
     const content = 'This is `inline code` in a paragraph.';
-    render(<MarkdownRenderer content={content} />);
+    render(
+      <TestApp>
+        <MarkdownRenderer content={content} />
+      </TestApp>
+    );
     
     const codeElement = screen.getByText('inline code');
     expect(codeElement).toHaveClass('text-[0.875em]');
@@ -14,7 +19,11 @@ describe('MarkdownRenderer', () => {
 
   it('renders inline code in headers with relative font size', () => {
     const content = '# Header with `inline code`';
-    render(<MarkdownRenderer content={content} />);
+    render(
+      <TestApp>
+        <MarkdownRenderer content={content} />
+      </TestApp>
+    );
     
     const codeElement = screen.getByText('inline code');
     expect(codeElement).toHaveClass('text-[0.875em]');
@@ -23,7 +32,11 @@ describe('MarkdownRenderer', () => {
 
   it('renders code blocks without inline styling', () => {
     const content = '```javascript\nconst x = 1;\n```';
-    render(<MarkdownRenderer content={content} />);
+    render(
+      <TestApp>
+        <MarkdownRenderer content={content} />
+      </TestApp>
+    );
     
     // Check that the code element has the hljs class (indicating it's a code block)
     const codeElement = document.querySelector('code.hljs');
@@ -35,7 +48,11 @@ describe('MarkdownRenderer', () => {
 
   it('applies proper styling to inline code elements', () => {
     const content = 'Use the `useState` hook for state management.';
-    render(<MarkdownRenderer content={content} />);
+    render(
+      <TestApp>
+        <MarkdownRenderer content={content} />
+      </TestApp>
+    );
     
     const codeElement = screen.getByText('useState');
     expect(codeElement).toHaveClass('bg-primary/10');
@@ -51,7 +68,11 @@ describe('MarkdownRenderer', () => {
 
   it('renders blockquotes with proper contrast and styling', () => {
     const content = '> This is a quote block with better contrast.';
-    render(<MarkdownRenderer content={content} />);
+    render(
+      <TestApp>
+        <MarkdownRenderer content={content} />
+      </TestApp>
+    );
     
     const blockquoteElement = screen.getByText('This is a quote block with better contrast.');
     const blockquote = blockquoteElement.closest('blockquote');

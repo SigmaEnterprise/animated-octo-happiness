@@ -1,9 +1,10 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
-import 'highlight.js/styles/github-dark.css';
 import { CodeBlock } from '@/components/CodeBlock';
 import { HeaderWithAnchor } from '@/components/HeaderWithAnchor';
+import { useTheme } from '@/components/AppProvider';
+import { useEffect } from 'react';
 
 interface MarkdownRendererProps {
   content: string;
@@ -11,6 +12,29 @@ interface MarkdownRendererProps {
 }
 
 export function MarkdownRenderer({ content, className = "" }: MarkdownRendererProps) {
+  const { theme } = useTheme();
+
+  useEffect(() => {
+    // Remove any existing highlight.js stylesheets
+    const existingLinks = document.querySelectorAll('link[data-highlight-theme]');
+    existingLinks.forEach(link => link.remove());
+
+    // Dynamically import the appropriate theme stylesheet
+    const importTheme = async () => {
+      try {
+        if (theme === 'dark') {
+          await import('highlight.js/styles/github-dark.css');
+        } else {
+          await import('highlight.js/styles/github.css');
+        }
+      } catch (error) {
+        console.warn('Failed to load highlight.js theme:', error);
+      }
+    };
+
+    importTheme();
+  }, [theme]);
+
   return (
     <div className={`prose prose-slate prose-lg max-w-4xl mx-auto dark:prose-invert prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-h4:text-lg prose-p:mb-4 prose-p:leading-relaxed prose-ul:mb-4 prose-ol:mb-4 prose-li:mb-1 prose-pre:bg-muted/50 prose-pre:border prose-pre:border-primary/20 prose-pre:p-4 prose-pre:rounded-lg prose-pre:my-4 ${className}`}>
       <ReactMarkdown
