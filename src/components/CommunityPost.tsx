@@ -89,6 +89,7 @@ export function CommunityPost({
               <div className="flex items-center space-x-2">
                 <span className="font-semibold text-sm">{displayName}</span>
                 {isReplyPost && <Badge variant="secondary" className="text-xs">Reply</Badge>}
+                {event.kind === 11 && <Badge variant="outline" className="text-xs">Thread</Badge>}
               </div>
               <span className="text-xs text-muted-foreground">{timeAgo}</span>
             </div>

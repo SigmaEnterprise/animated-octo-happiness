@@ -40,7 +40,9 @@ export function useCommunityPosts(pubkey: string, identifier: string) {
       // Query for events that reference this community
       const communityTag = `34550:${pubkey}:${identifier}`;
       
+      // Query both kind 1 (text notes) and kind 11 (threaded text notes)
       const events = await nostr.query([{
+        kinds: [1, 11],
         '#a': [communityTag],
         limit: 50,
       }], { signal });

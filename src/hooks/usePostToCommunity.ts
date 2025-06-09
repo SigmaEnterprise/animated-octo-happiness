@@ -7,7 +7,6 @@ interface PostToCommunityParams {
   content: string;
   communityPubkey: string;
   communityIdentifier: string;
-  kind?: number;
   tags?: string[][];
 }
 
@@ -29,16 +28,15 @@ export function usePostToCommunity() {
         content,
         communityPubkey,
         communityIdentifier,
-        kind = 1,
         tags = [],
       } = params;
 
       // Create the community 'a' tag
       const communityTag = `34550:${communityPubkey}:${communityIdentifier}`;
 
-      // Build the event
+      // Build the event - always use kind 11 (threaded text note) for community posts
       const eventTemplate = {
-        kind,
+        kind: 11,
         content,
         tags: [
           ...tags,
@@ -97,7 +95,7 @@ export function useReplyToCommunityPost() {
       }
 
       const eventTemplate = {
-        kind: 1,
+        kind: 11,
         content,
         tags: replyTags,
       };
