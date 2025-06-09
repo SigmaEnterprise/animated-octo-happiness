@@ -12,6 +12,8 @@ import { Separator } from '@/components/ui/separator';
 
 interface AppCardProps {
   app: AppInfo;
+  /** Optional actions slot for additional buttons */
+  actions?: React.ReactNode;
 }
 
 const KIND_NAMES: Record<number, string> = {

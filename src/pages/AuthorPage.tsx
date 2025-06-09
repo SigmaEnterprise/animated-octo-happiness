@@ -6,14 +6,23 @@ import { AppCard } from '@/components/AppCard';
 import { useAuthor } from '@/hooks/useAuthor';
 import { useCustomNipsByAuthor } from '@/hooks/useCustomNipsByAuthor';
 import { useAppsByAuthor } from '@/hooks/useAppsByAuthor';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useDeleteNip } from '@/hooks/useDeleteNip';
+import { useDeleteApp } from '@/hooks/useDeleteApp';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { ArrowLeft, AlertCircle, ExternalLink, MapPin, Globe, Zap } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { ArrowLeft, AlertCircle, ExternalLink, MapPin, Globe, Zap, MoreVertical, Edit, Trash2, Plus } from 'lucide-react';
 import { genUserName } from '@/lib/genUserName';
+import { useToast } from '@/hooks/useToast';
+import { useState } from 'react';
+import type { NostrEvent } from '@/types/nostr';
+import type { AppInfo } from '@/hooks/useApps';
 import NotFound from './NotFound';
 
 export default function AuthorPage() {
@@ -45,6 +54,172 @@ function AuthorView({ pubkey }: { pubkey: string }) {
   const author = useAuthor(pubkey);
   const { data: customNips, isLoading: nipsLoading, error: nipsError } = useCustomNipsByAuthor(pubkey);
   const { data: apps, isLoading: appsLoading, error: appsError } = useAppsByAuthor(pubkey);
+  const { user } = useCurrentUser();
+  const { mutate: deleteNip } = useDeleteNip();
+  const { mutate: deleteApp } = useDeleteApp();
+  const { toast } = useToast();
+  const [deletingNipId, setDeletingNipId] = useState<string | null>(null);
+  const [deletingAppId, setDeletingAppId] = useState<string | null>(null);
+  
+  // Check if this is the current user's profile
+  const isOwnProfile = user?.pubkey === pubkey;
+
+  const handleDeleteNip = (event: NostrEvent) => {
+    setDeletingNipId(event.id);
+    deleteNip(
+      { event },
+      {
+        onSuccess: () => {
+          toast({
+            title: "NIP deleted",
+            description: "Your custom NIP has been deleted successfully.",
+          });
+          setDeletingNipId(null);
+        },
+        onError: (error) => {
+          toast({
+            title: "Failed to delete NIP",
+            description: error instanceof Error ? error.message : "An error occurred",
+            variant: "destructive",
+          });
+          setDeletingNipId(null);
+        },
+      }
+    );
+  };
+
+  const handleDeleteApp = (app: AppInfo) => {
+    setDeletingAppId(app.id);
+    deleteApp(
+      { app },
+      {
+        onSuccess: () => {
+          toast({
+            title: "App deleted",
+            description: "Your app has been deleted successfully.",
+          });
+          setDeletingAppId(null);
+        },
+        onError: (error) => {
+          toast({
+            title: "Failed to delete app",
+            description: error instanceof Error ? error.message : "An error occurred",
+            variant: "destructive",
+          });
+          setDeletingAppId(null);
+        },
+      }
+    );
+  };
+
+  const NipActions = ({ event }: { event: NostrEvent }) => {
+    if (!isOwnProfile) return null;
+
+    const dTag = event.tags.find((tag: string[]) => tag[0] === 'd')?.[1] || '';
+    const naddr = nip19.naddrEncode({
+      identifier: dTag,
+      pubkey: event.pubkey,
+      kind: event.kind,
+    });
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <MoreVertical className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem asChild>
+            <Link to={`/edit/${naddr}`}>
+              <Edit className="h-4 w-4 mr-2" />
+              Edit
+            </Link>
+          </DropdownMenuItem>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete
+              </DropdownMenuItem>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Custom NIP</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete this custom NIP? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => handleDeleteNip(event)}
+                  disabled={deletingNipId === event.id}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {deletingNipId === event.id ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+
+  const AppActions = ({ app }: { app: AppInfo }) => {
+    if (!isOwnProfile) return null;
+
+    const naddr = nip19.naddrEncode({
+      identifier: app.dTag,
+      pubkey: app.pubkey,
+      kind: 31990,
+    });
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+            <MoreVertical className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem asChild>
+            <Link to={`/apps/edit/${naddr}`}>
+              <Edit className="h-4 w-4 mr-2" />
+              Edit
+            </Link>
+          </DropdownMenuItem>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete
+              </DropdownMenuItem>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete App</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete this app? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => handleDeleteApp(app)}
+                  disabled={deletingAppId === app.id}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {deletingAppId === app.id ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
   
   const metadata = author.data?.metadata;
   const displayName = metadata?.display_name || metadata?.name || genUserName(pubkey);
@@ -209,11 +384,21 @@ function AuthorView({ pubkey }: { pubkey: string }) {
             <h2 className="text-xl sm:text-2xl font-bold gradient-text">
               Custom NIPs
             </h2>
-            {customNips && customNips.length > 0 && (
-              <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
-                {customNips.length} NIP{customNips.length !== 1 ? 's' : ''}
-              </Badge>
-            )}
+            <div className="flex items-center gap-2">
+              {customNips && customNips.length > 0 && (
+                <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
+                  {customNips.length} NIP{customNips.length !== 1 ? 's' : ''}
+                </Badge>
+              )}
+              {isOwnProfile && (
+                <Button size="sm" asChild>
+                  <Link to="/create">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create NIP
+                  </Link>
+                </Button>
+              )}
+            </div>
           </div>
 
           {nipsLoading && (
@@ -236,9 +421,20 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           {customNips && customNips.length === 0 && (
             <Card className="glass border-muted/20">
               <CardContent className="p-8 text-center">
-                <p className="text-muted-foreground">
-                  This author hasn't published any Custom NIPs yet.
+                <p className="text-muted-foreground mb-4">
+                  {isOwnProfile 
+                    ? "You haven't published any Custom NIPs yet." 
+                    : "This author hasn't published any Custom NIPs yet."
+                  }
                 </p>
+                {isOwnProfile && (
+                  <Button asChild>
+                    <Link to="/create">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Your First NIP
+                    </Link>
+                  </Button>
+                )}
               </CardContent>
             </Card>
           )}
@@ -246,7 +442,11 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           {customNips && customNips.length > 0 && (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {customNips.map((event) => (
-                <CustomNipCard key={event.id} event={event} />
+                <CustomNipCard 
+                  key={event.id} 
+                  event={event} 
+                  actions={<NipActions event={event} />}
+                />
               ))}
             </div>
           )}
@@ -258,11 +458,21 @@ function AuthorView({ pubkey }: { pubkey: string }) {
             <h2 className="text-xl sm:text-2xl font-bold gradient-text">
               Apps
             </h2>
-            {apps && apps.length > 0 && (
-              <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
-                {apps.length} App{apps.length !== 1 ? 's' : ''}
-              </Badge>
-            )}
+            <div className="flex items-center gap-2">
+              {apps && apps.length > 0 && (
+                <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
+                  {apps.length} App{apps.length !== 1 ? 's' : ''}
+                </Badge>
+              )}
+              {isOwnProfile && (
+                <Button size="sm" asChild>
+                  <Link to="/apps/submit">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Submit App
+                  </Link>
+                </Button>
+              )}
+            </div>
           </div>
 
           {appsLoading && (
@@ -285,9 +495,20 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           {apps && apps.length === 0 && (
             <Card className="glass border-muted/20">
               <CardContent className="p-8 text-center">
-                <p className="text-muted-foreground">
-                  This author hasn't published any Apps yet.
+                <p className="text-muted-foreground mb-4">
+                  {isOwnProfile 
+                    ? "You haven't published any Apps yet." 
+                    : "This author hasn't published any Apps yet."
+                  }
                 </p>
+                {isOwnProfile && (
+                  <Button asChild>
+                    <Link to="/apps/submit">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Submit Your First App
+                    </Link>
+                  </Button>
+                )}
               </CardContent>
             </Card>
           )}
@@ -295,7 +516,14 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           {apps && apps.length > 0 && (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {apps.map((app) => (
-                <AppCard key={app.id} app={app} />
+                <div key={app.id} className="relative">
+                  <AppCard app={app} />
+                  {isOwnProfile && (
+                    <div className="absolute top-2 right-2">
+                      <AppActions app={app} />
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           )}
