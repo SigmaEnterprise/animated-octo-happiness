@@ -173,29 +173,13 @@ export default function CommunityPage() {
           ) : (
             <div className="space-y-6">
               {topLevelPosts.map((post) => (
-                <div key={post.id} className="space-y-4">
-                  {/* Top-level post */}
-                  <CommunityPost
-                    event={post}
-                    communityPubkey={COMMUNITY_PUBKEY}
-                    communityIdentifier={COMMUNITY_IDENTIFIER}
-                  />
-                  
-                  {/* Replies to this post */}
-                  {repliesByParent.has(post.id) && (
-                    <div className="space-y-3">
-                      {repliesByParent.get(post.id)!.map((reply) => (
-                        <CommunityPost
-                          key={reply.id}
-                          event={reply}
-                          communityPubkey={COMMUNITY_PUBKEY}
-                          communityIdentifier={COMMUNITY_IDENTIFIER}
-                          isReply={true}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <CommunityPost
+                  key={post.id}
+                  event={post}
+                  communityPubkey={COMMUNITY_PUBKEY}
+                  communityIdentifier={COMMUNITY_IDENTIFIER}
+                  replies={repliesByParent.get(post.id) || []}
+                />
               ))}
             </div>
           )}

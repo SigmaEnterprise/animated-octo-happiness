@@ -27,6 +27,7 @@ interface CommunityPostProps {
   event: NostrEvent;
   communityPubkey: string;
   communityIdentifier: string;
+  replies?: NostrEvent[];
   isReply?: boolean;
 }
 
@@ -34,6 +35,7 @@ export function CommunityPost({
   event,
   communityPubkey,
   communityIdentifier,
+  replies = [],
   isReply = false,
 }: CommunityPostProps) {
   const [showReplyForm, setShowReplyForm] = useState(false);
@@ -48,10 +50,7 @@ export function CommunityPost({
   const profileImage = metadata?.picture;
   const timeAgo = formatDistanceToNow(new Date(event.created_at * 1000), { addSuffix: true });
 
-  // Check if this is a reply by looking for lowercase 'e' tags (parent content)
-  // In NIP-22, replies have 'e' tags pointing to the parent post
-  const replyToTag = event.tags.find(([name]) => name === 'e');
-  const isReplyPost = !!replyToTag;
+  // Note: Reply detection is now handled by the threading logic in the parent component
 
   const handleReply = () => {
     if (!replyContent.trim()) return;
@@ -77,8 +76,105 @@ export function CommunityPost({
     navigator.clipboard.writeText(JSON.stringify(event, null, 2));
   };
 
+  if (isReply) {
+    // Nested reply layout - no card wrapper
+    return (
+      <div className="pl-4 border-l-2 border-l-primary/20 bg-muted/30 rounded-lg p-3 space-y-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center space-x-3">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src={profileImage} alt={displayName} />
+              <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <div className="flex items-center space-x-2">
+                <span className="font-semibold text-sm">{displayName}</span>
+                <Badge variant="secondary" className="text-xs">Reply</Badge>
+              </div>
+              <span className="text-xs text-muted-foreground">{timeAgo}</span>
+            </div>
+          </div>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleCopyEventId}>
+                Copy Event ID
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleCopyEventJson}>
+                Copy Event JSON
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        
+        {/* Reply content */}
+        <div className="whitespace-pre-wrap break-words">
+          <NoteContent event={event} className="text-sm" />
+        </div>
+        
+        {/* Reply actions */}
+        <div className="flex items-center space-x-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowReplyForm(!showReplyForm)}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <MessageCircle className="h-4 w-4 mr-1" />
+            Reply
+          </Button>
+          
+          <LikeButton event={event} />
+        </div>
+        
+        {/* Reply form for nested replies */}
+        {showReplyForm && user && (
+          <div className="space-y-3 pt-2">
+            <Textarea
+              placeholder="Write a reply..."
+              value={replyContent}
+              onChange={(e) => setReplyContent(e.target.value)}
+              className="min-h-[60px]"
+            />
+            <div className="flex justify-end space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setShowReplyForm(false);
+                  setReplyContent('');
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleReply}
+                disabled={!replyContent.trim() || isReplying}
+              >
+                {isReplying ? 'Posting...' : 'Reply'}
+              </Button>
+            </div>
+          </div>
+        )}
+        
+        {!user && showReplyForm && (
+          <p className="text-sm text-muted-foreground text-center py-2">
+            Please log in to reply to posts.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  // Top-level post layout - with card wrapper
   return (
-    <Card className={`${isReply ? 'ml-8 border-l-2 border-l-primary/30' : ''}`}>
+    <Card>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center space-x-3">
@@ -89,7 +185,6 @@ export function CommunityPost({
             <div className="flex flex-col">
               <div className="flex items-center space-x-2">
                 <span className="font-semibold text-sm">{displayName}</span>
-                {isReplyPost && <Badge variant="secondary" className="text-xs">Reply</Badge>}
               </div>
               <span className="text-xs text-muted-foreground">{timeAgo}</span>
             </div>
@@ -175,6 +270,29 @@ export function CommunityPost({
               <p className="text-sm text-muted-foreground text-center py-2">
                 Please log in to reply to posts.
               </p>
+            </>
+          )}
+
+          {/* Nested replies */}
+          {!isReply && replies.length > 0 && (
+            <>
+              <Separator className="my-4" />
+              <div className="space-y-4">
+                <h4 className="text-sm font-medium text-muted-foreground">
+                  {replies.length} {replies.length === 1 ? 'reply' : 'replies'}
+                </h4>
+                <div className="space-y-4">
+                  {replies.map((reply) => (
+                    <CommunityPost
+                      key={reply.id}
+                      event={reply}
+                      communityPubkey={communityPubkey}
+                      communityIdentifier={communityIdentifier}
+                      isReply={true}
+                    />
+                  ))}
+                </div>
+              </div>
             </>
           )}
         </div>
