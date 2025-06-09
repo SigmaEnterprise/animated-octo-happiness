@@ -34,13 +34,21 @@ export function usePostToCommunity() {
       // Create the community 'a' tag
       const communityTag = `34550:${communityPubkey}:${communityIdentifier}`;
 
-      // Build the event - always use kind 11 (threaded text note) for community posts
+      // Build the event - always use kind 1111 (comment) for community posts
+      // Top-level posts use uppercase 'A' tag to reference the group as root content
       const eventTemplate = {
-        kind: 11,
+        kind: 1111,
         content,
         tags: [
           ...tags,
+          // Root content (uppercase) - the community itself
+          ['A', communityTag],
+          ['K', '34550'],
+          ['P', communityPubkey],
+          // Parent content (lowercase) - same as root for top-level posts
           ['a', communityTag],
+          ['k', '34550'],
+          ['p', communityPubkey],
         ],
       };
 
@@ -81,21 +89,20 @@ export function useReplyToCommunityPost() {
       // Create the community 'a' tag
       const communityTag = `34550:${communityPubkey}:${communityIdentifier}`;
 
-      // Build reply tags
+      // Build reply tags following NIP-22 (Comment) structure
       const replyTags = [
-        ['e', replyToEvent.id, '', 'reply'],
+        // Root content (uppercase) - the community itself
+        ['A', communityTag],
+        ['K', '34550'],
+        ['P', communityPubkey],
+        // Parent content (lowercase) - the post being replied to
+        ['e', replyToEvent.id, '', replyToEvent.pubkey],
+        ['k', replyToEvent.kind.toString()],
         ['p', replyToEvent.pubkey],
-        ['a', communityTag],
       ];
 
-      // Add any existing 'e' tags from the original post as 'mention' markers
-      const existingETags = replyToEvent.tags.filter(([name]) => name === 'e');
-      for (const [, eventId, relay] of existingETags) {
-        replyTags.push(['e', eventId, relay || '', 'mention']);
-      }
-
       const eventTemplate = {
-        kind: 11,
+        kind: 1111,
         content,
         tags: replyTags,
       };

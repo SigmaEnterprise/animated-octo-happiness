@@ -94,7 +94,7 @@ export default function CommunityPage() {
                     <Badge variant="secondary">NIP-72 Community</Badge>
                     <Badge variant="outline">Developers</Badge>
                     <Badge variant="outline">Nostr Protocol</Badge>
-                    <Badge variant="outline">Threaded Notes</Badge>
+                    <Badge variant="outline">Comments & Discussion</Badge>
                   </div>
                 </div>
               </div>

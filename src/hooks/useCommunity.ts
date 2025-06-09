@@ -40,10 +40,18 @@ export function useCommunityPosts(pubkey: string, identifier: string) {
       // Query for events that reference this community
       const communityTag = `34550:${pubkey}:${identifier}`;
       
-      // Query both kind 1 (text notes) and kind 11 (threaded text notes)
+      // Query multiple kinds for backward compatibility:
+      // - kind 1: Legacy text notes that might exist
+      // - kind 11: Threaded text notes that might exist  
+      // - kind 1111: Comments (what we now use for all community posts)
+      // We query by both #a (community tag) and #A (uppercase community tag for NIP-22)
       const events = await nostr.query([{
-        kinds: [1, 11],
+        kinds: [1, 11, 1111],
         '#a': [communityTag],
+        limit: 50,
+      }, {
+        kinds: [1111],
+        '#A': [communityTag],
         limit: 50,
       }], { signal });
 
