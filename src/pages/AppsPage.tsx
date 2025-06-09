@@ -32,12 +32,17 @@ export default function AppsPage() {
       app.about?.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesKind = !selectedKind || app.supportedKinds.includes(selectedKind);
+
+    if (!app.name || !app.picture || !app.about || !app.website) {
+      // If app is missing essential fields, skip it
+      return false;
+    }
     
     return matchesSearch && matchesKind;
   }) || [];
 
-  const totalApps = apps?.length || 0;
-  const totalKinds = new Set(apps?.flatMap(app => app.supportedKinds)).size;
+  const totalApps = filteredApps.length;
+  const totalKinds = new Set(filteredApps.flatMap(app => app.supportedKinds)).size;
 
   return (
     <Layout>
@@ -98,7 +103,7 @@ export default function AppsPage() {
                   All Types
                 </Button>
                 {POPULAR_KINDS.map(({ kind, name, icon }) => {
-                  const appCount = apps?.filter(app => app.supportedKinds.includes(kind)).length || 0;
+                  const appCount = filteredApps.filter(app => app.supportedKinds.includes(kind)).length || 0;
                   if (appCount === 0) return null;
                   
                   return (

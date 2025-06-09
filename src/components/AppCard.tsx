@@ -58,7 +58,6 @@ export function AppCard({ app }: AppCardProps) {
   const appWebsite = app.website || authorMetadata?.website;
   
   const hasHandlers = app.webHandlers.length > 0 || app.iosHandlers.length > 0 || app.androidHandlers.length > 0;
-  const primaryWebHandler = app.webHandlers[0];
   
   return (
     <Card className="h-full flex flex-col hover:shadow-lg transition-all duration-300 hover:border-primary/50">
@@ -131,24 +130,13 @@ export function AppCard({ app }: AppCardProps) {
         
         {/* Action Buttons */}
         <div className="flex-1 flex flex-col justify-end space-y-2 pt-2">
-          {primaryWebHandler && (
+          {appWebsite && (
             <Button 
-              onClick={() => openHandler(primaryWebHandler.url, primaryWebHandler.type)}
+              onClick={() => window.open(appWebsite, '_blank', 'noopener,noreferrer')}
               className="w-full"
             >
               <ExternalLink className="h-4 w-4 mr-2" />
               Open App
-            </Button>
-          )}
-          
-          {appWebsite && (
-            <Button 
-              variant="outline" 
-              onClick={() => window.open(appWebsite, '_blank', 'noopener,noreferrer')}
-              className="w-full"
-            >
-              <Globe className="h-4 w-4 mr-2" />
-              Website
             </Button>
           )}
           
