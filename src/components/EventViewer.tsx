@@ -11,6 +11,8 @@ import { useToast } from '@/hooks/useToast';
 import { useAuthor } from '@/hooks/useAuthor';
 import { genUserName } from '@/lib/genUserName';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useAppsByKind } from '@/hooks/useApps';
+import { Separator } from '@/components/ui/separator';
 
 
 // Import specific event renderers
@@ -32,6 +34,7 @@ export function EventViewer({ event, className }: EventViewerProps) {
   const [showRawData, setShowRawData] = useState(false);
   const { toast } = useToast();
   const author = useAuthor(event.pubkey);
+  const { data: supportedApps, isLoading: isLoadingApps } = useAppsByKind(event.kind);
 
   const handleCopyEventId = () => {
     const nevent = nip19.neventEncode({
@@ -45,6 +48,39 @@ export function EventViewer({ event, className }: EventViewerProps) {
   const handleCopyRawData = () => {
     navigator.clipboard.writeText(JSON.stringify(event, null, 2));
     toast({ title: 'Raw event data copied to clipboard' });
+  };
+
+  const handleOpenWithApp = (appWebHandler: string) => {
+    // Generate the appropriate NIP-19 identifier for this event
+    let nip19Id: string;
+    
+    // For addressable events (30000-39999), use naddr
+    if (event.kind >= 30000 && event.kind < 40000) {
+      const dTag = event.tags.find(([name]) => name === 'd')?.[1];
+      if (dTag) {
+        nip19Id = nip19.naddrEncode({
+          identifier: dTag,
+          pubkey: event.pubkey,
+          kind: event.kind,
+        });
+      } else {
+        // Fallback to nevent if no d tag found
+        nip19Id = nip19.neventEncode({
+          id: event.id,
+          author: event.pubkey,
+        });
+      }
+    } else {
+      // For regular and replaceable events, use nevent
+      nip19Id = nip19.neventEncode({
+        id: event.id,
+        author: event.pubkey,
+      });
+    }
+
+    // Replace <bech32> placeholder with the actual NIP-19 identifier
+    const url = appWebHandler.replace('<bech32>', nip19Id);
+    window.open(url, '_blank');
   };
 
   // Get kind-specific renderer
@@ -166,6 +202,75 @@ export function EventViewer({ event, className }: EventViewerProps) {
 
       <CardContent className="space-y-4">
         {renderEventContent()}
+
+        {/* Supported Applications Section */}
+        {supportedApps && supportedApps.length > 0 && (
+          <>
+            <Separator />
+            <div className="space-y-3">
+              <h4 className="text-sm font-medium text-muted-foreground">
+                Open with Application
+              </h4>
+              <div className="grid gap-2">
+                {supportedApps.map((app) => {
+                  // Find the first web handler for this app
+                  const webHandler = app.webHandlers.find(handler => handler.url);
+                  
+                  if (!webHandler) return null;
+
+                  return (
+                    <div key={app.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        {app.picture && (
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={app.picture} alt={app.name || app.dTag} />
+                            <AvatarFallback>
+                              {(app.name || app.dTag).slice(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                        )}
+                        <div>
+                          <div className="font-medium text-sm">
+                            {app.name || app.dTag}
+                          </div>
+                          {app.about && (
+                            <div className="text-xs text-muted-foreground line-clamp-1">
+                              {app.about}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleOpenWithApp(webHandler.url)}
+                        className="shrink-0"
+                      >
+                        <ExternalLink className="h-4 w-4 mr-2" />
+                        Open with {app.name || app.dTag}
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Loading state for apps */}
+        {isLoadingApps && (
+          <>
+            <Separator />
+            <div className="space-y-3">
+              <h4 className="text-sm font-medium text-muted-foreground">
+                Open with Application
+              </h4>
+              <div className="text-sm text-muted-foreground">
+                Loading supported applications...
+              </div>
+            </div>
+          </>
+        )}
 
         <Collapsible open={showRawData} onOpenChange={setShowRawData}>
           <CollapsibleTrigger asChild>

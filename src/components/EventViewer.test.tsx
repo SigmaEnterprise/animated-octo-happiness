@@ -1,8 +1,16 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { NostrEvent } from '@nostrify/nostrify';
 import { TestApp } from '@/test/TestApp';
 import { EventViewer } from './EventViewer';
+
+// Mock the useAppsByKind hook
+vi.mock('@/hooks/useApps', () => ({
+  useAppsByKind: vi.fn(() => ({
+    data: [],
+    isLoading: false,
+  })),
+}));
 
 const mockTextNoteEvent: NostrEvent = {
   id: 'test-event-id',
@@ -81,5 +89,40 @@ describe('EventViewer', () => {
     );
 
     expect(screen.getByText('Raw Event Data')).toBeInTheDocument();
+  });
+
+  it('shows supported applications section when apps are available', async () => {
+    const { useAppsByKind } = await import('@/hooks/useApps');
+    
+    // Mock apps data
+    vi.mocked(useAppsByKind).mockReturnValue({
+      data: [
+        {
+          id: 'app1',
+          pubkey: 'app1-pubkey',
+          name: 'Test App',
+          about: 'A test application',
+          picture: 'https://example.com/app.jpg',
+          supportedKinds: [1],
+          webHandlers: [{ url: 'https://testapp.com/event/<bech32>' }],
+          iosHandlers: [],
+          androidHandlers: [],
+          createdAt: Date.now(),
+          dTag: 'test-app',
+        },
+      ],
+      isLoading: false,
+    } as unknown as ReturnType<typeof useAppsByKind>);
+
+    render(
+      <TestApp>
+        <EventViewer event={mockTextNoteEvent} />
+      </TestApp>
+    );
+
+    expect(screen.getByText('Open with Application')).toBeInTheDocument();
+    expect(screen.getByText('Test App')).toBeInTheDocument();
+    expect(screen.getByText('A test application')).toBeInTheDocument();
+    expect(screen.getByText('Open with Test App')).toBeInTheDocument();
   });
 });
