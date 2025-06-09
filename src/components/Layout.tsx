@@ -52,9 +52,9 @@ export function Layout({ children }: LayoutProps) {
           {!isMobile && (
             <nav className="flex items-center space-x-2">
               <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                <Link to="/create">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create NIP
+                <Link to="/apps">
+                  <Smartphone className="h-4 w-4 mr-2" />
+                  Apps
                 </Link>
               </Button>
               {userProfileUrl && (
@@ -65,19 +65,15 @@ export function Layout({ children }: LayoutProps) {
                   </Link>
                 </Button>
               )}
-              <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                <Link to="/apps">
-                  <Smartphone className="h-4 w-4 mr-2" />
-                  Apps
-                </Link>
-              </Button>
-              <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                <Link to="/notifications" className="relative">
-                  <Bell className="h-4 w-4 mr-2" />
-                  Notifications
-                  <NotificationCounter />
-                </Link>
-              </Button>
+              {user && (
+                <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                  <Link to="/notifications" className="relative">
+                    <Bell className="h-4 w-4 mr-2" />
+                    Notifications
+                    <NotificationCounter />
+                  </Link>
+                </Button>
+              )}
               <ThemeToggle className="ml-2" />
               <div className="ml-4">
                 <LoginArea />
