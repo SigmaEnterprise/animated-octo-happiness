@@ -13,6 +13,7 @@ import SubmitAppPage from "./pages/SubmitAppPage";
 import EditAppPage from "./pages/EditAppPage";
 import RepositoriesPage from "./pages/RepositoriesPage";
 import AnnounceRepositoryPage from "./pages/AnnounceRepositoryPage";
+import CommunityPage from "./pages/CommunityPage";
 import NotFound from "./pages/NotFound";
 
 export function AppRouter() {
@@ -30,6 +31,7 @@ export function AppRouter() {
         <Route path="/apps/edit/:naddr" element={<EditAppPage />} />
         <Route path="/repositories" element={<RepositoriesPage />} />
         <Route path="/repositories/create" element={<AnnounceRepositoryPage />} />
+        <Route path="/community" element={<CommunityPage />} />
         <Route path="/kind/:k" element={<KindPage />} />
         <Route path="/:nip19" element={<Nip19Page />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
