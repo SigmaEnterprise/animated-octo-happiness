@@ -63,17 +63,19 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
         
         {/* Author info */}
         <div className="flex items-center space-x-2 mt-3">
-          <Avatar className="h-6 w-6">
-            <AvatarImage src={authorAvatar} alt={authorName} />
-            <AvatarFallback className="text-xs">
-              {authorName.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
           <Link 
             to={`/${nip19.npubEncode(event.pubkey)}`}
-            className="text-sm text-muted-foreground hover:text-primary transition-colors truncate"
+            className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
           >
-            {authorName}
+            <Avatar className="h-6 w-6">
+              <AvatarImage src={authorAvatar} alt={authorName} />
+              <AvatarFallback className="text-xs">
+                {authorName.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <span className="text-sm text-muted-foreground hover:text-primary transition-colors truncate">
+              {authorName}
+            </span>
           </Link>
         </div>
       </CardHeader>
