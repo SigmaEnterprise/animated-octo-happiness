@@ -141,7 +141,10 @@ export function CustomNipCard({
                 )}
 
                 {actions && (
-                  <div onClick={(e) => e.stopPropagation()}>
+                  <div onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}>
                     {actions}
                   </div>
                 )}
