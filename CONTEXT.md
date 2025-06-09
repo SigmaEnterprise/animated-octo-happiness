@@ -1,6 +1,6 @@
 # Project Overview
 
-This project is a Nostr client application built with React 18.x, TailwindCSS 3.x, Vite, shadcn/ui, and Nostrify.
+This project is **NostrHub** - a comprehensive Nostr client application that serves as a hub for discovering and managing Nostr Implementation Possibilities (NIPs) and related content. Built with React 18.x, TailwindCSS 3.x, Vite, shadcn/ui, and Nostrify.
 
 ## Technology Stack
 
@@ -92,6 +92,42 @@ The project uses shadcn/ui components located in `@/components/ui`. These are un
 - **Tooltip**: Informational text that appears on hover
 
 These components follow a consistent pattern using React's `forwardRef` and use the `cn()` utility for class name merging. Many are built on Radix UI primitives for accessibility and customized with Tailwind CSS.
+
+## App Features
+
+NostrHub offers the following key features:
+
+### 1. **Official NIPs Browser**
+- Browse/search official NIPs with carousel display and markdown rendering
+- **Files**: `src/pages/Index.tsx`, `src/hooks/useOfficialNips.ts`, `src/components/OfficialNipCard.tsx`
+
+### 2. **Custom NIPs Platform** 
+- Create/edit custom NIPs (kind 30817), comments, reactions, and community discovery
+- **Files**: `src/pages/CreateNipPage.tsx`, `src/pages/EditNipPage.tsx`, `src/components/CustomNipCard.tsx`, `src/hooks/useCustomNip.ts`
+
+### 3. **Nostr Apps Directory**
+- Discover/submit apps by supported event kinds with search and filtering
+- **Files**: `src/pages/AppsPage.tsx`, `src/pages/SubmitAppPage.tsx`, `src/components/AppCard.tsx`, `src/hooks/useApps.ts`
+
+### 4. **Git Repositories Hub (NIP-34)**
+- Announce/discover git repositories with metadata and tag filtering
+- **Files**: `src/pages/RepositoriesPage.tsx`, `src/pages/AnnounceRepositoryPage.tsx`, `src/components/RepositoryCard.tsx`
+
+### 5. **Notifications System**
+- Real-time notifications for content interactions with read state management
+- **Files**: `src/pages/NotificationsPage.tsx`, `src/components/NotificationItem.tsx`, `src/hooks/useNotifications.ts`
+
+### 6. **User Authentication & Profiles**
+- Nostr login, multi-account support, profile editing, and author pages
+- **Files**: `src/components/auth/LoginArea.tsx`, `src/components/EditProfileForm.tsx`, `src/pages/AuthorPage.tsx`
+
+### 7. **Advanced Nostr Features**
+- File uploads, zaps, rich text rendering, relay switching, event debugging
+- **Files**: `src/hooks/useUploadFile.ts`, `src/components/ZapButton.tsx`, `src/components/NoteContent.tsx`, `src/components/RelaySelector.tsx`
+
+### 8. **Developer Tools**
+- Event kind explorer, NIP-19 decoder, event viewer with JSON inspection
+- **Files**: `src/pages/KindPage.tsx`, `src/pages/Nip19Page.tsx`, `src/components/EventViewer.tsx`, `src/pages/EventPage.tsx`
 
 ## System Prompt Management
 
