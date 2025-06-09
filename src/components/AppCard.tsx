@@ -41,12 +41,6 @@ function getAppName(app: AppInfo, authorName?: string): string {
   return app.name || authorName || genUserName(app.pubkey);
 }
 
-function openHandler(url: string, _entityType?: string) {
-  // For now, just open the URL directly
-  // In a real implementation, you'd replace <bech32> with actual entity data
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
-
 export function AppCard({ app }: AppCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const author = useAuthor(app.pubkey);
@@ -171,54 +165,6 @@ export function AppCard({ app }: AppCardProps) {
                         <Badge key={kind} variant="secondary" className="text-xs">
                           {getKindName(kind)}
                         </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                
-                {/* All Handlers */}
-                {hasHandlers && (
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-medium">App Handlers</h4>
-                    <div className="space-y-1 text-xs">
-                      {app.webHandlers.map((handler, i) => (
-                        <div key={i} className="flex items-center justify-between">
-                          <span className="text-muted-foreground">Web {handler.type ? `(${handler.type})` : ''}</span>
-                          <Button 
-                            size="sm" 
-                            variant="ghost" 
-                            onClick={() => openHandler(handler.url, handler.type)}
-                            className="h-6 px-2"
-                          >
-                            Open
-                          </Button>
-                        </div>
-                      ))}
-                      {app.iosHandlers.map((handler, i) => (
-                        <div key={i} className="flex items-center justify-between">
-                          <span className="text-muted-foreground">iOS</span>
-                          <Button 
-                            size="sm" 
-                            variant="ghost" 
-                            onClick={() => openHandler(handler)}
-                            className="h-6 px-2"
-                          >
-                            Open
-                          </Button>
-                        </div>
-                      ))}
-                      {app.androidHandlers.map((handler, i) => (
-                        <div key={i} className="flex items-center justify-between">
-                          <span className="text-muted-foreground">Android</span>
-                          <Button 
-                            size="sm" 
-                            variant="ghost" 
-                            onClick={() => openHandler(handler)}
-                            className="h-6 px-2"
-                          >
-                            Open
-                          </Button>
-                        </div>
                       ))}
                     </div>
                   </div>
