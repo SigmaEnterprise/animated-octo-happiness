@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import { TestApp } from '@/test/TestApp';
 import AuthorPage from './AuthorPage';
 
@@ -15,19 +15,184 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
+// Mock the hooks to control the data
+vi.mock('@/hooks/useAppsByAuthor', () => ({
+  useAppsByAuthor: vi.fn(),
+}));
+
+vi.mock('@/hooks/useCurrentUser', () => ({
+  useCurrentUser: vi.fn(),
+}));
+
+vi.mock('@/hooks/useAuthor', () => ({
+  useAuthor: vi.fn(),
+}));
+
+vi.mock('@/hooks/useCustomNipsByAuthor', () => ({
+  useCustomNipsByAuthor: vi.fn(),
+}));
+
 describe('AuthorPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('should be a React component', () => {
     expect(typeof AuthorPage).toBe('function');
   });
 
-  it('renders Apps section', () => {
+  it('renders Apps section when loading', async () => {
+    const { useAppsByAuthor } = await import('@/hooks/useAppsByAuthor');
+    const { useCurrentUser } = await import('@/hooks/useCurrentUser');
+    const { useAuthor } = await import('@/hooks/useAuthor');
+    const { useCustomNipsByAuthor } = await import('@/hooks/useCustomNipsByAuthor');
+    
+    // Mock loading state
+    vi.mocked(useAppsByAuthor).mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      error: null,
+    } as never);
+    
+    // Mock not logged in
+    vi.mocked(useCurrentUser).mockReturnValue({
+      user: undefined,
+      users: [],
+    });
+
+    // Mock author data
+    vi.mocked(useAuthor).mockReturnValue({
+      data: { metadata: { name: 'Test User' } },
+      isLoading: false,
+      error: null,
+    } as never);
+
+    // Mock custom nips data
+    vi.mocked(useCustomNipsByAuthor).mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never);
+
     render(
       <TestApp>
         <AuthorPage />
       </TestApp>
     );
 
-    // Check that the Apps section heading is present
-    expect(screen.getByText('Apps')).toBeInTheDocument();
+    // Check that the Apps section heading is present during loading
+    await waitFor(() => {
+      // Look for the specific Apps section heading with gradient-text class
+      const appsHeadings = screen.queryAllByText('Apps');
+      const appsSectionHeading = appsHeadings.find(element => 
+        element.classList.contains('gradient-text')
+      );
+      expect(appsSectionHeading).toBeDefined();
+    });
+  });
+
+  it('hides Apps section when viewing someone else with no apps', async () => {
+    const { useAppsByAuthor } = await import('@/hooks/useAppsByAuthor');
+    const { useCurrentUser } = await import('@/hooks/useCurrentUser');
+    const { useAuthor } = await import('@/hooks/useAuthor');
+    const { useCustomNipsByAuthor } = await import('@/hooks/useCustomNipsByAuthor');
+    
+    // Mock empty apps data (not loading, no error)
+    vi.mocked(useAppsByAuthor).mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never);
+    
+    // Mock not logged in (viewing someone else's profile)
+    vi.mocked(useCurrentUser).mockReturnValue({
+      user: undefined,
+      users: [],
+    });
+
+    // Mock author data
+    vi.mocked(useAuthor).mockReturnValue({
+      data: { metadata: { name: 'Test User' } },
+      isLoading: false,
+      error: null,
+    } as never);
+
+    // Mock custom nips data
+    vi.mocked(useCustomNipsByAuthor).mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never);
+
+    render(
+      <TestApp>
+        <AuthorPage />
+      </TestApp>
+    );
+
+    // Check that the Apps section heading is NOT present in the main content
+    // (The navigation "Apps" link should still be there, but not the section heading)
+    await waitFor(() => {
+      // Look for the specific Apps section heading with gradient-text class
+      const appsHeadings = screen.queryAllByText('Apps');
+      const appsSectionHeading = appsHeadings.find(element => 
+        element.classList.contains('gradient-text')
+      );
+      expect(appsSectionHeading).toBeUndefined();
+    });
+  });
+
+  it('shows Apps section when viewing own profile even with no apps', async () => {
+    const { useAppsByAuthor } = await import('@/hooks/useAppsByAuthor');
+    const { useCurrentUser } = await import('@/hooks/useCurrentUser');
+    const { useAuthor } = await import('@/hooks/useAuthor');
+    const { useCustomNipsByAuthor } = await import('@/hooks/useCustomNipsByAuthor');
+    
+    // Mock empty apps data (not loading, no error)
+    vi.mocked(useAppsByAuthor).mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never);
+    
+    // Mock logged in user viewing their own profile
+    vi.mocked(useCurrentUser).mockReturnValue({
+      user: {
+        pubkey: '82341f882b6eabcd2ba7f1ef90aad961cf074af15b9ef44a09f9d2a8fbfbe6a2', // matches the npub in mockParams
+        method: 'extension' as const,
+        signer: {} as never,
+      },
+      users: [],
+    });
+
+    // Mock author data
+    vi.mocked(useAuthor).mockReturnValue({
+      data: { metadata: { name: 'Test User' } },
+      isLoading: false,
+      error: null,
+    } as never);
+
+    // Mock custom nips data
+    vi.mocked(useCustomNipsByAuthor).mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never);
+
+    render(
+      <TestApp>
+        <AuthorPage />
+      </TestApp>
+    );
+
+    // Check that the Apps section heading IS present when viewing own profile
+    await waitFor(() => {
+      // Look for the specific Apps section heading with gradient-text class
+      const appsHeadings = screen.queryAllByText('Apps');
+      const appsSectionHeading = appsHeadings.find(element => 
+        element.classList.contains('gradient-text')
+      );
+      expect(appsSectionHeading).toBeDefined();
+    });
   });
 });

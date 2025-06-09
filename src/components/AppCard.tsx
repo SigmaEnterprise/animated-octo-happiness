@@ -52,9 +52,7 @@ export function AppCard({ app }: AppCardProps) {
   const appIcon = getAppIcon(app) || authorMetadata?.picture;
   const appDescription = app.about || authorMetadata?.about;
   const appWebsite = app.website || authorMetadata?.website;
-  
-  const hasHandlers = app.webHandlers.length > 0 || app.iosHandlers.length > 0 || app.androidHandlers.length > 0;
-  
+    
   return (
     <Card className="h-full flex flex-col hover:shadow-lg transition-all duration-300 hover:border-primary/50">
       <CardHeader className="pb-3">
@@ -137,7 +135,7 @@ export function AppCard({ app }: AppCardProps) {
           )}
           
           {/* More Details */}
-          {(app.supportedKinds.length > 3 || hasHandlers) && (
+          {(app.supportedKinds.length > 3) && (
             <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
               <CollapsibleTrigger asChild>
                 <Button variant="ghost" className="w-full text-sm">
