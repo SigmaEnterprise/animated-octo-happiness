@@ -6,6 +6,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Plus, User, Zap, Menu, Bell, Smartphone } from "lucide-react";
 import { NotificationCounter } from "@/components/NotificationCounter";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { nip19 } from "nostr-tools";
 import {
   Sheet,
   SheetContent,
@@ -20,6 +22,17 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const isMobile = useIsMobile();
+  const { user } = useCurrentUser();
+  
+  // Generate user's profile URL if logged in
+  const userProfileUrl = user ? (() => {
+    try {
+      return `/${nip19.npubEncode(user.pubkey)}`;
+    } catch {
+      // Invalid pubkey format, don't show profile link
+      return null;
+    }
+  })() : null;
 
   return (
     <div className="min-h-screen bg-background cyber-grid flex flex-col">
@@ -44,12 +57,14 @@ export function Layout({ children }: LayoutProps) {
                   Create NIP
                 </Link>
               </Button>
-              <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                <Link to="/my-content">
-                  <User className="h-4 w-4 mr-2" />
-                  My Content
-                </Link>
-              </Button>
+              {userProfileUrl && (
+                <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                  <Link to={userProfileUrl}>
+                    <User className="h-4 w-4 mr-2" />
+                    My Profile
+                  </Link>
+                </Button>
+              )}
               <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
                 <Link to="/apps">
                   <Smartphone className="h-4 w-4 mr-2" />
@@ -96,12 +111,14 @@ export function Layout({ children }: LayoutProps) {
                         Create NIP
                       </Link>
                     </Button>
-                    <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
-                      <Link to="/my-content">
-                        <User className="h-4 w-4 mr-3" />
-                        My Content
-                      </Link>
-                    </Button>
+                    {userProfileUrl && (
+                      <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                        <Link to={userProfileUrl}>
+                          <User className="h-4 w-4 mr-3" />
+                          My Profile
+                        </Link>
+                      </Button>
+                    )}
                     <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
                       <Link to="/apps">
                         <Smartphone className="h-4 w-4 mr-3" />

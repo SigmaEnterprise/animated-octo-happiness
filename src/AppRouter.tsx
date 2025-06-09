@@ -1,11 +1,10 @@
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
 import Index from "./pages/Index";
 import NipRedirect from "./pages/NipRedirect";
 import CreateNipPage from "./pages/CreateNipPage";
 import EditNipPage from "./pages/EditNipPage";
-import MyContentPage from "./pages/MyContentPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import KindPage from "./pages/KindPage";
 import Nip19Page from "./pages/Nip19Page";
@@ -23,10 +22,6 @@ export function AppRouter() {
         <Route path="/nip/:id" element={<NipRedirect />} />
         <Route path="/create" element={<CreateNipPage />} />
         <Route path="/edit/:naddr" element={<EditNipPage />} />
-        <Route path="/my-content" element={<MyContentPage />} />
-        {/* Redirect old routes to new combined page */}
-        <Route path="/my-nips" element={<Navigate to="/my-content" replace />} />
-        <Route path="/my-apps" element={<Navigate to="/my-content" replace />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/apps" element={<AppsPage />} />
         <Route path="/apps/submit" element={<SubmitAppPage />} />
