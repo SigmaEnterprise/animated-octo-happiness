@@ -11,6 +11,8 @@ import KindPage from "./pages/KindPage";
 import Nip19Page from "./pages/Nip19Page";
 import AppsPage from "./pages/AppsPage";
 import SubmitAppPage from "./pages/SubmitAppPage";
+import MyAppsPage from "./pages/MyAppsPage";
+import EditAppPage from "./pages/EditAppPage";
 import NotFound from "./pages/NotFound";
 
 export function AppRouter() {
@@ -26,6 +28,8 @@ export function AppRouter() {
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/apps" element={<AppsPage />} />
         <Route path="/apps/submit" element={<SubmitAppPage />} />
+        <Route path="/my-apps" element={<MyAppsPage />} />
+        <Route path="/apps/edit/:naddr" element={<EditAppPage />} />
         <Route path="/kind/:k" element={<KindPage />} />
         <Route path="/:nip19" element={<Nip19Page />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

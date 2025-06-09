@@ -51,6 +51,12 @@ export function Layout({ children }: LayoutProps) {
                 </Link>
               </Button>
               <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                <Link to="/my-apps">
+                  <Smartphone className="h-4 w-4 mr-2" />
+                  My Apps
+                </Link>
+              </Button>
+              <Button variant="ghost" asChild className="text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
                 <Link to="/apps">
                   <Smartphone className="h-4 w-4 mr-2" />
                   Apps
@@ -100,6 +106,12 @@ export function Layout({ children }: LayoutProps) {
                       <Link to="/my-nips">
                         <User className="h-4 w-4 mr-3" />
                         My NIPs
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                      <Link to="/my-apps">
+                        <Smartphone className="h-4 w-4 mr-3" />
+                        My Apps
                       </Link>
                     </Button>
                     <Button variant="ghost" asChild className="justify-start text-foreground hover:bg-primary/10 hover:text-primary transition-all duration-300">
