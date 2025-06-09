@@ -195,4 +195,63 @@ describe('AuthorPage', () => {
       expect(appsSectionHeading).toBeDefined();
     });
   });
+
+  it('shows combined empty state when viewing someone else with no content', async () => {
+    const { useAppsByAuthor } = await import('@/hooks/useAppsByAuthor');
+    const { useCurrentUser } = await import('@/hooks/useCurrentUser');
+    const { useAuthor } = await import('@/hooks/useAuthor');
+    const { useCustomNipsByAuthor } = await import('@/hooks/useCustomNipsByAuthor');
+    
+    // Mock empty apps data (not loading, no error)
+    vi.mocked(useAppsByAuthor).mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never);
+    
+    // Mock not logged in (viewing someone else's profile)
+    vi.mocked(useCurrentUser).mockReturnValue({
+      user: undefined,
+      users: [],
+    });
+
+    // Mock author data
+    vi.mocked(useAuthor).mockReturnValue({
+      data: { metadata: { name: 'Test User' } },
+      isLoading: false,
+      error: null,
+    } as never);
+
+    // Mock empty custom nips data (not loading, no error)
+    vi.mocked(useCustomNipsByAuthor).mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as never);
+
+    render(
+      <TestApp>
+        <AuthorPage />
+      </TestApp>
+    );
+
+    // Check that the combined empty state is shown
+    await waitFor(() => {
+      expect(screen.getByText('No Content Found')).toBeInTheDocument();
+      expect(screen.getByText(/This author hasn't published any Custom NIPs or Apps on this relay/)).toBeInTheDocument();
+    });
+
+    // Check that individual section headings are NOT present
+    const appsHeadings = screen.queryAllByText('Apps');
+    const appsSectionHeading = appsHeadings.find(element => 
+      element.classList.contains('gradient-text')
+    );
+    expect(appsSectionHeading).toBeUndefined();
+
+    const nipsHeadings = screen.queryAllByText('Custom NIPs');
+    const nipsSectionHeading = nipsHeadings.find(element => 
+      element.classList.contains('gradient-text')
+    );
+    expect(nipsSectionHeading).toBeUndefined();
+  });
 });

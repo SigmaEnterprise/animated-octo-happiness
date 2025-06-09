@@ -397,214 +397,234 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           </CardHeader>
         </Card>
 
-        {/* Custom NIPs Section */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl sm:text-2xl font-bold gradient-text">
-              Custom NIPs
-            </h2>
-            <div className="flex items-center gap-2">
-              {customNips && customNips.length > 0 && (
-                <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
-                  {customNips.length} NIP{customNips.length !== 1 ? 's' : ''}
-                </Badge>
-              )}
-              {isOwnProfile && (
-                <Button size="sm" asChild>
-                  <Link to="/create">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create NIP
-                  </Link>
-                </Button>
-              )}
-            </div>
-          </div>
+        {/* Determine if we should show sections or combined empty state */}
+        {(() => {
+          const hasCustomNips = customNips && customNips.length > 0;
+          const hasApps = apps && apps.length > 0;
+          const showCustomNipsSection = isOwnProfile || hasCustomNips || nipsLoading || nipsError;
+          const showAppsSection = isOwnProfile || hasApps || appsLoading || appsError;
+          const showCombinedEmptyState = !nipsLoading && !appsLoading && !nipsError && !appsError && !hasCustomNips && !hasApps && !isOwnProfile;
 
-          {nipsLoading && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-32" />
-              ))}
-            </div>
-          )}
-
-          {nipsError && (
-            <Card className="border-dashed border-destructive/50">
-              <CardContent className="py-12 px-8 text-center">
-                <div className="max-w-sm mx-auto space-y-6">
-                  <div className="flex justify-center">
-                    <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
-                      <AlertCircle className="h-8 w-8 text-destructive" />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="font-semibold text-lg">Failed to Load Custom NIPs</h3>
-                    <p className="text-muted-foreground">
-                      Unable to fetch Custom NIPs from this relay. Try switching to another relay or check your connection.
-                    </p>
-                  </div>
-                  <RelaySelector className="w-full" />
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {customNips && customNips.length === 0 && (
-            <Card className="border-dashed">
-              <CardContent className="py-12 px-8 text-center">
-                <div className="max-w-sm mx-auto space-y-6">
-                  <div className="flex justify-center">
-                    <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
-                      <FileText className="h-8 w-8 text-muted-foreground" />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="font-semibold text-lg">
-                      {isOwnProfile ? "No Custom NIPs Yet" : "No Custom NIPs Found"}
-                    </h3>
-                    <p className="text-muted-foreground">
-                      {isOwnProfile 
-                        ? "You haven't published any Custom NIPs yet. Create your first NIP to get started!" 
-                        : "This author hasn't published any Custom NIPs on this relay. Try switching to another relay to discover more content."
-                      }
-                    </p>
-                  </div>
-                  <div className="space-y-3">
-                    {isOwnProfile ? (
-                      <Button asChild>
-                        <Link to="/create">
-                          <Plus className="h-4 w-4 mr-2" />
-                          Create Your First NIP
-                        </Link>
-                      </Button>
-                    ) : (
-                      <RelaySelector className="w-full" />
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {customNips && customNips.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {customNips.map((event) => (
-                <CustomNipCard 
-                  key={event.id} 
-                  event={event} 
-                  actions={<NipActions event={event} />}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Apps Section - Only show if user has apps OR if viewing own profile */}
-        {(isOwnProfile || (apps && apps.length > 0) || appsLoading || appsError) && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl sm:text-2xl font-bold gradient-text">
-                Apps
-              </h2>
-              <div className="flex items-center gap-2">
-                {apps && apps.length > 0 && (
-                  <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
-                    {apps.length} App{apps.length !== 1 ? 's' : ''}
-                  </Badge>
-                )}
-                {isOwnProfile && (
-                  <Button size="sm" asChild>
-                    <Link to="/apps/submit">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Submit App
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {appsLoading && (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <Skeleton key={i} className="h-64" />
-                ))}
-              </div>
-            )}
-
-            {appsError && (
-              <Card className="border-dashed border-destructive/50">
+          if (showCombinedEmptyState) {
+            return (
+              <Card className="border-dashed">
                 <CardContent className="py-12 px-8 text-center">
                   <div className="max-w-sm mx-auto space-y-6">
                     <div className="flex justify-center">
-                      <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
-                        <AlertCircle className="h-8 w-8 text-destructive" />
+                      <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
+                        <FileText className="h-8 w-8 text-muted-foreground" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <h3 className="font-semibold text-lg">Failed to Load Apps</h3>
+                      <h3 className="font-semibold text-lg">No Content Found</h3>
                       <p className="text-muted-foreground">
-                        Unable to fetch Apps from this relay. Try switching to another relay or check your connection.
+                        This author hasn't published any Custom NIPs or Apps on this relay. Try switching to another relay to discover more content.
                       </p>
                     </div>
                     <RelaySelector className="w-full" />
                   </div>
                 </CardContent>
               </Card>
-            )}
+            );
+          }
 
-            {apps && apps.length === 0 && (
-              <Card className="border-dashed">
-                <CardContent className="py-12 px-8 text-center">
-                  <div className="max-w-sm mx-auto space-y-6">
-                    <div className="flex justify-center">
-                      <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
-                        <Smartphone className="h-8 w-8 text-muted-foreground" />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="font-semibold text-lg">
-                        {isOwnProfile ? "No Apps Yet" : "No Apps Found"}
-                      </h3>
-                      <p className="text-muted-foreground">
-                        {isOwnProfile 
-                          ? "You haven't published any Apps yet. Submit your first app to showcase your work!" 
-                          : "This author hasn't published any Apps on this relay. Try switching to another relay to discover more content."
-                        }
-                      </p>
-                    </div>
-                    <div className="space-y-3">
-                      {isOwnProfile ? (
-                        <Button asChild>
-                          <Link to="/apps/submit">
+          return (
+            <>
+              {/* Custom NIPs Section */}
+              {showCustomNipsSection && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl sm:text-2xl font-bold gradient-text">
+                      Custom NIPs
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      {hasCustomNips && (
+                        <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
+                          {customNips.length} NIP{customNips.length !== 1 ? 's' : ''}
+                        </Badge>
+                      )}
+                      {isOwnProfile && (
+                        <Button size="sm" asChild>
+                          <Link to="/create">
                             <Plus className="h-4 w-4 mr-2" />
-                            Submit Your First App
+                            Create NIP
                           </Link>
                         </Button>
-                      ) : (
-                        <RelaySelector className="w-full" />
                       )}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            )}
 
-            {apps && apps.length > 0 && (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {apps.map((app) => (
-                  <div key={app.id} className="relative">
-                    <AppCard app={app} />
-                    {isOwnProfile && (
-                      <div className="absolute top-2 right-2">
-                        <AppActions app={app} />
-                      </div>
-                    )}
+                  {nipsLoading && (
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <Skeleton key={i} className="h-32" />
+                      ))}
+                    </div>
+                  )}
+
+                  {nipsError && (
+                    <Card className="border-dashed border-destructive/50">
+                      <CardContent className="py-12 px-8 text-center">
+                        <div className="max-w-sm mx-auto space-y-6">
+                          <div className="flex justify-center">
+                            <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                              <AlertCircle className="h-8 w-8 text-destructive" />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">Failed to Load Custom NIPs</h3>
+                            <p className="text-muted-foreground">
+                              Unable to fetch Custom NIPs from this relay. Try switching to another relay or check your connection.
+                            </p>
+                          </div>
+                          <RelaySelector className="w-full" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {customNips && customNips.length === 0 && isOwnProfile && (
+                    <Card className="border-dashed">
+                      <CardContent className="py-12 px-8 text-center">
+                        <div className="max-w-sm mx-auto space-y-6">
+                          <div className="flex justify-center">
+                            <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
+                              <FileText className="h-8 w-8 text-muted-foreground" />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">No Custom NIPs Yet</h3>
+                            <p className="text-muted-foreground">
+                              You haven't published any Custom NIPs yet. Create your first NIP to get started!
+                            </p>
+                          </div>
+                          <div className="space-y-3">
+                            <Button asChild>
+                              <Link to="/create">
+                                <Plus className="h-4 w-4 mr-2" />
+                                Create Your First NIP
+                              </Link>
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {hasCustomNips && (
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {customNips.map((event) => (
+                        <CustomNipCard 
+                          key={event.id} 
+                          event={event} 
+                          actions={<NipActions event={event} />}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Apps Section */}
+              {showAppsSection && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl sm:text-2xl font-bold gradient-text">
+                      Apps
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      {hasApps && (
+                        <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
+                          {apps.length} App{apps.length !== 1 ? 's' : ''}
+                        </Badge>
+                      )}
+                      {isOwnProfile && (
+                        <Button size="sm" asChild>
+                          <Link to="/apps/submit">
+                            <Plus className="h-4 w-4 mr-2" />
+                            Submit App
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+
+                  {appsLoading && (
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <Skeleton key={i} className="h-64" />
+                      ))}
+                    </div>
+                  )}
+
+                  {appsError && (
+                    <Card className="border-dashed border-destructive/50">
+                      <CardContent className="py-12 px-8 text-center">
+                        <div className="max-w-sm mx-auto space-y-6">
+                          <div className="flex justify-center">
+                            <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                              <AlertCircle className="h-8 w-8 text-destructive" />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">Failed to Load Apps</h3>
+                            <p className="text-muted-foreground">
+                              Unable to fetch Apps from this relay. Try switching to another relay or check your connection.
+                            </p>
+                          </div>
+                          <RelaySelector className="w-full" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {apps && apps.length === 0 && isOwnProfile && (
+                    <Card className="border-dashed">
+                      <CardContent className="py-12 px-8 text-center">
+                        <div className="max-w-sm mx-auto space-y-6">
+                          <div className="flex justify-center">
+                            <div className="h-16 w-16 rounded-full bg-muted/20 flex items-center justify-center">
+                              <Smartphone className="h-8 w-8 text-muted-foreground" />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="font-semibold text-lg">No Apps Yet</h3>
+                            <p className="text-muted-foreground">
+                              You haven't published any Apps yet. Submit your first app to showcase your work!
+                            </p>
+                          </div>
+                          <div className="space-y-3">
+                            <Button asChild>
+                              <Link to="/apps/submit">
+                                <Plus className="h-4 w-4 mr-2" />
+                                Submit Your First App
+                              </Link>
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {hasApps && (
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {apps.map((app) => (
+                        <div key={app.id} className="relative">
+                          <AppCard app={app} />
+                          {isOwnProfile && (
+                            <div className="absolute top-2 right-2">
+                              <AppActions app={app} />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
     </Layout>
   );
