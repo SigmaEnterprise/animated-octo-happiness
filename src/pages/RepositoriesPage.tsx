@@ -1,3 +1,4 @@
+import { useSeoMeta } from '@unhead/react';
 import { useState } from 'react';
 import { Layout } from '@/components/Layout';
 import { RepositoryCard } from '@/components/RepositoryCard';
@@ -14,6 +15,11 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
 
 export default function RepositoriesPage() {
+  useSeoMeta({
+    title: 'Git Repositories - NostrHub',
+    description: 'Discover and collaborate on git repositories shared via Nostr (NIP-34).',
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   

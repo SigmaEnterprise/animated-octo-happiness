@@ -1,3 +1,4 @@
+import { useSeoMeta } from '@unhead/react';
 import { useState } from 'react';
 import { Layout } from '@/components/Layout';
 import { useApps } from '@/hooks/useApps';
@@ -22,6 +23,11 @@ const POPULAR_KINDS = [
 ];
 
 export default function AppsPage() {
+  useSeoMeta({
+    title: 'Nostr Apps - NostrHub',
+    description: 'Discover applications that can handle different types of Nostr events. Find the perfect app for your needs.',
+  });
+
   const { data: apps, isLoading, error } = useApps();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedKind, setSelectedKind] = useState<number | null>(null);

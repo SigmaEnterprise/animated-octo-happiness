@@ -42,6 +42,8 @@
     "@radix-ui/react-tooltip": "^1.1.4",
     "@swc/core": "^1.11.31",
     "@tanstack/react-query": "^5.56.2",
+    "@unhead/addons": "^2.0.10",
+    "@unhead/react": "^2.0.10",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.0.0",
@@ -69,6 +71,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
+    "@prerenderer/renderer-puppeteer": "^1.2.4",
+    "@prerenderer/rollup-plugin": "^0.3.12",
     "@tailwindcss/line-clamp": "^0.4.4",
     "@tailwindcss/typography": "^0.5.15",
     "@testing-library/jest-dom": "^6.6.3",

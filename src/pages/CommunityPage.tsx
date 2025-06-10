@@ -1,3 +1,4 @@
+import { useSeoMeta } from '@unhead/react';
 import { Users, Calendar } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -16,6 +17,11 @@ const COMMUNITY_PUBKEY = '0461fcbecc4c3374439932d6b8f11269ccdb7cc973ad7a50ae362d
 const COMMUNITY_IDENTIFIER = 'nostr-developers-mbp9sz5o';
 
 export default function CommunityPage() {
+  useSeoMeta({
+    title: 'Nostr Developers Community - NostrHub',
+    description: 'Join the Nostr Developers community to discuss, share, and collaborate on Nostr protocol development.',
+  });
+
   const { data: community, isLoading: communityLoading, error: communityError } = useCommunity(
     COMMUNITY_PUBKEY,
     COMMUNITY_IDENTIFIER
