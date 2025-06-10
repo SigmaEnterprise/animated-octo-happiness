@@ -6,6 +6,7 @@ import AuthorPage from './AuthorPage';
 import NotFound from './NotFound';
 import RepositoryPage from './RepositoryPage';
 import EventPage from './EventPage';
+import AppDetailPage from './AppDetailPage';
 
 export default function Nip19Page() {
   const { nip19: nip19Param } = useParams<{ nip19: string }>();
@@ -33,6 +34,8 @@ export default function Nip19Page() {
           return <NipPage nipId={nip19Param} isOfficialNip={false} />;
         case 30617:
           return <RepositoryPage />;
+        case 31990:
+          return <AppDetailPage />;
         default:
           // Generic addressable event viewer
           return <EventPage nip19={nip19Param} />;

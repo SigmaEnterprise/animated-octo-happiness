@@ -68,7 +68,16 @@ export function AppCard({ app, className }: AppCardProps) {
           </Avatar>
           
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-lg leading-tight truncate">{appName}</h3>
+            <Link 
+              to={`/${nip19.naddrEncode({
+                kind: 31990,
+                pubkey: app.pubkey,
+                identifier: app.dTag,
+              })}`}
+              className="hover:text-primary transition-colors"
+            >
+              <h3 className="font-semibold text-lg leading-tight truncate hover:underline">{appName}</h3>
+            </Link>
             <p className="text-sm text-muted-foreground mt-1">
               by{' '}
               <Link 
@@ -137,9 +146,20 @@ export function AppCard({ app, className }: AppCardProps) {
         
         {/* Action Buttons */}
         <div className="flex-1 flex flex-col justify-end space-y-2 pt-2">
+          <Button asChild className="w-full">
+            <Link to={`/${nip19.naddrEncode({
+              kind: 31990,
+              pubkey: app.pubkey,
+              identifier: app.dTag,
+            })}`}>
+              View Details
+            </Link>
+          </Button>
+          
           {appWebsite && (
             <Button 
               onClick={() => window.open(appWebsite, '_blank', 'noopener,noreferrer')}
+              variant="outline"
               className="w-full"
             >
               <ExternalLink className="h-4 w-4 mr-2" />
