@@ -1,4 +1,5 @@
 import path from "node:path";
+import process from "node:process";
 
 import prerender from "@prerenderer/rollup-plugin";
 import react from "@vitejs/plugin-react-swc";
@@ -12,14 +13,14 @@ export default defineConfig(() => ({
   },
   plugins: [
     react(),
-    prerender({
+    process.env.PRERENDER ? prerender({
       routes: [
         "/",
         "/apps",
         "/community",
         "/repositories",
       ],
-    }),
+    }) : null,
   ],
   test: {
     globals: true,
