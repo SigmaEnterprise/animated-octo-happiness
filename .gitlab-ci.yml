@@ -7,6 +7,12 @@ stages:
   - build
   - deploy
 
+variables:
+  PRERENDER: 1
+
+before_script:
+  - apt update && apt install -y libnss3
+
 build:
   stage: build
   script:
