@@ -128,10 +128,12 @@ export default function RepositoryPage() {
             <div className="space-y-4">
               <div className="flex items-start justify-between">
                 <div className="space-y-2">
-                  <h1 className="text-3xl font-bold gradient-text flex items-center gap-2">
-                    <GitBranch className="h-8 w-8" />
-                    {getRepositoryDisplayName(repo)}
-                  </h1>
+                  <div className="flex items-center gap-2">
+                    <GitBranch className="h-8 w-8 text-primary" />
+                    <h1 className="text-3xl font-bold gradient-text">
+                      {getRepositoryDisplayName(repo)}
+                    </h1>
+                  </div>
                   {repo.description && (
                     <p className="text-muted-foreground text-lg">
                       {repo.description}
