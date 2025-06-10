@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useSeoMeta } from '@unhead/react';
 import { nip19 } from 'nostr-tools';
+import { useState } from 'react';
 import { Layout } from '@/components/Layout';
 import { useApp } from '@/hooks/useApp';
 import { useAuthor } from '@/hooks/useAuthor';
@@ -23,7 +24,9 @@ import {
   Edit,
   ArrowLeft,
   Zap,
-  Download
+  Download,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import NotFound from './NotFound';
 
@@ -48,6 +51,7 @@ function getKindName(kind: number): string {
 export default function AppDetailPage() {
   const { nip19: nip19Param } = useParams<{ nip19: string }>();
   const { user } = useCurrentUser();
+  const [showAllKinds, setShowAllKinds] = useState(false);
   
   // Always call hooks at the top level
   const { data: app, isLoading, error } = useApp(nip19Param || '');
@@ -230,21 +234,53 @@ export default function AppDetailPage() {
             {/* Supported Event Types */}
             <Card className="flex-1">
               <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Zap className="h-5 w-5" />
-                  <span>Supported Event Types</span>
+                <CardTitle className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <Zap className="h-5 w-5" />
+                    <span>Supported Event Types</span>
+                  </div>
+                  {app.supportedKinds.length > 8 && (
+                    <Badge variant="outline" className="text-xs">
+                      {app.supportedKinds.length} total
+                    </Badge>
+                  )}
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex-1">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {app.supportedKinds.map((kind) => (
-                    <Link key={kind} to={`/kind/${kind}`}>
-                      <div className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors cursor-pointer">
-                        <span className="font-medium">{getKindName(kind)}</span>
-                        <Badge variant="secondary">Kind {kind}</Badge>
-                      </div>
-                    </Link>
-                  ))}
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(showAllKinds ? app.supportedKinds : app.supportedKinds.slice(0, 8)).map((kind) => (
+                      <Link key={kind} to={`/kind/${kind}`}>
+                        <div className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors cursor-pointer">
+                          <span className="font-medium">{getKindName(kind)}</span>
+                          <Badge variant="secondary">Kind {kind}</Badge>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  
+                  {app.supportedKinds.length > 8 && (
+                    <div className="flex justify-center pt-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowAllKinds(!showAllKinds)}
+                        className="text-muted-foreground hover:text-foreground"
+                      >
+                        {showAllKinds ? (
+                          <>
+                            <ChevronUp className="h-4 w-4 mr-1" />
+                            Show Less
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="h-4 w-4 mr-1" />
+                            Show All ({app.supportedKinds.length - 8} more)
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

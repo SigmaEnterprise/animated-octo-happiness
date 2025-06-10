@@ -18,6 +18,12 @@ vi.mock('@/hooks/useApp', () => ({
     data: null,
     isLoading: true,
     error: null,
+    isError: false,
+    isSuccess: false,
+    isPending: false,
+    isFetching: false,
+    isStale: false,
+    refetch: vi.fn(),
   }),
 }));
 
