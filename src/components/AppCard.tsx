@@ -109,29 +109,31 @@ export function AppCard({ app, className }: AppCardProps) {
         </div>
         
         {/* Platform Availability */}
-        <div className="space-y-2">
-          <h4 className="text-sm font-medium text-muted-foreground">Available on</h4>
-          <div className="flex items-center space-x-3 text-sm">
-            {app.webHandlers.length > 0 && (
-              <div className="flex items-center space-x-1 text-muted-foreground">
-                <Globe className="h-4 w-4" />
-                <span>Web</span>
-              </div>
-            )}
-            {app.iosHandlers.length > 0 && (
-              <div className="flex items-center space-x-1 text-muted-foreground">
-                <Smartphone className="h-4 w-4" />
-                <span>iOS</span>
-              </div>
-            )}
-            {app.androidHandlers.length > 0 && (
-              <div className="flex items-center space-x-1 text-muted-foreground">
-                <Monitor className="h-4 w-4" />
-                <span>Android</span>
-              </div>
-            )}
+        {(app.webHandlers.length > 0 || app.iosHandlers.length > 0 || app.androidHandlers.length > 0) && (
+          <div className="space-y-2">
+            <h4 className="text-sm font-medium text-muted-foreground">Available on</h4>
+            <div className="flex items-center space-x-3 text-sm">
+              {app.webHandlers.length > 0 && (
+                <div className="flex items-center space-x-1 text-muted-foreground">
+                  <Globe className="h-4 w-4" />
+                  <span>Web</span>
+                </div>
+              )}
+              {app.iosHandlers.length > 0 && (
+                <div className="flex items-center space-x-1 text-muted-foreground">
+                  <Smartphone className="h-4 w-4" />
+                  <span>iOS</span>
+                </div>
+              )}
+              {app.androidHandlers.length > 0 && (
+                <div className="flex items-center space-x-1 text-muted-foreground">
+                  <Monitor className="h-4 w-4" />
+                  <span>Android</span>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         
         {/* Action Buttons */}
         <div className="flex-1 flex flex-col justify-end space-y-2 pt-2">
