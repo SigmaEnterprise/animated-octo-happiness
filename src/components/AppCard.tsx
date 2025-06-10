@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -8,9 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuthor } from '@/hooks/useAuthor';
 import { genUserName } from '@/lib/genUserName';
 import type { AppInfo } from '@/hooks/useApps';
-import { ExternalLink, Globe, Smartphone, Monitor, ChevronDown, ChevronUp } from 'lucide-react';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Separator } from '@/components/ui/separator';
+import { ExternalLink, Globe, Smartphone, Monitor } from 'lucide-react';
 
 interface AppCardProps {
   app: AppInfo;
@@ -47,7 +44,6 @@ function getAppName(app: AppInfo, authorName?: string): string {
 }
 
 export function AppCard({ app, className }: AppCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
   const author = useAuthor(app.pubkey);
   const authorMetadata = author.data?.metadata;
   
@@ -119,9 +115,15 @@ export function AppCard({ app, className }: AppCardProps) {
               </Link>
             ))}
             {app.supportedKinds.length > 3 && (
-              <Badge variant="outline" className="text-xs">
-                +{app.supportedKinds.length - 3} more
-              </Badge>
+              <Link to={`/${nip19.naddrEncode({
+                kind: 31990,
+                pubkey: app.pubkey,
+                identifier: app.dTag,
+              })}`}>
+                <Badge variant="outline" className="text-xs hover:bg-accent transition-colors cursor-pointer">
+                  +{app.supportedKinds.length - 3} more
+                </Badge>
+              </Link>
             )}
           </div>
         </div>
@@ -174,47 +176,6 @@ export function AppCard({ app, className }: AppCardProps) {
               <ExternalLink className="h-4 w-4 mr-2" />
               Open App
             </Button>
-          )}
-          
-          {/* More Details */}
-          {(app.supportedKinds.length > 3) && (
-            <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-              <CollapsibleTrigger asChild>
-                <Button variant="ghost" className="w-full text-sm">
-                  {isExpanded ? (
-                    <>
-                      <ChevronUp className="h-4 w-4 mr-2" />
-                      Less Details
-                    </>
-                  ) : (
-                    <>
-                      <ChevronDown className="h-4 w-4 mr-2" />
-                      More Details
-                    </>
-                  )}
-                </Button>
-              </CollapsibleTrigger>
-              
-              <CollapsibleContent className="space-y-3 mt-3">
-                <Separator />
-                
-                {/* All Supported Kinds */}
-                {app.supportedKinds.length > 3 && (
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-medium">All Supported Event Types</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {app.supportedKinds.map((kind) => (
-                        <Link key={kind} to={`/kind/${kind}`}>
-                          <Badge variant="secondary" className="text-xs hover:bg-secondary/80 transition-colors cursor-pointer">
-                            {getKindName(kind)}
-                          </Badge>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </CollapsibleContent>
-            </Collapsible>
           )}
         </div>
       </CardContent>
