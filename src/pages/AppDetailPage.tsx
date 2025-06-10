@@ -224,18 +224,18 @@ export default function AppDetailPage() {
           </CardHeader>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:items-stretch">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 flex flex-col space-y-6">
             {/* Supported Event Types */}
-            <Card>
+            <Card className="flex-1">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   <Zap className="h-5 w-5" />
                   <span>Supported Event Types</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {app.supportedKinds.map((kind) => (
                     <Link key={kind} to={`/kind/${kind}`}>
@@ -320,7 +320,7 @@ export default function AppDetailPage() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="flex flex-col space-y-6">
             {/* Quick Actions */}
             <Card>
               <CardHeader>
