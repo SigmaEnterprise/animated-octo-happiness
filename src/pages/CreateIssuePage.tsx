@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
@@ -7,6 +7,14 @@ import { useRepository } from '@/hooks/useRepositories';
 import { parseRepositoryEvent, getRepositoryDisplayName } from '@/lib/repository';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { 
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { AlertCircle, GitBranch } from 'lucide-react';
 
 export default function CreateIssuePage() {
@@ -92,17 +100,39 @@ export default function CreateIssuePage() {
   const repo = parseRepositoryEvent(repository);
   const displayName = getRepositoryDisplayName(repo);
 
+  // Create naddr for the repository
+  const repositoryNaddr = nip19.naddrEncode({
+    identifier: repo.id,
+    pubkey: repository.pubkey,
+    kind: 30617,
+  });
+
   return (
     <Layout>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <GitBranch className="h-4 w-4" />
-            <span>{displayName}</span>
-            <span>/</span>
-            <span>New Issue</span>
-          </div>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to="/repositories" className="flex items-center">
+                    <GitBranch className="h-4 w-4" />
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to={`/${repositoryNaddr}`}>{displayName}</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>New Issue</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           <h1 className="text-3xl font-bold gradient-text">
             Create New Issue
           </h1>
