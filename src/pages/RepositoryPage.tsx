@@ -12,8 +12,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoteContent } from '@/components/NoteContent';
-import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink } from 'lucide-react';
+import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
 
 export default function RepositoryPage() {
@@ -51,6 +52,7 @@ export default function RepositoryPage() {
   );
 
   const author = useAuthor(repository?.pubkey || '');
+  const { user } = useCurrentUser();
 
   if (!decoded) {
     return (
@@ -319,11 +321,38 @@ export default function RepositoryPage() {
           </TabsContent>
 
           <TabsContent value="issues" className="space-y-4">
+            {/* Create Issue Button */}
+            {user && (
+              <div className="flex justify-end">
+                <Button asChild>
+                  <Link to={`/repositories/${params.nip19}/issues/create`}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Issue
+                  </Link>
+                </Button>
+              </div>
+            )}
+
             {!issues || issues.length === 0 ? (
               <Card className="border-dashed">
-                <CardContent className="py-8 text-center">
-                  <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-muted-foreground">No issues reported yet</p>
+                <CardContent className="py-8 text-center space-y-4">
+                  <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto" />
+                  <div className="space-y-2">
+                    <p className="text-muted-foreground">No issues reported yet</p>
+                    {user && (
+                      <p className="text-sm text-muted-foreground">
+                        Be the first to report an issue or request a feature!
+                      </p>
+                    )}
+                  </div>
+                  {user && (
+                    <Button asChild>
+                      <Link to={`/repositories/${params.nip19}/issues/create`}>
+                        <Plus className="h-4 w-4 mr-2" />
+                        Create Issue
+                      </Link>
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ) : (

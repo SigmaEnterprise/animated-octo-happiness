@@ -13,6 +13,7 @@ import SubmitAppPage from "./pages/SubmitAppPage";
 import EditAppPage from "./pages/EditAppPage";
 import RepositoriesPage from "./pages/RepositoriesPage";
 import AnnounceRepositoryPage from "./pages/AnnounceRepositoryPage";
+import CreateIssuePage from "./pages/CreateIssuePage";
 import CommunityPage from "./pages/CommunityPage";
 import NotFound from "./pages/NotFound";
 
@@ -31,6 +32,7 @@ export function AppRouter() {
         <Route path="/apps/edit/:naddr" element={<EditAppPage />} />
         <Route path="/repositories" element={<RepositoriesPage />} />
         <Route path="/repositories/create" element={<AnnounceRepositoryPage />} />
+        <Route path="/repositories/:naddr/issues/create" element={<CreateIssuePage />} />
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/kind/:k" element={<KindPage />} />
         <Route path="/:nip19" element={<Nip19Page />} />

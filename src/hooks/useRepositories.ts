@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNostr } from '@nostrify/react';
-import type { NostrEvent } from '@nostrify/nostrify';
+import type { NostrEvent, NostrSigner } from '@nostrify/nostrify';
 
 /**
  * Validates a NIP-34 repository announcement event
@@ -92,6 +92,59 @@ export function useRepository(pubkey: string, identifier: string) {
       return validEvents[0] || null;
     },
     enabled: !!pubkey && !!identifier,
+  });
+}
+
+/**
+ * Hook to create a new issue for a repository
+ */
+export function useCreateIssue() {
+  const { nostr } = useNostr();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (params: {
+      repositoryPubkey: string;
+      repositoryId: string;
+      subject: string;
+      content: string;
+      labels?: string[];
+      signer: NostrSigner; // The user's signer from useCurrentUser
+    }) => {
+      const { repositoryPubkey, repositoryId, subject, content, labels = [], signer } = params;
+
+      // Build tags according to NIP-34
+      const tags = [
+        ['a', `30617:${repositoryPubkey}:${repositoryId}`],
+        ['p', repositoryPubkey],
+        ['subject', subject],
+        ['client', 'nostrhub.io'], // Add client tag
+      ];
+
+      // Add label tags
+      labels.forEach(label => {
+        tags.push(['t', label]);
+      });
+
+      // Sign the event
+      const event = await signer.signEvent({
+        kind: 1621,
+        content,
+        tags,
+        created_at: Math.floor(Date.now() / 1000),
+      });
+
+      // Publish to relays
+      await nostr.event(event, { signal: AbortSignal.timeout(5000) });
+      
+      return event;
+    },
+    onSuccess: (_, variables) => {
+      // Invalidate repository issues query to refresh the list
+      queryClient.invalidateQueries({
+        queryKey: ['repository-issues', variables.repositoryPubkey, variables.repositoryId],
+      });
+    },
   });
 }
 
