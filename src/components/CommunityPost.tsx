@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { MessageCircle, MoreHorizontal } from 'lucide-react';
+import { nip19 } from 'nostr-tools';
 import type { NostrEvent } from '@nostrify/nostrify';
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -49,6 +51,7 @@ export function CommunityPost({
   const displayName = metadata?.name || genUserName(event.pubkey);
   const profileImage = metadata?.picture;
   const timeAgo = formatDistanceToNow(new Date(event.created_at * 1000), { addSuffix: true });
+  const authorNpub = nip19.npubEncode(event.pubkey);
 
   // Note: Reply detection is now handled by the threading logic in the parent component
 
@@ -82,13 +85,20 @@ export function CommunityPost({
       <div className="pl-4 border-l-2 border-l-primary/20 bg-muted/30 rounded-lg p-3 space-y-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center space-x-3">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src={profileImage} alt={displayName} />
-              <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
-            </Avatar>
+            <Link to={`/${authorNpub}`} className="flex-shrink-0">
+              <Avatar className="h-8 w-8 hover:ring-2 hover:ring-primary/20 transition-all">
+                <AvatarImage src={profileImage} alt={displayName} />
+                <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </Link>
             <div className="flex flex-col">
               <div className="flex items-center space-x-2">
-                <span className="font-semibold text-sm">{displayName}</span>
+                <Link 
+                  to={`/${authorNpub}`} 
+                  className="font-semibold text-sm hover:text-primary transition-colors"
+                >
+                  {displayName}
+                </Link>
                 <Badge variant="secondary" className="text-xs">Reply</Badge>
               </div>
               <span className="text-xs text-muted-foreground">{timeAgo}</span>
@@ -178,13 +188,20 @@ export function CommunityPost({
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center space-x-3">
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={profileImage} alt={displayName} />
-              <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
-            </Avatar>
+            <Link to={`/${authorNpub}`} className="flex-shrink-0">
+              <Avatar className="h-10 w-10 hover:ring-2 hover:ring-primary/20 transition-all">
+                <AvatarImage src={profileImage} alt={displayName} />
+                <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </Link>
             <div className="flex flex-col">
               <div className="flex items-center space-x-2">
-                <span className="font-semibold text-sm">{displayName}</span>
+                <Link 
+                  to={`/${authorNpub}`} 
+                  className="font-semibold text-sm hover:text-primary transition-colors"
+                >
+                  {displayName}
+                </Link>
               </div>
               <span className="text-xs text-muted-foreground">{timeAgo}</span>
             </div>
