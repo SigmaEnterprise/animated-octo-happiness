@@ -144,12 +144,14 @@ export default function RepositoryPage() {
 
               {/* Author */}
               <div className="flex items-center space-x-3">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={authorAvatar} alt={authorName} />
-                  <AvatarFallback>
-                    {authorName.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <Link to={`/${nip19.npubEncode(repository.pubkey)}`}>
+                  <Avatar className="h-8 w-8 hover:ring-2 hover:ring-primary/20 transition-all cursor-pointer">
+                    <AvatarImage src={authorAvatar} alt={authorName} />
+                    <AvatarFallback>
+                      {authorName.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
                 <div>
                   <Link 
                     to={`/${nip19.npubEncode(repository.pubkey)}`}
