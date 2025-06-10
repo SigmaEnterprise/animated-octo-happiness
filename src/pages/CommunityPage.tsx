@@ -1,16 +1,16 @@
 import { useSeoMeta } from '@unhead/react';
 import { Users, Calendar } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { nip19 } from 'nostr-tools';
 
 import { Layout } from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RelaySelector } from '@/components/RelaySelector';
+import { CommentsSection } from '@/components/CommentsSection';
 
-import { useCommunity, useCommunityPosts, extractCommunityMetadata, organizePostsIntoThreads } from '@/hooks/useCommunity';
-import { CommunityPostForm } from '@/components/CommunityPostForm';
-import { CommunityPost } from '@/components/CommunityPost';
+import { useCommunity, extractCommunityMetadata } from '@/hooks/useCommunity';
 
 // Hardcoded Nostr Developers community details
 const COMMUNITY_PUBKEY = '0461fcbecc4c3374439932d6b8f11269ccdb7cc973ad7a50ae362db135a474dd';
@@ -26,17 +26,15 @@ export default function CommunityPage() {
     COMMUNITY_PUBKEY,
     COMMUNITY_IDENTIFIER
   );
-  
-  const { data: posts, isLoading: postsLoading, error: postsError } = useCommunityPosts(
-    COMMUNITY_PUBKEY,
-    COMMUNITY_IDENTIFIER
-  );
 
   const communityMetadata = community ? extractCommunityMetadata(community) : null;
   
-  // Organize posts into threads
-  const communityTag = `34550:${COMMUNITY_PUBKEY}:${COMMUNITY_IDENTIFIER}`;
-  const { topLevelPosts, repliesByParent } = posts ? organizePostsIntoThreads(posts, communityTag) : { topLevelPosts: [], repliesByParent: new Map() };
+  // Create naddr for the community event to use with CommentsSection
+  const communityNaddr = community ? nip19.naddrEncode({
+    kind: 34550,
+    pubkey: COMMUNITY_PUBKEY,
+    identifier: COMMUNITY_IDENTIFIER,
+  }) : null;
 
   return (
     <Layout>
@@ -111,85 +109,15 @@ export default function CommunityPage() {
           </Card>
         )}
 
-        {/* Post Form */}
-        {communityMetadata && (
-          <CommunityPostForm
-            communityPubkey={COMMUNITY_PUBKEY}
-            communityIdentifier={COMMUNITY_IDENTIFIER}
-            communityName={communityMetadata.name || 'Community'}
+        {/* Community Discussion */}
+        {communityNaddr && (
+          <CommentsSection
+            naddr={communityNaddr}
+            title="Community Discussion"
+            emptyStateMessage="No posts in this community yet"
+            emptyStateSubtitle="Be the first to share something with the community!"
           />
         )}
-
-        {/* Posts Feed */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Community Posts</h2>
-            {posts && (
-              <Badge variant="outline">
-                {topLevelPosts.length} {topLevelPosts.length === 1 ? 'thread' : 'threads'}
-              </Badge>
-            )}
-          </div>
-
-          {postsLoading ? (
-            <div className="space-y-4">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <div className="flex items-center space-x-3">
-                      <Skeleton className="h-10 w-10 rounded-full" />
-                      <div className="space-y-1">
-                        <Skeleton className="h-4 w-24" />
-                        <Skeleton className="h-3 w-16" />
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-4/5" />
-                      <Skeleton className="h-4 w-3/5" />
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : postsError ? (
-            <Card className="border-dashed">
-              <CardContent className="py-12 text-center">
-                <div className="space-y-4">
-                  <p className="text-muted-foreground">
-                    Failed to load community posts. Try switching to a different relay.
-                  </p>
-                  <RelaySelector className="max-w-sm mx-auto" />
-                </div>
-              </CardContent>
-            </Card>
-          ) : !posts || topLevelPosts.length === 0 ? (
-            <Card className="border-dashed">
-              <CardContent className="py-12 text-center">
-                <div className="space-y-4">
-                  <p className="text-muted-foreground">
-                    No posts found in this community yet. Be the first to share something!
-                  </p>
-                  <RelaySelector className="max-w-sm mx-auto" />
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-6">
-              {topLevelPosts.map((post) => (
-                <CommunityPost
-                  key={post.id}
-                  event={post}
-                  communityPubkey={COMMUNITY_PUBKEY}
-                  communityIdentifier={COMMUNITY_IDENTIFIER}
-                  replies={repliesByParent.get(post.id) || []}
-                />
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </Layout>
   );
