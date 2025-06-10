@@ -1,4 +1,7 @@
-image: ghcr.io/puppeteer/puppeteer:24
+image:
+  name: ghcr.io/puppeteer/puppeteer:24
+  docker:
+    user: root
 
 variables:
   PRERENDER: 1
