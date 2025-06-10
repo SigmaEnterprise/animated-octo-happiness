@@ -41,7 +41,7 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
   };
 
   return (
-    <Card className={`hover:shadow-lg transition-all duration-300 border-primary/20 ${className}`}>
+    <Card className={`hover:shadow-lg transition-all duration-300 border-primary/20 ${className || ''}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">

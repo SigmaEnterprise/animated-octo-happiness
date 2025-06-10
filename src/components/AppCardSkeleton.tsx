@@ -1,9 +1,13 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export function AppCardSkeleton() {
+interface AppCardSkeletonProps {
+  className?: string;
+}
+
+export function AppCardSkeleton({ className }: AppCardSkeletonProps) {
   return (
-    <Card className="h-full flex flex-col">
+    <Card className={`h-full flex flex-col ${className || ''}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start space-x-3">
           <Skeleton className="h-12 w-12 rounded-full" />

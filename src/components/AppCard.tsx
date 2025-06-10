@@ -16,6 +16,7 @@ interface AppCardProps {
   app: AppInfo;
   /** Optional actions slot for additional buttons */
   actions?: React.ReactNode;
+  className?: string;
 }
 
 const KIND_NAMES: Record<number, string> = {
@@ -45,7 +46,7 @@ function getAppName(app: AppInfo, authorName?: string): string {
   return app.name || authorName || genUserName(app.pubkey);
 }
 
-export function AppCard({ app }: AppCardProps) {
+export function AppCard({ app, className }: AppCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const author = useAuthor(app.pubkey);
   const authorMetadata = author.data?.metadata;
@@ -56,7 +57,7 @@ export function AppCard({ app }: AppCardProps) {
   const appWebsite = app.website || authorMetadata?.website;
     
   return (
-    <Card className="h-full flex flex-col hover:shadow-lg transition-all duration-300 hover:border-primary/50">
+    <Card className={`h-full flex flex-col hover:shadow-lg transition-all duration-300 hover:border-primary/50 ${className || ''}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start space-x-3">
           <Avatar className="h-12 w-12 border-2 border-primary/20">
