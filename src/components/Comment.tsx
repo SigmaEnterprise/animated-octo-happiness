@@ -4,7 +4,7 @@ import { NostrEvent } from '@nostrify/nostrify';
 import { nip19 } from 'nostr-tools';
 import { useAuthor } from '@/hooks/useAuthor';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useNipComments } from '@/hooks/useNipComments';
+import { useComments } from '@/hooks/useComments';
 import { useDeleteComment } from '@/hooks/useDeleteComment';
 import { CommentForm } from '@/components/CommentForm';
 import { NoteContent } from '@/components/NoteContent';
@@ -35,7 +35,7 @@ export function Comment({ comment, naddr, depth = 0, maxDepth = 3 }: CommentProp
   
   const author = useAuthor(comment.pubkey);
   const { user } = useCurrentUser();
-  const { data: commentsData } = useNipComments(naddr);
+  const { data: commentsData } = useComments(naddr);
   const { mutate: deleteComment, isPending: isDeleting } = useDeleteComment();
   
   const metadata = author.data?.metadata;

@@ -12,10 +12,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoteContent } from '@/components/NoteContent';
-import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink, Plus } from 'lucide-react';
+import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink, Plus, MessageSquare } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
+import { GenericCommentsSection } from '@/components/GenericCommentsSection';
 
 export default function RepositoryPage() {
   const params = useParams<{ nip19: string }>();
@@ -279,9 +280,13 @@ export default function RepositoryPage() {
           </Card>
         )}
 
-        {/* Tabs for Patches and Issues */}
-        <Tabs defaultValue="patches" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-2">
+        {/* Tabs for Discussions, Patches and Issues */}
+        <Tabs defaultValue="discussions" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="discussions" className="flex items-center gap-2">
+              <MessageSquare className="h-4 w-4" />
+              Discussions
+            </TabsTrigger>
             <TabsTrigger value="patches" className="flex items-center gap-2">
               <GitPullRequest className="h-4 w-4" />
               Patches ({rootPatches.length})
@@ -291,6 +296,15 @@ export default function RepositoryPage() {
               Issues ({issues?.length || 0})
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="discussions" className="space-y-4">
+            <GenericCommentsSection 
+              naddr={params.nip19!}
+              title="Discussions"
+              emptyStateMessage="No discussions yet"
+              emptyStateSubtitle="Start a discussion about this repository!"
+            />
+          </TabsContent>
 
           <TabsContent value="patches" className="space-y-4">
             {rootPatches.length === 0 ? (

@@ -72,7 +72,7 @@ export function CommentForm({
           />
           <div className="flex justify-between items-center">
             <span className="text-sm text-muted-foreground">
-              {parentComment ? 'Replying to comment' : 'Commenting on this NIP'}
+              {parentComment ? 'Replying to comment' : 'Adding to the discussion'}
             </span>
             <Button 
               type="submit" 

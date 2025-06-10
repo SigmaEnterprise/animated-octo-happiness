@@ -40,7 +40,7 @@ export function usePostComment() {
           ['p', parentComment.pubkey]
         );
       } else {
-        // This is a top-level comment on the NIP
+        // This is a top-level comment on the addressable event
         // Include lowercase tags that match the root content
         tags.push(
           ['a', addrString],
@@ -58,7 +58,9 @@ export function usePostComment() {
       return event;
     },
     onSuccess: (_, { naddr }) => {
-      // Invalidate and refetch all comments for this NIP
+      // Invalidate and refetch all comments for this addressable event
+      queryClient.invalidateQueries({ queryKey: ['comments', naddr] });
+      // Also invalidate the old nip-comments query key for backward compatibility
       queryClient.invalidateQueries({ queryKey: ['nip-comments', naddr] });
     },
   });

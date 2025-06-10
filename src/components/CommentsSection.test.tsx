@@ -4,8 +4,8 @@ import { TestApp } from '@/test/TestApp';
 import { CommentsSection } from './CommentsSection';
 
 // Mock the hooks
-vi.mock('@/hooks/useNipComments', () => ({
-  useNipComments: () => ({
+vi.mock('@/hooks/useComments', () => ({
+  useComments: () => ({
     data: {
       allComments: [],
       topLevelComments: [],
