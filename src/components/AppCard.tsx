@@ -60,12 +60,21 @@ export function AppCard({ app, className }: AppCardProps) {
     <Card className={`h-full flex flex-col hover:shadow-lg transition-all duration-300 hover:border-primary/50 ${className || ''}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start space-x-3">
-          <Avatar className="h-12 w-12 border-2 border-primary/20">
-            <AvatarImage src={appIcon} alt={appName} />
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-              {appName.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <Link 
+            to={`/${nip19.naddrEncode({
+              kind: 31990,
+              pubkey: app.pubkey,
+              identifier: app.dTag,
+            })}`}
+            className="hover:opacity-80 transition-opacity"
+          >
+            <Avatar className="h-12 w-12 border-2 border-primary/20 cursor-pointer">
+              <AvatarImage src={appIcon} alt={appName} />
+              <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                {appName.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+          </Link>
           
           <div className="flex-1 min-w-0">
             <Link 
