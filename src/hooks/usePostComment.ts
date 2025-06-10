@@ -60,8 +60,6 @@ export function usePostComment() {
     onSuccess: (_, { naddr }) => {
       // Invalidate and refetch all comments for this addressable event
       queryClient.invalidateQueries({ queryKey: ['comments', naddr] });
-      // Also invalidate the old nip-comments query key for backward compatibility
-      queryClient.invalidateQueries({ queryKey: ['nip-comments', naddr] });
     },
   });
 }

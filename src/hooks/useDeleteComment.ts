@@ -29,7 +29,6 @@ export function useDeleteComment() {
     onSuccess: () => {
       // Invalidate comments queries to refresh the UI
       queryClient.invalidateQueries({ queryKey: ['comments'] });
-      queryClient.invalidateQueries({ queryKey: ['nip-comments'] });
     },
     onError: (error) => {
       console.error('Failed to delete comment:', error);
