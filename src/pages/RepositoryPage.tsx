@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
 import { CommentsSection } from '@/components/CommentsSection';
+import { SubmitPatchDialog } from '@/components/SubmitPatchDialog';
 
 export default function RepositoryPage() {
   const params = useParams<{ nip19: string }>();
@@ -307,11 +308,32 @@ export default function RepositoryPage() {
           </TabsContent>
 
           <TabsContent value="patches" className="space-y-4">
+            {/* Submit Patch Button */}
+            <div className="flex justify-end">
+              <SubmitPatchDialog>
+                <Button variant="outline">
+                  <GitPullRequest className="h-4 w-4 mr-2" />
+                  Submit Patch
+                </Button>
+              </SubmitPatchDialog>
+            </div>
+
             {rootPatches.length === 0 ? (
               <Card className="border-dashed">
-                <CardContent className="py-8 text-center">
-                  <GitPullRequest className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-muted-foreground">No patches submitted yet</p>
+                <CardContent className="py-8 text-center space-y-4">
+                  <GitPullRequest className="h-8 w-8 text-muted-foreground mx-auto" />
+                  <div className="space-y-2">
+                    <p className="text-muted-foreground">No patches submitted yet</p>
+                    <p className="text-sm text-muted-foreground">
+                      Be the first to contribute to this repository!
+                    </p>
+                  </div>
+                  <SubmitPatchDialog>
+                    <Button>
+                      <GitPullRequest className="h-4 w-4 mr-2" />
+                      Submit Patch
+                    </Button>
+                  </SubmitPatchDialog>
                 </CardContent>
               </Card>
             ) : (
