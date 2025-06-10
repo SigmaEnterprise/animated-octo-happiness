@@ -28,7 +28,7 @@ export function parseRepositoryEvent(event: NostrEvent): RepositoryData {
   const tags = event.tags;
   
   const id = tags.find(([name]) => name === 'd')?.[1] || '';
-  const name = tags.find(([name]) => name === 'name')?.[1];
+  const name = tags.find(([name]) => name === 'name')?.[1] || id;
   const description = tags.find(([name]) => name === 'description')?.[1];
   const earliestCommit = tags.find(([name, _value, marker]) => name === 'r' && marker === 'euc')?.[1];
   
