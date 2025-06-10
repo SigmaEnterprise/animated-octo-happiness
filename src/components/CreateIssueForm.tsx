@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
+
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCreateIssue } from '@/hooks/useRepositories';
 import { useToast } from '@/hooks/useToast';
-import { AlertCircle, X, Plus } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 interface CreateIssueFormProps {
   repositoryPubkey: string;
@@ -27,9 +27,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
   const [formData, setFormData] = useState({
     subject: '',
     content: '',
-    labels: [] as string[],
   });
-  const [newLabel, setNewLabel] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +64,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
       repositoryId,
       subject: formData.subject.trim(),
       content: formData.content.trim(),
-      labels: formData.labels,
+      labels: [],
       signer: user.signer,
     }, {
       onSuccess: () => {
@@ -79,7 +77,6 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
         setFormData({
           subject: '',
           content: '',
-          labels: [],
         });
         
         if (onSuccess) {
@@ -105,30 +102,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
     });
   };
 
-  const addLabel = () => {
-    const label = newLabel.trim();
-    if (label && !formData.labels.includes(label)) {
-      setFormData(prev => ({
-        ...prev,
-        labels: [...prev.labels, label],
-      }));
-      setNewLabel('');
-    }
-  };
 
-  const removeLabel = (labelToRemove: string) => {
-    setFormData(prev => ({
-      ...prev,
-      labels: prev.labels.filter(label => label !== labelToRemove),
-    }));
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      addLabel();
-    }
-  };
 
   if (!user) {
     return (
@@ -163,44 +137,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
             />
           </div>
 
-          {/* Labels */}
-          <div className="space-y-2">
-            <Label>Labels</Label>
-            <div className="flex gap-2">
-              <Input
-                value={newLabel}
-                onChange={(e) => setNewLabel(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Add a label"
-                className="flex-1"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={addLabel}
-                disabled={!newLabel.trim()}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            {formData.labels.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {formData.labels.map((label) => (
-                  <Badge key={label} variant="secondary" className="flex items-center gap-1">
-                    {label}
-                    <button
-                      type="button"
-                      onClick={() => removeLabel(label)}
-                      className="ml-1 hover:text-destructive"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
+
 
           {/* Content */}
           <div className="space-y-2">
