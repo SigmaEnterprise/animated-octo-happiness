@@ -58,10 +58,12 @@ export default function RepositoriesPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold gradient-text flex items-center gap-2">
-              <GitBranch className="h-8 w-8" />
-              Git Repositories
-            </h1>
+            <div className="flex items-center gap-2">
+              <GitBranch className="h-8 w-8 text-primary" />
+              <h1 className="text-3xl font-bold gradient-text">
+                Git Repositories
+              </h1>
+            </div>
             <p className="text-muted-foreground">
               Discover and collaborate on git repositories shared via Nostr (NIP-34)
             </p>
