@@ -16,7 +16,7 @@ import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calend
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
-import { GenericCommentsSection } from '@/components/GenericCommentsSection';
+import { CommentsSection } from '@/components/CommentsSection';
 
 export default function RepositoryPage() {
   const params = useParams<{ nip19: string }>();
@@ -298,7 +298,7 @@ export default function RepositoryPage() {
           </TabsList>
 
           <TabsContent value="discussions" className="space-y-4">
-            <GenericCommentsSection 
+            <CommentsSection 
               naddr={params.nip19!}
               title="Discussions"
               emptyStateMessage="No discussions yet"

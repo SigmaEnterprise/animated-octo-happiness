@@ -22,8 +22,8 @@ vi.mock('@/hooks/useAuthor', () => ({
   }),
 }));
 
-vi.mock('@/hooks/useNipComments', () => ({
-  useNipComments: () => ({
+vi.mock('@/hooks/useComments', () => ({
+  useComments: () => ({
     data: {
       getDirectReplies: () => [],
     },

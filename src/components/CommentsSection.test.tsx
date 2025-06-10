@@ -40,6 +40,6 @@ describe('CommentsSection', () => {
 
     expect(screen.getByText('Comments')).toBeInTheDocument();
     expect(screen.getByText('No comments yet')).toBeInTheDocument();
-    expect(screen.getByText('Be the first to share your thoughts on this NIP!')).toBeInTheDocument();
+    expect(screen.getByText('Be the first to share your thoughts!')).toBeInTheDocument();
   });
 });
