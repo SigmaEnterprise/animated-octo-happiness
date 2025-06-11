@@ -78,7 +78,7 @@ export function AnnounceRepositoryForm() {
     if (!user) {
       toast({
         title: "Authentication required",
-        description: "Please log in to announce a repository",
+        description: "Please log in to add a repository",
         variant: "destructive",
       });
       return;
@@ -139,8 +139,8 @@ export function AnnounceRepositoryForm() {
       {
         onSuccess: () => {
           toast({
-            title: "Repository announced!",
-            description: "Your repository has been announced on Nostr",
+            title: "Repository added!",
+            description: "Your repository has been added on Nostr",
           });
           
           // Navigate to the repository page
@@ -153,7 +153,7 @@ export function AnnounceRepositoryForm() {
         },
         onError: (error) => {
           toast({
-            title: "Failed to announce repository",
+            title: "Failed to add repository",
             description: error.message,
             variant: "destructive",
           });
@@ -171,7 +171,7 @@ export function AnnounceRepositoryForm() {
             <div>
               <h3 className="text-lg font-semibold">Authentication Required</h3>
               <p className="text-muted-foreground">
-                Please log in to announce a repository on Nostr
+                Please log in to add a repository on Nostr
               </p>
             </div>
           </div>
@@ -185,7 +185,7 @@ export function AnnounceRepositoryForm() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <GitBranch className="h-5 w-5" />
-          Announce Repository
+          Add Repository
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -463,7 +463,7 @@ export function AnnounceRepositoryForm() {
           </details>
 
           <Button type="submit" disabled={isPending || !formData.id.trim()} className="w-full">
-            {isPending ? 'Announcing...' : 'Announce Repository'}
+            {isPending ? 'Adding...' : 'Add Repository'}
           </Button>
         </form>
       </CardContent>

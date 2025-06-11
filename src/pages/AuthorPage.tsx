@@ -729,9 +729,9 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                       )}
                       {isOwnProfile && (
                         <Button size="sm" asChild>
-                          <Link to="/repositories/announce">
+                          <Link to="/repositories/create">
                             <Plus className="h-4 w-4 mr-2" />
-                            Announce Repository
+                            Add Repository
                           </Link>
                         </Button>
                       )}
@@ -779,14 +779,14 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                           <div className="space-y-2">
                             <h3 className="font-semibold text-lg">No Repositories Yet</h3>
                             <p className="text-muted-foreground">
-                              You haven't announced any repositories yet. Announce your first repository to showcase your code!
+                              You haven't added any repositories yet. Add your first repository to showcase your code!
                             </p>
                           </div>
                           <div className="space-y-3">
                             <Button asChild>
-                              <Link to="/repositories/announce">
+                              <Link to="/repositories/create">
                                 <Plus className="h-4 w-4 mr-2" />
-                                Announce Your First Repository
+                                Add Your First Repository
                               </Link>
                             </Button>
                           </div>

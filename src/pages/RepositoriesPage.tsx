@@ -74,7 +74,7 @@ export default function RepositoriesPage() {
               <Button asChild className="self-start sm:self-auto">
                 <Link to="/repositories/create">
                   <Plus className="h-4 w-4 mr-2" />
-                  Announce Repository
+                  Add Repository
                 </Link>
               </Button>
             )}

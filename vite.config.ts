@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         "/apps/submit",
         "/community",
         "/repositories",
-        "/repositories/announce",
+        "/repositories/create",
         "/create",
         "/notifications",
         "/dvm",
