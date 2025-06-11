@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
 import { KindInput } from '@/components/KindInput';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -24,6 +25,11 @@ export default function CreateNipPage() {
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  useSeoMeta({
+    title: 'Create Custom NIP | NostrHub',
+    description: 'Create your own custom Nostr Implementation Possibility (NIP). Define new event kinds, protocols, and specifications for the Nostr ecosystem.',
+  });
 
   // Get fork parameters from URL
   const forkParam = searchParams.get('fork');

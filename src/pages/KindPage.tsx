@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import { useSeoMeta } from '@unhead/react';
 import { CustomNipCard } from '@/components/CustomNipCard';
 import { OfficialNipCard } from '@/components/OfficialNipCard';
 import { useAllNipsByKind } from '@/hooks/useAllNipsByKind';
@@ -15,6 +16,11 @@ export default function KindPage() {
   const { k } = useParams<{ k: string }>();
   const kind = k || '';
   const { data: nips, isLoading, error } = useAllNipsByKind(kind);
+
+  useSeoMeta({
+    title: `Kind ${kind} NIPs | NostrHub`,
+    description: `Discover all official and custom NIPs that define event kind ${kind} on the Nostr protocol. Browse specifications and join the discussion.`,
+  });
 
   return (
     <Layout>

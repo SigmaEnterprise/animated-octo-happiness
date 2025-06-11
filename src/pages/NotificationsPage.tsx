@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import { useSeoMeta } from '@unhead/react';
 import { NotificationItem } from '@/components/NotificationItem';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -14,6 +15,11 @@ export default function NotificationsPage() {
   const { user } = useCurrentUser();
   const { data: notifications, isLoading, error } = useNotifications();
   const { markAllAsRead, getUnreadCount } = useNotificationReadState();
+
+  useSeoMeta({
+    title: 'Notifications | NostrHub',
+    description: 'View your notifications for reactions, comments, and forks on your custom NIPs and other Nostr content.',
+  });
 
   const unreadCount = notifications ? getUnreadCount(notifications.map(n => n.id)) : 0;
 

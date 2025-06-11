@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
+import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
 import { useRepository, useRepositoryState, useRepositoryPatches, useRepositoryIssues } from '@/hooks/useRepositories';
 import { useAuthor } from '@/hooks/useAuthor';
@@ -56,6 +57,14 @@ export default function RepositoryPage() {
   const author = useAuthor(repository?.pubkey || '');
   const { user } = useCurrentUser();
 
+  const repoData = repository ? parseRepositoryEvent(repository) : null;
+  const authorName = author.data?.metadata?.name ?? genUserName(repository?.pubkey || '');
+
+  useSeoMeta({
+    title: repoData ? `${getRepositoryDisplayName(repoData)} | Repository | NostrHub` : 'Repository | NostrHub',
+    description: repoData?.description ? `${repoData.description} - Git repository by ${authorName} on NostrHub.` : `Git repository by ${authorName} on NostrHub. Browse code, submit patches, and report issues.`,
+  });
+
   if (!decoded) {
     return (
       <Layout>
@@ -106,9 +115,7 @@ export default function RepositoryPage() {
     );
   }
 
-  const repo = parseRepositoryEvent(repository);
   const state = repoState ? parseRepositoryState(repoState) : null;
-  const authorName = author.data?.metadata?.name ?? genUserName(repository.pubkey);
   const authorAvatar = author.data?.metadata?.picture;
 
   const handleCopyClone = (url: string) => {
@@ -133,12 +140,12 @@ export default function RepositoryPage() {
                   <div className="flex items-center gap-2">
                     <GitBranch className="h-8 w-8 text-primary" />
                     <h1 className="text-3xl font-bold gradient-text">
-                      {getRepositoryDisplayName(repo)}
+                      {repoData ? getRepositoryDisplayName(repoData) : 'Repository'}
                     </h1>
                   </div>
-                  {repo.description && (
+                  {repoData?.description && (
                     <p className="text-muted-foreground text-lg">
-                      {repo.description}
+                      {repoData?.description}
                     </p>
                   )}
                 </div>
@@ -166,9 +173,9 @@ export default function RepositoryPage() {
               </div>
 
               {/* Tags */}
-              {repo.tags && repo.tags.length > 0 && (
+              {repoData?.tags && repoData?.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {repo.tags.map((tag) => (
+                  {repoData?.tags.map((tag) => (
                     <Badge key={tag} variant="secondary">
                       <Tag className="h-3 w-3 mr-1" />
                       {tag}
@@ -181,13 +188,13 @@ export default function RepositoryPage() {
 
           <CardContent className="space-y-6">
             {/* Clone URLs */}
-            {repo.clone && repo.clone.length > 0 && (
+            {repoData?.clone && repoData?.clone.length > 0 && (
               <div className="space-y-3">
                 <h3 className="font-semibold flex items-center gap-2">
                   <GitBranch className="h-4 w-4" />
                   Clone Repository
                 </h3>
-                {repo.clone.map((url, index) => (
+                {repoData?.clone.map((url, index) => (
                   <div key={index} className="flex items-center space-x-2">
                     <code className="flex-1 bg-muted px-3 py-2 rounded font-mono text-sm">
                       git clone {url}
@@ -205,13 +212,13 @@ export default function RepositoryPage() {
             )}
 
             {/* Web URLs */}
-            {repo.web && repo.web.length > 0 && (
+            {repoData?.web && repoData?.web.length > 0 && (
               <div className="space-y-2">
                 <h3 className="font-semibold flex items-center gap-2">
                   <Globe className="h-4 w-4" />
                   Browse Online
                 </h3>
-                {repo.web.map((url, index) => (
+                {repoData?.web.map((url, index) => (
                   <a
                     key={index}
                     href={url}
@@ -227,14 +234,14 @@ export default function RepositoryPage() {
             )}
 
             {/* Maintainers */}
-            {repo.maintainers && repo.maintainers.length > 0 && (
+            {repoData?.maintainers && repoData?.maintainers.length > 0 && (
               <div className="space-y-2">
                 <h3 className="font-semibold flex items-center gap-2">
                   <Users className="h-4 w-4" />
                   Maintainers
                 </h3>
                 <div className="space-y-1">
-                  {repo.maintainers.map((maintainer, index) => (
+                  {repoData?.maintainers.map((maintainer, index) => (
                     <div key={index} className="text-sm text-muted-foreground">
                       {maintainer}
                     </div>

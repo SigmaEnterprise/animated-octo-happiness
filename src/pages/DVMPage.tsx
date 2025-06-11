@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -37,6 +38,11 @@ const JOB_STATUS_FILTERS = [
 ];
 
 export default function DVMPage() {
+  useSeoMeta({
+    title: 'DVM Marketplace - NostrHub',
+    description: 'Discover and use Data Vending Machines - AI-powered services that process your data on-demand.',
+  });
+
   const [activeTab, setActiveTab] = useState('services');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');

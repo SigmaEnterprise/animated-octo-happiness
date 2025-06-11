@@ -6,6 +6,7 @@ import { LikeButton } from '@/components/LikeButton';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { OfficialNipCommentsSection } from '@/components/OfficialNipCommentsSection';
 import { ZapCustomNip } from '@/components/ZapCustomNip';
+import { useSeoMeta } from '@unhead/react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -89,6 +90,18 @@ export default function NipPage({ nipId, isOfficialNip }: NipPageProps) {
 
 function OfficialNipView({ nipNumber }: { nipNumber: string }) {
   const { data, isLoading, error } = useOfficialNip(nipNumber);
+
+  // Extract title from markdown content
+  const title = data?.content ? (() => {
+    const lines = data.content.split('\n');
+    const titleLine = lines.find(line => line.startsWith('# '));
+    return titleLine ? titleLine.replace('# ', '').trim() : `NIP-${nipNumber}`;
+  })() : `NIP-${nipNumber}`;
+
+  useSeoMeta({
+    title: `${title} | NIP-${nipNumber} | NostrHub`,
+    description: `${title} - Official Nostr Implementation Possibility (NIP-${nipNumber}). View the specification and join the discussion on NostrHub.`,
+  });
 
   if (isLoading) {
     return (
@@ -289,6 +302,11 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
   const isOwner = user?.pubkey === event?.pubkey;
 
   const title = event?.tags.find((tag) => tag[0] === 'title')?.[1] || 'Untitled NIP';
+
+  useSeoMeta({
+    title: `${title} | Custom NIP | NostrHub`,
+    description: event?.content ? `${event.content.slice(0, 160)}...` : `${title} - A custom Nostr Implementation Possibility. View the specification and join the discussion on NostrHub.`,
+  });
 
   const kinds = event?.tags.filter((tag) => tag[0] === 'k').map((tag) => tag[1]) || [];
 

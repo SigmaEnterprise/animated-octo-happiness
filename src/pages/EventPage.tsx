@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
+import { useSeoMeta } from '@unhead/react';
 
 import { Layout } from '@/components/Layout';
 import { EventViewer } from '@/components/EventViewer';
@@ -18,6 +19,11 @@ interface EventPageProps {
 export default function EventPage({ nip19: propNip19 }: EventPageProps) {
   const { nip19: paramNip19 } = useParams<{ nip19: string }>();
   const nip19Identifier = propNip19 || paramNip19;
+
+  useSeoMeta({
+    title: 'Nostr Event | NostrHub',
+    description: 'View a Nostr event with its content, metadata, and interactions on NostrHub.',
+  });
 
   if (!nip19Identifier) {
     return (

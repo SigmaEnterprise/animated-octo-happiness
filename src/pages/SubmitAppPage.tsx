@@ -1,11 +1,17 @@
 import { Layout } from '@/components/Layout';
 import { SubmitAppForm } from '@/components/SubmitAppForm';
+import { useSeoMeta } from '@unhead/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function SubmitAppPage() {
+  useSeoMeta({
+    title: 'Submit App | NostrHub',
+    description: 'Submit your Nostr application to the directory. Create a Handler Information event to make your app discoverable by users and other clients.',
+  });
+
   return (
     <Layout>
       <div className="space-y-6">

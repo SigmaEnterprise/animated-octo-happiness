@@ -1,5 +1,6 @@
 import { useParams, Navigate } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import { useSeoMeta } from '@unhead/react';
 import { EditAppForm } from '@/components/EditAppForm';
 import { useApp } from '@/hooks/useApp';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -13,6 +14,11 @@ export default function EditAppPage() {
   const { naddr } = useParams<{ naddr: string }>();
   const { user } = useCurrentUser();
   const { data: app, isLoading, error } = useApp(naddr || '');
+
+  useSeoMeta({
+    title: app ? `Edit ${app.name} | NostrHub` : 'Edit App | NostrHub',
+    description: 'Edit your Nostr application information, update supported event kinds, and modify app settings.',
+  });
 
   if (!naddr) {
     return <Navigate to="/my-content" replace />;

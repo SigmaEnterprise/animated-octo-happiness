@@ -1,8 +1,14 @@
 import { Layout } from '@/components/Layout';
 import { AnnounceRepositoryForm } from '@/components/AnnounceRepositoryForm';
+import { useSeoMeta } from '@unhead/react';
 import { GitBranch } from 'lucide-react';
 
 export default function AnnounceRepositoryPage() {
+  useSeoMeta({
+    title: 'Announce Repository | NostrHub',
+    description: 'Announce your git repository on Nostr using NIP-34. Share your code, allow others to discover it, and enable patch submissions and issue reporting.',
+  });
+
   return (
     <Layout>
       <div className="max-w-2xl mx-auto space-y-6">

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
 import { KindInput } from '@/components/KindInput';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -29,6 +30,11 @@ export default function EditNipPage() {
   const [identifier, setIdentifier] = useState('');
   const [content, setContent] = useState('');
   const [kinds, setKinds] = useState<string[]>([]);
+
+  useSeoMeta({
+    title: title ? `Edit ${title} | NostrHub` : 'Edit Custom NIP | NostrHub',
+    description: 'Edit your custom Nostr Implementation Possibility (NIP). Update the specification, add new event kinds, or modify the content.',
+  });
 
   useEffect(() => {
     if (event) {

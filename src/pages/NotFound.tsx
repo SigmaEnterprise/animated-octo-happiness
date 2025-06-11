@@ -1,8 +1,14 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { useSeoMeta } from '@unhead/react';
 
 const NotFound = () => {
   const location = useLocation();
+
+  useSeoMeta({
+    title: '404 - Page Not Found | NostrHub',
+    description: 'The page you are looking for could not be found. Return to NostrHub to discover NIPs and Nostr content.',
+  });
 
   useEffect(() => {
     console.error(

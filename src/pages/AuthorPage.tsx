@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
+import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
 import { CustomNipCard } from '@/components/CustomNipCard';
 import { AppCard } from '@/components/AppCard';
@@ -73,6 +74,15 @@ function AuthorView({ pubkey }: { pubkey: string }) {
   
   // Check if this is the current user's profile
   const isOwnProfile = user?.pubkey === pubkey;
+
+  const metadata = author.data?.metadata;
+  const displayName = metadata?.display_name || metadata?.name || genUserName(pubkey);
+  const about = metadata?.about;
+
+  useSeoMeta({
+    title: `${displayName} | NostrHub`,
+    description: about ? `${about.slice(0, 160)}...` : `View ${displayName}'s profile on NostrHub. Discover their custom NIPs, apps, and repositories on the Nostr protocol.`,
+  });
 
   const handleDeleteNip = (event: NostrEvent) => {
     setDeletingNipId(event.id);
@@ -297,10 +307,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
     );
   };
   
-  const metadata = author.data?.metadata;
-  const displayName = metadata?.display_name || metadata?.name || genUserName(pubkey);
   const userName = metadata?.name || genUserName(pubkey);
-  const about = metadata?.about;
   const website = metadata?.website;
   const nip05 = metadata?.nip05;
   const lud16 = metadata?.lud16;
