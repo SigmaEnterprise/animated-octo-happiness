@@ -15,6 +15,7 @@ import RepositoriesPage from "./pages/RepositoriesPage";
 import AnnounceRepositoryPage from "./pages/AnnounceRepositoryPage";
 import CreateIssuePage from "./pages/CreateIssuePage";
 import CommunityPage from "./pages/CommunityPage";
+import DVMPage from "./pages/DVMPage";
 import NotFound from "./pages/NotFound";
 
 export function AppRouter() {
@@ -34,6 +35,7 @@ export function AppRouter() {
         <Route path="/repositories/create" element={<AnnounceRepositoryPage />} />
         <Route path="/repositories/:naddr/issues/create" element={<CreateIssuePage />} />
         <Route path="/community" element={<CommunityPage />} />
+        <Route path="/dvm" element={<DVMPage />} />
         <Route path="/kind/:k" element={<KindPage />} />
         <Route path="/:nip19" element={<Nip19Page />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
