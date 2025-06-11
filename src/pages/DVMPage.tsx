@@ -39,7 +39,7 @@ const JOB_STATUS_FILTERS = [
 
 export default function DVMPage() {
   useSeoMeta({
-    title: 'DVM Marketplace | NostrHub',
+    title: 'DVM Marketplace (Beta) | NostrHub',
     description: 'Discover and use Data Vending Machines - AI-powered services that process your data on-demand.',
   });
 
@@ -84,7 +84,7 @@ export default function DVMPage() {
               <Bot className="h-12 w-12 text-primary" />
               <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl"></div>
             </div>
-            <h1 className="text-4xl font-bold gradient-text">DVM Marketplace</h1>
+            <h1 className="text-4xl font-bold gradient-text">DVM Marketplace <span className="text-2xl text-muted-foreground">beta</span></h1>
           </div>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             Discover and use Data Vending Machines - AI-powered services that process your data on-demand.
