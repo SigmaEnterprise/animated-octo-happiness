@@ -21,7 +21,7 @@ export default function CreateIssuePage() {
   const params = useParams<{ naddr: string }>();
 
   useSeoMeta({
-    title: 'Create Issue - NostrHub',
+    title: 'Create Issue | NostrHub',
     description: 'Create a new issue for a git repository.',
   });
 

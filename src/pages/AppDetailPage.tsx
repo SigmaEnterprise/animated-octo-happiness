@@ -60,7 +60,7 @@ export default function AppDetailPage() {
 
   // Set SEO meta
   useSeoMeta({
-    title: app ? `${app.name || 'Nostr App'} - NostrHub` : 'App Details - NostrHub',
+    title: app ? `${app.name || 'Nostr App'} | NostrHub` : 'App Details | NostrHub',
     description: app?.about || 'View details about this Nostr application and its supported event types.',
   });
   

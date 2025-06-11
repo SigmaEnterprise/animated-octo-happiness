@@ -16,7 +16,7 @@ import { Link } from 'react-router-dom';
 
 export default function RepositoriesPage() {
   useSeoMeta({
-    title: 'Git Repositories - NostrHub',
+    title: 'Git Repositories | NostrHub',
     description: 'Discover and collaborate on git repositories shared via Nostr (NIP-34).',
   });
 

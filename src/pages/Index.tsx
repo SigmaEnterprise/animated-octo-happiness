@@ -17,7 +17,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 const Index = () => {
   useSeoMeta({
-    title: 'NostrHub - Discover and Publish NIPs',
+    title: 'NostrHub | Discover and Publish NIPs',
     description: 'Explore official NIPs and publish your own custom NIPs on NostrHub.',
   });
 

@@ -18,7 +18,7 @@ const COMMUNITY_IDENTIFIER = 'nostr-developers-mbp9sz5o';
 
 export default function CommunityPage() {
   useSeoMeta({
-    title: 'Nostr Developers Community - NostrHub',
+    title: 'Nostr Developers Community | NostrHub',
     description: 'Join the Nostr Developers community to discuss, share, and collaborate on Nostr protocol development.',
   });
 

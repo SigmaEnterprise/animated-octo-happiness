@@ -39,7 +39,7 @@ const JOB_STATUS_FILTERS = [
 
 export default function DVMPage() {
   useSeoMeta({
-    title: 'DVM Marketplace - NostrHub',
+    title: 'DVM Marketplace | NostrHub',
     description: 'Discover and use Data Vending Machines - AI-powered services that process your data on-demand.',
   });
 

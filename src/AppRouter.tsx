@@ -32,7 +32,7 @@ export function AppRouter() {
         <Route path="/apps/submit" element={<SubmitAppPage />} />
         <Route path="/apps/edit/:naddr" element={<EditAppPage />} />
         <Route path="/repositories" element={<RepositoriesPage />} />
-        <Route path="/repositories/create" element={<AnnounceRepositoryPage />} />
+        <Route path="/repositories/announce" element={<AnnounceRepositoryPage />} />
         <Route path="/repositories/:naddr/issues/create" element={<CreateIssuePage />} />
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/dvm" element={<DVMPage />} />

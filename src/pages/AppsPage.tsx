@@ -24,7 +24,7 @@ const POPULAR_KINDS = [
 
 export default function AppsPage() {
   useSeoMeta({
-    title: 'Nostr Apps - NostrHub',
+    title: 'Nostr Apps | NostrHub',
     description: 'Discover applications that can handle different types of Nostr events. Find the perfect app for your needs.',
   });
 
