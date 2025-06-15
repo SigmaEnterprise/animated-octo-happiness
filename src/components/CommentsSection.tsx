@@ -24,7 +24,7 @@ export function CommentsSection({
   if (error) {
     return (
       <Card className="rounded-none sm:rounded-lg mx-0 sm:mx-0">
-        <CardContent className="p-6">
+        <CardContent className="px-2 py-6 sm:p-6">
           <div className="text-center text-muted-foreground">
             <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p>Failed to load comments</p>
@@ -37,7 +37,7 @@ export function CommentsSection({
   return (
     <div className="space-y-6">
       <Card className="rounded-none sm:rounded-lg mx-0 sm:mx-0">
-        <CardHeader>
+        <CardHeader className="px-2 pt-6 pb-4 sm:p-6">
           <CardTitle className="flex items-center space-x-2">
             <MessageSquare className="h-5 w-5" />
             <span>{title}</span>
@@ -48,7 +48,7 @@ export function CommentsSection({
             )}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="px-2 pb-6 pt-4 sm:p-6 sm:pt-0 space-y-6">
           {/* Comment Form */}
           <CommentForm naddr={naddr} />
 
