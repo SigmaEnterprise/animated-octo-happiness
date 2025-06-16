@@ -381,7 +381,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
         </Button>
         
         {/* Author Profile Card */}
-        <Card className="glass border-primary/20 shadow-lg shadow-primary/5">
+        <Card className="glass border-primary/20 shadow-lg shadow-primary/5 rounded-none md:rounded-lg">
           {bannerImage && (
             <div className="h-32 sm:h-48 bg-gradient-to-r from-primary/20 to-accent/20 rounded-t-lg overflow-hidden">
               <img 
@@ -498,7 +498,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
 
           if (showCombinedEmptyState) {
             return (
-              <Card className="border-dashed">
+              <Card className="border-dashed rounded-none md:rounded-lg">
                 <CardContent className="py-12 px-8 text-center">
                   <div className="max-w-sm mx-auto space-y-6">
                     <div className="flex justify-center">
@@ -525,10 +525,10 @@ function AuthorView({ pubkey }: { pubkey: string }) {
               {showCustomNipsSection && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xl sm:text-2xl font-bold gradient-text">
+                    <h2 className="text-xl sm:text-2xl font-bold gradient-text pl-2 md:pl-0">
                       Custom NIPs
                     </h2>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 pr-2 md:pr-0">
                       {hasCustomNips && (
                         <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
                           {customNips.length} NIP{customNips.length !== 1 ? 's' : ''}
@@ -554,7 +554,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   )}
 
                   {nipsError && (
-                    <Card className="border-dashed border-destructive/50">
+                    <Card className="border-dashed border-destructive/50 rounded-none md:rounded-lg">
                       <CardContent className="py-12 px-8 text-center">
                         <div className="max-w-sm mx-auto space-y-6">
                           <div className="flex justify-center">
@@ -575,7 +575,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   )}
 
                   {customNips && customNips.length === 0 && isOwnProfile && (
-                    <Card className="border-dashed">
+                    <Card className="border-dashed rounded-none md:rounded-lg">
                       <CardContent className="py-12 px-8 text-center">
                         <div className="max-w-sm mx-auto space-y-6">
                           <div className="flex justify-center">
@@ -620,10 +620,10 @@ function AuthorView({ pubkey }: { pubkey: string }) {
               {showAppsSection && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xl sm:text-2xl font-bold gradient-text">
+                    <h2 className="text-xl sm:text-2xl font-bold gradient-text pl-2 md:pl-0">
                       Apps
                     </h2>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 pr-2 md:pr-0">
                       {hasApps && (
                         <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
                           {apps.length} App{apps.length !== 1 ? 's' : ''}
@@ -649,7 +649,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   )}
 
                   {appsError && (
-                    <Card className="border-dashed border-destructive/50">
+                    <Card className="border-dashed border-destructive/50 rounded-none md:rounded-lg">
                       <CardContent className="py-12 px-8 text-center">
                         <div className="max-w-sm mx-auto space-y-6">
                           <div className="flex justify-center">
@@ -670,7 +670,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   )}
 
                   {apps && apps.length === 0 && isOwnProfile && (
-                    <Card className="border-dashed">
+                    <Card className="border-dashed rounded-none md:rounded-lg">
                       <CardContent className="py-12 px-8 text-center">
                         <div className="max-w-sm mx-auto space-y-6">
                           <div className="flex justify-center">
@@ -718,10 +718,10 @@ function AuthorView({ pubkey }: { pubkey: string }) {
               {showRepositoriesSection && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xl sm:text-2xl font-bold gradient-text">
+                    <h2 className="text-xl sm:text-2xl font-bold gradient-text pl-2 md:pl-0">
                       Repositories
                     </h2>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 pr-2 md:pr-0">
                       {hasRepositories && (
                         <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">
                           {repositories.length} Repositor{repositories.length !== 1 ? 'ies' : 'y'}
@@ -747,7 +747,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   )}
 
                   {repositoriesError && (
-                    <Card className="border-dashed border-destructive/50">
+                    <Card className="border-dashed border-destructive/50 rounded-none md:rounded-lg">
                       <CardContent className="py-12 px-8 text-center">
                         <div className="max-w-sm mx-auto space-y-6">
                           <div className="flex justify-center">
@@ -768,7 +768,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   )}
 
                   {repositories && repositories.length === 0 && isOwnProfile && (
-                    <Card className="border-dashed">
+                    <Card className="border-dashed rounded-none md:rounded-lg">
                       <CardContent className="py-12 px-8 text-center">
                         <div className="max-w-sm mx-auto space-y-6">
                           <div className="flex justify-center">
