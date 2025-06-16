@@ -7,6 +7,7 @@ interface PostCommentParams {
   content: string;
   naddr: string;
   parentComment?: NostrEvent;
+  rootEventId?: string;
 }
 
 export function usePostComment() {
@@ -14,7 +15,7 @@ export function usePostComment() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ content, naddr, parentComment }: PostCommentParams) => {
+    mutationFn: async ({ content, naddr, parentComment, rootEventId }: PostCommentParams) => {
       const decoded = nip19.decode(naddr);
       
       if (decoded.type !== 'naddr') {
@@ -30,6 +31,10 @@ export function usePostComment() {
         ['K', addr.kind.toString()],
         ['P', addr.pubkey],
       ];
+
+      if (rootEventId) {
+        tags.push(['e', rootEventId, '', 'root']);
+      }
 
       if (parentComment) {
         // This is a reply to another comment (nested reply)

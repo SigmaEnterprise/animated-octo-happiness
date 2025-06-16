@@ -11,6 +11,7 @@ import { MessageSquare, Send } from 'lucide-react';
 interface CommentFormProps {
   naddr: string;
   parentComment?: NostrEvent;
+  rootEventId?: string;
   onSuccess?: () => void;
   placeholder?: string;
   compact?: boolean;
@@ -18,7 +19,8 @@ interface CommentFormProps {
 
 export function CommentForm({ 
   naddr, 
-  parentComment, 
+  parentComment,
+  rootEventId,
   onSuccess, 
   placeholder = "Write a comment...",
   compact = false 
@@ -33,7 +35,7 @@ export function CommentForm({
     if (!content.trim() || !user) return;
 
     postComment(
-      { content: content.trim(), naddr, parentComment },
+      { content: content.trim(), naddr, parentComment, rootEventId },
       {
         onSuccess: () => {
           setContent('');

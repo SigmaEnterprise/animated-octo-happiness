@@ -7,18 +7,20 @@ import { MessageSquare } from 'lucide-react';
 
 interface CommentsSectionProps {
   naddr: string;
+  rootEventId?: string;
   title?: string;
   emptyStateMessage?: string;
   emptyStateSubtitle?: string;
 }
 
 export function CommentsSection({ 
-  naddr, 
+  naddr,
+  rootEventId,
   title = "Comments",
   emptyStateMessage = "No comments yet",
   emptyStateSubtitle = "Be the first to share your thoughts!"
 }: CommentsSectionProps) {
-  const { data: commentsData, isLoading, error } = useComments(naddr);
+  const { data: commentsData, isLoading, error } = useComments(naddr, rootEventId);
   const comments = commentsData?.topLevelComments || [];
 
   if (error) {
@@ -50,7 +52,7 @@ export function CommentsSection({
         </CardHeader>
         <CardContent className="px-2 pb-6 pt-4 sm:p-6 sm:pt-0 space-y-6">
           {/* Comment Form */}
-          <CommentForm naddr={naddr} />
+          <CommentForm naddr={naddr} rootEventId={rootEventId} />
 
           {/* Comments List */}
           {isLoading ? (

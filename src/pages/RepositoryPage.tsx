@@ -408,6 +408,7 @@ export default function RepositoryPage() {
                 const labels = getIssueLabels(issue);
                 
                 return (
+                  <Link to={`/repositories/${params.nip19}/issues/${issue.id}`}>
                   <Card key={issue.id}>
                     <CardHeader>
                       <div className="space-y-2">
@@ -438,6 +439,7 @@ export default function RepositoryPage() {
                       </div>
                     </CardContent>
                   </Card>
+                </Link>
                 );
               })
             )}
