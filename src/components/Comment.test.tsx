@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NostrEvent } from '@nostrify/nostrify';
+import { nip19 } from 'nostr-tools';
 
 import { TestApp } from '@/test/TestApp';
 import { Comment } from './Comment';
@@ -52,7 +53,15 @@ describe('Comment', () => {
     sig: 'signature',
   };
 
-  const mockNaddr = 'naddr1qqxnzd3cxqmrzv3exgmr2wfeqgsrhuxx8l9ex335q7he0f09aej04zpazpl0ne2cgukyawd24mayt8gpp4mhxue69uhhytnc9e3k7mgpz4mhxue69uhkg6nzv9ejuumpv34kytnrdaksjlyr9p';
+  const mockId: nip19.DecodedResult = {
+    type: 'naddr',
+    data: {
+      identifier: 'test-article',
+      pubkey: 'author-pubkey',
+      kind: 30024,
+      relays: [],
+    },
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -66,7 +75,7 @@ describe('Comment', () => {
 
     render(
       <TestApp>
-        <Comment comment={mockComment} naddr={mockNaddr} />
+        <Comment comment={mockComment} id={mockId} />
       </TestApp>
     );
 
@@ -92,7 +101,7 @@ describe('Comment', () => {
 
     render(
       <TestApp>
-        <Comment comment={mockComment} naddr={mockNaddr} />
+        <Comment comment={mockComment} id={mockId} />
       </TestApp>
     );
 
@@ -127,7 +136,7 @@ describe('Comment', () => {
 
     render(
       <TestApp>
-        <Comment comment={mockComment} naddr={mockNaddr} />
+        <Comment comment={mockComment} id={mockId} />
       </TestApp>
     );
 
@@ -155,7 +164,7 @@ describe('Comment', () => {
 
     render(
       <TestApp>
-        <Comment comment={mockComment} naddr={mockNaddr} />
+        <Comment comment={mockComment} id={mockId} />
       </TestApp>
     );
 
@@ -190,7 +199,7 @@ describe('Comment', () => {
 
     render(
       <TestApp>
-        <Comment comment={mockComment} naddr={mockNaddr} />
+        <Comment comment={mockComment} id={mockId} />
       </TestApp>
     );
 
@@ -220,7 +229,7 @@ describe('Comment', () => {
 
     render(
       <TestApp>
-        <Comment comment={mockComment} naddr={mockNaddr} />
+        <Comment comment={mockComment} id={mockId} />
       </TestApp>
     );
 

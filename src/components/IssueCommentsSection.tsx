@@ -1,10 +1,8 @@
 import { useComments } from '@/hooks/useComments';
-import { CommentForm } from '@/components/CommentForm';
-import { Comment } from '@/components/Comment';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MessageSquare } from 'lucide-react';
-import { nip19 } from 'nostr-tools';
+import { nip19, NostrEvent } from 'nostr-tools';
 
 interface IssueCommentsSectionProps {
   repositoryId: nip19.DecodedResult;
@@ -111,7 +109,7 @@ import { Send } from 'lucide-react';
 interface IssueCommentFormProps {
   repositoryId: nip19.DecodedResult;
   issueId: string;
-  parentComment?: any;
+  parentComment?: NostrEvent;
   onSuccess?: () => void;
   placeholder?: string;
   compact?: boolean;
@@ -192,7 +190,6 @@ function IssueCommentForm({
 }
 
 // Specialized comment component for issues
-import { NostrEvent } from '@nostrify/nostrify';
 import { useAuthor } from '@/hooks/useAuthor';
 import { NoteContent } from '@/components/NoteContent';
 import { CommentReactions } from '@/components/CommentReactions';
@@ -217,7 +214,6 @@ function IssueComment({ comment, repositoryId, issueId, depth = 0, maxDepth = 3 
   const [showReplies, setShowReplies] = useState(depth < 2); // Auto-expand first 2 levels
   
   const author = useAuthor(comment.pubkey);
-  const { user } = useCurrentUser();
   const { data: commentsData } = useComments(repositoryId, issueId);
   
   const metadata = author.data?.metadata;

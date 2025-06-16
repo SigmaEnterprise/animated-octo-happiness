@@ -1,28 +1,21 @@
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
-import { useRepository, useRepositoryState, useRepositoryPatches, useRepositoryIssues } from '@/hooks/useRepositories';
+import { useRepositoryIssues } from '@/hooks/useRepositories';
 import { useAuthor } from '@/hooks/useAuthor';
-import { parseRepositoryEvent, parseRepositoryState, getRepositoryDisplayName, getIssueSubject, getIssueLabels, isRootPatch } from '@/lib/repository';
+import { getIssueSubject, getIssueLabels } from '@/lib/repository';
 import { genUserName } from '@/lib/genUserName';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoteContent } from '@/components/NoteContent';
-import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink, Plus, MessageSquare } from 'lucide-react';
-import { useToast } from '@/hooks/useToast';
-import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { Link } from 'react-router-dom';
+import { AlertCircle } from 'lucide-react';
 import { IssueCommentsSection } from '@/components/IssueCommentsSection';
-import { SubmitPatchDialog } from '@/components/SubmitPatchDialog';
 
 export default function IssuePage() {
   const params = useParams<{ nip19: string, issueId: string }>();
-  const { toast } = useToast();
 
   // Decode naddr to get pubkey and identifier
   const decoded = params.nip19 ? (() => {
@@ -45,7 +38,6 @@ export default function IssuePage() {
   const issue = issues?.find(issue => issue.id === params.issueId);
 
   const author = useAuthor(issue?.pubkey || '');
-  const { user } = useCurrentUser();
 
   const authorName = author.data?.metadata?.name ?? genUserName(issue?.pubkey || '');
   const subject = issue ? getIssueSubject(issue) : '';

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { nip19 } from 'nostr-tools';
+
 import { TestApp } from '@/test/TestApp';
 import { CommentsSection } from './CommentsSection';
 
