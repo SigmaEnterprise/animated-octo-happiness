@@ -17,7 +17,7 @@ import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calend
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
-import { CommentsSection } from '@/components/CommentsSection';
+import { IssueCommentsSection } from '@/components/IssueCommentsSection';
 import { SubmitPatchDialog } from '@/components/SubmitPatchDialog';
 
 export default function IssuePage() {
@@ -166,9 +166,9 @@ export default function IssuePage() {
           </CardContent>
         </Card>
 
-        <CommentsSection 
-          naddr={params.nip19!}
-          rootEventId={issue.id}
+        <IssueCommentsSection 
+          repositoryId={nip19.decode(params.nip19!)}
+          issueId={issue.id}
           title="Comments"
           emptyStateMessage="No comments yet"
           emptyStateSubtitle="Be the first to comment on this issue."

@@ -3,19 +3,17 @@ import { useQuery } from '@tanstack/react-query';
 import { nip19 } from 'nostr-tools';
 import { NostrEvent } from '@nostrify/nostrify';
 
-export function useComments(naddr: string, rootEventId?: string) {
+export function useComments(id: nip19.DecodedResult, rootEventId?: string) {
   const { nostr } = useNostr();
 
   return useQuery({
-    queryKey: ['comments', naddr, rootEventId],
+    queryKey: ['comments', id, rootEventId],
     queryFn: async ({ signal }) => {
-      const decoded = nip19.decode(naddr);
-      
-      if (decoded.type !== 'naddr') {
+      if (id.type !== 'naddr') {
         throw new Error('Invalid naddr format');
       }
 
-      const addr = decoded.data;
+      const addr = id.data;
       const addrString = `${addr.kind}:${addr.pubkey}:${addr.identifier}`;
       
       // Query for all kind 1111 comments that reference this addressable event regardless of depth
@@ -123,6 +121,6 @@ export function useComments(naddr: string, rootEventId?: string) {
         }
       };
     },
-    enabled: !!naddr,
+    enabled: !!id,
   });
 }

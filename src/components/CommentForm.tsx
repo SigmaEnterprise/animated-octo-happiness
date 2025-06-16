@@ -6,21 +6,20 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { usePostComment } from '@/hooks/usePostComment';
 import { LoginArea } from '@/components/auth/LoginArea';
 import { NostrEvent } from '@nostrify/nostrify';
+import { nip19 } from 'nostr-tools';
 import { MessageSquare, Send } from 'lucide-react';
 
 interface CommentFormProps {
-  naddr: string;
+  id: nip19.DecodedResult;
   parentComment?: NostrEvent;
-  rootEventId?: string;
   onSuccess?: () => void;
   placeholder?: string;
   compact?: boolean;
 }
 
 export function CommentForm({ 
-  naddr, 
+  id, 
   parentComment,
-  rootEventId,
   onSuccess, 
   placeholder = "Write a comment...",
   compact = false 
@@ -35,7 +34,7 @@ export function CommentForm({
     if (!content.trim() || !user) return;
 
     postComment(
-      { content: content.trim(), naddr, parentComment, rootEventId },
+      { content: content.trim(), id, parentComment },
       {
         onSuccess: () => {
           setContent('');

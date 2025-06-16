@@ -23,19 +23,19 @@ import { genUserName } from '@/lib/genUserName';
 
 interface CommentProps {
   comment: NostrEvent;
-  naddr: string;
+  id: nip19.DecodedResult;
   depth?: number;
   maxDepth?: number;
 }
 
-export function Comment({ comment, naddr, depth = 0, maxDepth = 3 }: CommentProps) {
+export function Comment({ comment, id, depth = 0, maxDepth = 3 }: CommentProps) {
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [showReplies, setShowReplies] = useState(depth < 2); // Auto-expand first 2 levels
   const [showSourceDialog, setShowSourceDialog] = useState(false);
   
   const author = useAuthor(comment.pubkey);
   const { user } = useCurrentUser();
-  const { data: commentsData } = useComments(naddr);
+  const { data: commentsData } = useComments(id);
   const { mutate: deleteComment, isPending: isDeleting } = useDeleteComment();
   
   const metadata = author.data?.metadata;
@@ -183,7 +183,7 @@ export function Comment({ comment, naddr, depth = 0, maxDepth = 3 }: CommentProp
       {showReplyForm && (
         <div className="ml-6">
           <CommentForm
-            naddr={naddr}
+            id={id}
             parentComment={comment}
             onSuccess={() => setShowReplyForm(false)}
             placeholder="Write a reply..."
@@ -200,7 +200,7 @@ export function Comment({ comment, naddr, depth = 0, maxDepth = 3 }: CommentProp
               <Comment
                 key={reply.id}
                 comment={reply}
-                naddr={naddr}
+                id={id}
                 depth={depth + 1}
                 maxDepth={maxDepth}
               />

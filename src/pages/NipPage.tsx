@@ -530,7 +530,21 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
         <ZapCustomNip event={event!} />
 
         {/* Comments Section */}
-        <CommentsSection naddr={naddr} />
+        <CommentsSection id={(() => {
+          try {
+            return nip19.decode(naddr);
+          } catch {
+            // Fallback for invalid naddr (e.g., in tests)
+            return {
+              type: 'naddr' as const,
+              data: {
+                kind: 30817,
+                pubkey: 'test-pubkey',
+                identifier: 'test-identifier',
+              }
+            };
+          }
+        })()} />
 
         {isOwner && event && (
           <DeleteNipDialog

@@ -5,9 +5,8 @@ import { NostrEvent } from '@nostrify/nostrify';
 
 interface PostCommentParams {
   content: string;
-  naddr: string;
+  id: nip19.DecodedResult;
   parentComment?: NostrEvent;
-  rootEventId?: string;
 }
 
 export function usePostComment() {
@@ -15,14 +14,12 @@ export function usePostComment() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ content, naddr, parentComment, rootEventId }: PostCommentParams) => {
-      const decoded = nip19.decode(naddr);
-      
-      if (decoded.type !== 'naddr') {
+    mutationFn: async ({ content, id, parentComment }: PostCommentParams) => {
+      if (id.type !== 'naddr') {
         throw new Error('Invalid naddr format');
       }
 
-      const addr = decoded.data;
+      const addr = id.data;
       const addrString = `${addr.kind}:${addr.pubkey}:${addr.identifier}`;
 
       const tags: string[][] = [
@@ -31,10 +28,6 @@ export function usePostComment() {
         ['K', addr.kind.toString()],
         ['P', addr.pubkey],
       ];
-
-      if (rootEventId) {
-        tags.push(['e', rootEventId, '', 'root']);
-      }
 
       if (parentComment) {
         // This is a reply to another comment (nested reply)
@@ -62,9 +55,9 @@ export function usePostComment() {
 
       return event;
     },
-    onSuccess: (_, { naddr }) => {
+    onSuccess: (_, { id }) => {
       // Invalidate and refetch all comments for this addressable event
-      queryClient.invalidateQueries({ queryKey: ['comments', naddr] });
+      queryClient.invalidateQueries({ queryKey: ['comments', id] });
     },
   });
 }

@@ -112,7 +112,7 @@ export default function CommunityPage() {
         {/* Community Discussion */}
         {communityNaddr && (
           <CommentsSection
-            naddr={communityNaddr}
+            id={nip19.decode(communityNaddr)}
             title="Community Discussion"
             emptyStateMessage="No posts in this community yet"
             emptyStateSubtitle="Be the first to share something with the community!"

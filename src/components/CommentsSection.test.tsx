@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { nip19 } from 'nostr-tools';
 import { TestApp } from '@/test/TestApp';
 import { CommentsSection } from './CommentsSection';
 
@@ -32,9 +33,19 @@ vi.mock('@/hooks/usePostComment', () => ({
 
 describe('CommentsSection', () => {
   it('renders comments section with empty state', () => {
+    // Create a mock decoded naddr
+    const mockDecodedId = {
+      type: 'naddr' as const,
+      data: {
+        kind: 30817,
+        pubkey: 'test-pubkey',
+        identifier: 'test-identifier',
+      }
+    };
+
     render(
       <TestApp>
-        <CommentsSection naddr="naddr1test" />
+        <CommentsSection id={mockDecodedId} />
       </TestApp>
     );
 

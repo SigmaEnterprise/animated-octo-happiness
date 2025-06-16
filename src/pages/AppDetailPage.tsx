@@ -422,7 +422,7 @@ export default function AppDetailPage() {
         {/* Comments Section */}
         <div className="mt-8">
           <CommentsSection 
-            naddr={nip19Param}
+            id={nip19.decode(nip19Param)}
             title="App Discussion"
             emptyStateMessage="No comments yet"
             emptyStateSubtitle="Share your experience with this app or ask questions!"

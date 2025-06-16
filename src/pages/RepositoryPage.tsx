@@ -307,7 +307,7 @@ export default function RepositoryPage() {
 
           <TabsContent value="discussions" className="space-y-4">
             <CommentsSection 
-              naddr={params.nip19!}
+              id={nip19.decode(params.nip19!)}
               title="Discussions"
               emptyStateMessage="No discussions yet"
               emptyStateSubtitle="Start a discussion about this repository!"
