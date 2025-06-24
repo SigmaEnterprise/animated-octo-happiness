@@ -42,6 +42,11 @@ function parseAppEvent(event: NostrEvent): AppInfo {
     .filter(([name]) => name === 'android')
     .map(([, url]) => url);
 
+  // Parse tags from 't' tags
+  const tags = event.tags
+    .filter(([name]) => name === 't')
+    .map(([, tag]) => tag);
+
   // Parse metadata from content if available
   let metadata: Record<string, unknown> = {};
   try {
@@ -63,6 +68,7 @@ function parseAppEvent(event: NostrEvent): AppInfo {
     webHandlers,
     iosHandlers,
     androidHandlers,
+    tags,
     createdAt: event.created_at,
     dTag,
   };

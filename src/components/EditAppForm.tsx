@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import { nip19 } from 'nostr-tools';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useNostrPublish } from '@/hooks/useNostrPublish';
 import { useToast } from '@/hooks/useToast';
+import { TagInput } from '@/components/TagInput';
 import { Plus, X, Globe, Smartphone, Monitor, Edit, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
@@ -34,6 +36,7 @@ interface AppFormData {
   webHandlers: Array<{ url: string; type?: string }>;
   iosHandlers: string[];
   androidHandlers: string[];
+  tags: string[];
 }
 
 const POPULAR_KINDS = [
@@ -82,6 +85,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
       webHandlers: [],
       iosHandlers: [],
       androidHandlers: [],
+      tags: [],
     }
   });
 
@@ -96,6 +100,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
       setValue('webHandlers', app.webHandlers);
       setValue('iosHandlers', app.iosHandlers);
       setValue('androidHandlers', app.androidHandlers);
+      setValue('tags', app.tags || []);
     }
   }, [app, setValue]);
 
@@ -103,6 +108,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
   const watchedWebHandlers = watch('webHandlers');
   const watchedIosHandlers = watch('iosHandlers');
   const watchedAndroidHandlers = watch('androidHandlers');
+  const watchedTags = watch('tags');
 
   const addKind = (kind: number) => {
     if (!watchedKinds.includes(kind)) {
@@ -189,6 +195,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
       ),
       ...data.iosHandlers.map(url => ['ios', url]),
       ...data.androidHandlers.map(url => ['android', url]),
+      ...data.tags.map(tag => ['t', tag]),
     ];
 
     // Build content (metadata)
@@ -206,12 +213,22 @@ export function EditAppForm({ app }: EditAppFormProps) {
         tags,
       },
       {
-        onSuccess: () => {
+        onSuccess: (event) => {
           toast({
             title: 'App Updated Successfully!',
             description: 'Your app changes have been published to the Nostr network.',
           });
-          navigate('/my-content');
+          
+          // Navigate to the updated app
+          const dTag = event.tags.find(([name]) => name === 'd')?.[1];
+          if (dTag) {
+            const naddr = nip19.naddrEncode({
+              kind: event.kind,
+              pubkey: event.pubkey,
+              identifier: dTag,
+            });
+            navigate(`/${naddr}`);
+          }
         },
         onError: (error) => {
           toast({
@@ -252,7 +269,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
             title: 'App Deleted Successfully!',
             description: 'Your app has been removed from the directory.',
           });
-          navigate('/my-apps');
+          navigate('/apps');
         },
         onError: (error) => {
           toast({
@@ -366,6 +383,19 @@ export function EditAppForm({ app }: EditAppFormProps) {
                 Recommended: Square image, at least 256x256 pixels
               </p>
             </div>
+          </div>
+
+          <Separator />
+
+          {/* Tags */}
+          <div className="space-y-4">
+            <TagInput
+              tags={watchedTags}
+              onTagsChange={(tags) => setValue('tags', tags)}
+              label="Tags (optional)"
+              placeholder="e.g., social, messaging, tools"
+              description="Add tags to help users discover your app. Press Enter, comma, Tab, or space to add."
+            />
           </div>
 
           <Separator />
@@ -631,7 +661,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => navigate('/my-content')}
+              onClick={() => navigate('/apps')}
             >
               Cancel
             </Button>

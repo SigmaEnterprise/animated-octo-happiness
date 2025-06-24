@@ -31,6 +31,7 @@ const mockApp: AppInfo = {
   webHandlers: [{ url: 'https://example.com/<bech32>' }],
   iosHandlers: ['testapp://<bech32>'],
   androidHandlers: ['intent://<bech32>#Intent;scheme=testapp;end'],
+  tags: ['social', 'messaging'],
   createdAt: Date.now(),
   dTag: 'test-dtag',
 };

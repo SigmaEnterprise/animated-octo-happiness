@@ -21,7 +21,7 @@ export default function EditAppPage() {
   });
 
   if (!naddr) {
-    return <Navigate to="/my-content" replace />;
+    return <Navigate to="/apps" replace />;
   }
 
   if (!user) {

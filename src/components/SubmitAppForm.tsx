@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+import { nip19 } from 'nostr-tools';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +13,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useNostrPublish } from '@/hooks/useNostrPublish';
 import { useToast } from '@/hooks/useToast';
 import { LoginArea } from '@/components/auth/LoginArea';
+import { TagInput } from '@/components/TagInput';
 import { Plus, X, Globe, Smartphone, Monitor, Zap } from 'lucide-react';
 
 
@@ -23,6 +26,7 @@ interface AppFormData {
   webHandlers: Array<{ url: string; type?: string }>;
   iosHandlers: string[];
   androidHandlers: string[];
+  tags: string[];
 }
 
 const POPULAR_KINDS = [
@@ -42,6 +46,7 @@ export function SubmitAppForm() {
   const { user } = useCurrentUser();
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const { toast } = useToast();
+  const navigate = useNavigate();
   
   const [customKind, setCustomKind] = useState('');
   const [newWebHandler, setNewWebHandler] = useState({ url: '', type: '' });
@@ -65,6 +70,7 @@ export function SubmitAppForm() {
       webHandlers: [],
       iosHandlers: [],
       androidHandlers: [],
+      tags: [],
     }
   });
 
@@ -72,6 +78,7 @@ export function SubmitAppForm() {
   const watchedWebHandlers = watch('webHandlers');
   const watchedIosHandlers = watch('iosHandlers');
   const watchedAndroidHandlers = watch('androidHandlers');
+  const watchedTags = watch('tags');
 
   const addKind = (kind: number) => {
     if (!watchedKinds.includes(kind)) {
@@ -161,6 +168,7 @@ export function SubmitAppForm() {
       ),
       ...data.iosHandlers.map(url => ['ios', url]),
       ...data.androidHandlers.map(url => ['android', url]),
+      ...data.tags.map(tag => ['t', tag]),
     ];
 
     // Build content (metadata)
@@ -178,12 +186,24 @@ export function SubmitAppForm() {
         tags,
       },
       {
-        onSuccess: () => {
+        onSuccess: (event) => {
           toast({
             title: 'App Submitted Successfully!',
             description: 'Your app has been published to the Nostr network.',
           });
-          reset();
+          
+          // Navigate to the newly created app
+          const dTag = event.tags.find(([name]) => name === 'd')?.[1];
+          if (dTag) {
+            const naddr = nip19.naddrEncode({
+              kind: event.kind,
+              pubkey: event.pubkey,
+              identifier: dTag,
+            });
+            navigate(`/${naddr}`);
+          } else {
+            reset();
+          }
         },
         onError: (error) => {
           toast({
@@ -289,6 +309,19 @@ export function SubmitAppForm() {
                 Recommended: Square image, at least 256x256 pixels
               </p>
             </div>
+          </div>
+
+          <Separator />
+
+          {/* Tags */}
+          <div className="space-y-4">
+            <TagInput
+              tags={watchedTags}
+              onTagsChange={(tags) => setValue('tags', tags)}
+              label="Tags (optional)"
+              placeholder="e.g., social, messaging, tools"
+              description="Add tags to help users discover your app. Press Enter, comma, Tab, or space to add."
+            />
           </div>
 
           <Separator />

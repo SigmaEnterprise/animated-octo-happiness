@@ -128,6 +128,25 @@ export function AppCard({ app, className }: AppCardProps) {
           </div>
         </div>
         
+        {/* Tags */}
+        {app.tags && app.tags.length > 0 && (
+          <div className="space-y-2">
+            <h4 className="text-sm font-medium text-muted-foreground">Tags</h4>
+            <div className="flex flex-wrap gap-1">
+              {app.tags.slice(0, 4).map((tag) => (
+                <Badge key={tag} variant="outline" className="text-xs">
+                  {tag}
+                </Badge>
+              ))}
+              {app.tags.length > 4 && (
+                <Badge variant="outline" className="text-xs text-muted-foreground">
+                  +{app.tags.length - 4} more
+                </Badge>
+              )}
+            </div>
+          </div>
+        )}
+        
         {/* Platform Availability */}
         {(app.webHandlers.length > 0 || app.iosHandlers.length > 0 || app.androidHandlers.length > 0) && (
           <div className="space-y-2">
