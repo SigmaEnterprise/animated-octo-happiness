@@ -113,7 +113,9 @@ export default defineConfig(() => ({
         "/kind/31924", // Calendar
         "/kind/31925", // Calendar event RSVP
         "/kind/31989", // Handler recommendation
-        "/kind/31990" // Handler information
+        "/kind/31990", // Handler information
+        // Apps
+        "/apps/t/mkstack",
       ],
     }) : null,
   ],

@@ -9,6 +9,7 @@ import NotificationsPage from "./pages/NotificationsPage";
 import KindPage from "./pages/KindPage";
 import Nip19Page from "./pages/Nip19Page";
 import AppsPage from "./pages/AppsPage";
+import AppsByTagPage from "./pages/AppsByTagPage";
 import SubmitAppPage from "./pages/SubmitAppPage";
 import EditAppPage from "./pages/EditAppPage";
 import RepositoriesPage from "./pages/RepositoriesPage";
@@ -29,6 +30,7 @@ export function AppRouter() {
         <Route path="/edit/:naddr" element={<EditNipPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/apps" element={<AppsPage />} />
+        <Route path="/apps/t/:tag" element={<AppsByTagPage />} />
         <Route path="/apps/submit" element={<SubmitAppPage />} />
         <Route path="/apps/edit/:naddr" element={<EditAppPage />} />
         <Route path="/repositories" element={<RepositoriesPage />} />

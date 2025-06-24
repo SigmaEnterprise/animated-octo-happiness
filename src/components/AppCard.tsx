@@ -134,14 +134,22 @@ export function AppCard({ app, className }: AppCardProps) {
             <h4 className="text-sm font-medium text-muted-foreground">Tags</h4>
             <div className="flex flex-wrap gap-1">
               {app.tags.slice(0, 4).map((tag) => (
-                <Badge key={tag} variant="outline" className="text-xs">
-                  {tag}
-                </Badge>
+                <Link key={tag} to={`/apps/t/${encodeURIComponent(tag)}`}>
+                  <Badge variant="outline" className="text-xs hover:bg-accent transition-colors cursor-pointer">
+                    {tag}
+                  </Badge>
+                </Link>
               ))}
               {app.tags.length > 4 && (
-                <Badge variant="outline" className="text-xs text-muted-foreground">
-                  +{app.tags.length - 4} more
-                </Badge>
+                <Link to={`/${nip19.naddrEncode({
+                  kind: 31990,
+                  pubkey: app.pubkey,
+                  identifier: app.dTag,
+                })}`}>
+                  <Badge variant="outline" className="text-xs text-muted-foreground hover:bg-accent transition-colors cursor-pointer">
+                    +{app.tags.length - 4} more
+                  </Badge>
+                </Link>
               )}
             </div>
           </div>

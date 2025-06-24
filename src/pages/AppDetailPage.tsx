@@ -382,6 +382,26 @@ export default function AppDetailPage() {
               </CardContent>
             </Card>
 
+            {/* Tags */}
+            {app.tags && app.tags.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Tags</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-2">
+                    {app.tags.map((tag) => (
+                      <Link key={tag} to={`/apps/t/${encodeURIComponent(tag)}`}>
+                        <Badge variant="outline" className="hover:bg-accent transition-colors cursor-pointer">
+                          {tag}
+                        </Badge>
+                      </Link>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* App Info */}
             <Card>
               <CardHeader>
