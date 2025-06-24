@@ -38,7 +38,7 @@ export default function CommunityPage() {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto space-y-6 px-4">
+      <div className="max-w-4xl mx-auto space-y-6 px-0 sm:px-4">
         {/* Community Header */}
         {communityLoading ? (
           <Card>
