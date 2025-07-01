@@ -4,21 +4,22 @@ import { Comment } from '@/components/Comment';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MessageSquare } from 'lucide-react';
+import { nip19 } from 'nostr-tools';
 
 interface CommentsSectionProps {
-  naddr: string;
+  id: nip19.DecodedResult;
   title?: string;
   emptyStateMessage?: string;
   emptyStateSubtitle?: string;
 }
 
 export function CommentsSection({ 
-  naddr, 
+  id,
   title = "Comments",
   emptyStateMessage = "No comments yet",
   emptyStateSubtitle = "Be the first to share your thoughts!"
 }: CommentsSectionProps) {
-  const { data: commentsData, isLoading, error } = useComments(naddr);
+  const { data: commentsData, isLoading, error } = useComments(id);
   const comments = commentsData?.topLevelComments || [];
 
   if (error) {
@@ -50,7 +51,7 @@ export function CommentsSection({
         </CardHeader>
         <CardContent className="px-2 pb-6 pt-4 sm:p-6 sm:pt-0 space-y-6">
           {/* Comment Form */}
-          <CommentForm naddr={naddr} />
+          <CommentForm id={id} />
 
           {/* Comments List */}
           {isLoading ? (
@@ -84,7 +85,7 @@ export function CommentsSection({
                 <Comment
                   key={comment.id}
                   comment={comment}
-                  naddr={naddr}
+                  id={id}
                 />
               ))}
             </div>

@@ -307,7 +307,7 @@ export default function RepositoryPage() {
 
           <TabsContent value="discussions" className="space-y-4">
             <CommentsSection 
-              naddr={params.nip19!}
+              id={nip19.decode(params.nip19!)}
               title="Discussions"
               emptyStateMessage="No discussions yet"
               emptyStateSubtitle="Start a discussion about this repository!"
@@ -408,6 +408,7 @@ export default function RepositoryPage() {
                 const labels = getIssueLabels(issue);
                 
                 return (
+                  <Link to={`/repositories/${params.nip19}/issues/${issue.id}`}>
                   <Card key={issue.id}>
                     <CardHeader>
                       <div className="space-y-2">
@@ -438,6 +439,7 @@ export default function RepositoryPage() {
                       </div>
                     </CardContent>
                   </Card>
+                </Link>
                 );
               })
             )}
