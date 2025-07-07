@@ -1,16 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGitRepository, type GitFileEntry } from '@/hooks/useGitRepository';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
-import { 
-  Folder, 
-  File, 
-  Download, 
-  RefreshCw, 
-  ChevronRight, 
+import {
+  Folder,
+  File,
+  Download,
+  RefreshCw,
+  ChevronRight,
   Home,
   GitBranch,
   Calendar,
@@ -34,19 +34,26 @@ interface BreadcrumbItem {
 export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserProps) {
   const [currentPath, setCurrentPath] = useState('.');
   const { state, isCloned, cloneRepository, useFileList, useLatestCommit } = useGitRepository(repoId, cloneUrl);
-  
+
   const { data: files, isLoading: filesLoading, error: filesError, refetch } = useFileList(currentPath);
   const { data: latestCommit } = useLatestCommit(currentPath);
+
+  // Automatically start cloning when component mounts if repository isn't cloned
+  useEffect(() => {
+    if (cloneUrl && !isCloned && !state.isCloning && !state.error) {
+      cloneRepository();
+    }
+  }, [cloneUrl, isCloned, state.isCloning, state.error, cloneRepository]);
 
   // Build breadcrumb navigation
   const breadcrumbs: BreadcrumbItem[] = [
     { name: 'Root', path: '.' }
   ];
-  
+
   if (currentPath !== '.') {
     const parts = currentPath.split('/');
     let buildPath = '';
-    
+
     for (const part of parts) {
       buildPath = buildPath ? `${buildPath}/${part}` : part;
       breadcrumbs.push({
@@ -105,13 +112,27 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="text-center space-y-4">
-            <p className="text-muted-foreground">
-              Clone the repository to browse files
-            </p>
-            <Button onClick={cloneRepository} disabled={state.isCloning}>
-              <Download className="h-4 w-4 mr-2" />
-              Clone Repository
-            </Button>
+            {state.error ? (
+              <>
+                <p className="text-muted-foreground">
+                  Failed to automatically clone repository
+                </p>
+                <Button onClick={cloneRepository} disabled={state.isCloning}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Retry Clone
+                </Button>
+              </>
+            ) : (
+              <>
+                <p className="text-muted-foreground">
+                  Preparing to clone repository...
+                </p>
+                <Button onClick={cloneRepository} disabled={state.isCloning}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Clone Repository
+                </Button>
+              </>
+            )}
           </div>
           {state.error && (
             <div className="flex items-center gap-2 text-destructive text-sm">
@@ -159,7 +180,7 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
-        
+
         {/* Breadcrumb Navigation */}
         <div className="flex items-center gap-1 text-sm text-muted-foreground">
           {breadcrumbs.map((crumb, index) => (
@@ -196,7 +217,7 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
           </div>
         )}
       </CardHeader>
-      
+
       <CardContent>
         {filesLoading ? (
           <div className="space-y-2">
@@ -250,7 +271,7 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
                     <ChevronRight className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                   )}
                 </div>
-                
+
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
                   {file.type === 'file' && file.size && (
                     <Badge variant="outline" className="text-xs">

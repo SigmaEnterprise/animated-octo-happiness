@@ -4,19 +4,19 @@ import { TestApp } from '@/test/TestApp';
 import { GitFileBrowser } from './GitFileBrowser';
 
 describe('GitFileBrowser', () => {
-  it('renders clone button when repository is not cloned', () => {
+  it('automatically starts cloning when repository is not cloned', () => {
     render(
       <TestApp>
-        <GitFileBrowser 
-          repoId="test-repo" 
-          cloneUrl="https://github.com/example/repo.git" 
+        <GitFileBrowser
+          repoId="test-repo"
+          cloneUrl="https://github.com/example/repo.git"
         />
       </TestApp>
     );
 
     expect(screen.getByText('Repository Files')).toBeInTheDocument();
-    expect(screen.getByText('Clone the repository to browse files')).toBeInTheDocument();
-    expect(screen.getByText('Clone Repository')).toBeInTheDocument();
+    expect(screen.getByText('Cloning repository...')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
   });
 
   it('shows message when no clone URL is provided', () => {
