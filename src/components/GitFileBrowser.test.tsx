@@ -1,7 +1,40 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { TestApp } from '@/test/TestApp';
 import { GitFileBrowser } from './GitFileBrowser';
+
+// Mock the useGitRepository hook
+vi.mock('@/hooks/useGitRepository', () => ({
+  useGitRepository: (repoId: string, cloneUrl?: string) => {
+    if (!cloneUrl) {
+      return {
+        state: { isCloning: false, isCloned: false, cloneProgress: 0, error: null },
+        isCloned: false,
+        cloneRepository: vi.fn(),
+        useFileList: () => ({ data: [], isLoading: false, error: null, refetch: vi.fn() }),
+        useLatestCommit: () => ({ data: null }),
+        useFileContent: () => ({ data: null, isLoading: false, error: null }),
+      };
+    }
+
+    return {
+      state: { isCloning: true, isCloned: false, cloneProgress: 0, error: null },
+      isCloned: false,
+      cloneRepository: vi.fn(),
+      useFileList: () => ({
+        data: [
+          { path: 'README.md', type: 'file' as const, oid: 'abc123', mode: '100644' },
+          { path: 'src', type: 'tree' as const, oid: 'def456', mode: '040000' }
+        ],
+        isLoading: false,
+        error: null,
+        refetch: vi.fn()
+      }),
+      useLatestCommit: () => ({ data: null }),
+      useFileContent: () => ({ data: 'Hello world', isLoading: false, error: null }),
+    };
+  },
+}));
 
 describe('GitFileBrowser', () => {
   it('automatically starts cloning when repository is not cloned', () => {

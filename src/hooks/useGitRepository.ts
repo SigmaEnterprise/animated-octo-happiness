@@ -253,9 +253,15 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
 
   // Get file content
   const useFileContent = (filePath: string) => {
+    const latestCommit = useLatestCommit(filePath);
+    const oid = latestCommit.data?.oid;
+
     return useQuery({
-      queryKey: ['git-file-content', repoId, filePath, state.isCloned],
+      queryKey: ['git-file-content', repoId, oid, filePath, state.isCloned],
       queryFn: async (): Promise<string> => {
+        if (!oid) {
+          throw new Error('No commit found for the file');
+        }
         if (!state.isCloned) {
           throw new Error('Repository not cloned');
         }
@@ -264,7 +270,7 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
           const { blob } = await git.readBlob({
             fs,
             dir,
-            oid: 'HEAD',
+            oid,
             filepath: filePath,
           });
 
@@ -276,7 +282,7 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
           throw error;
         }
       },
-      enabled: isCloned === true && !!filePath,
+      enabled: isCloned && !!oid && !!filePath,
       staleTime: 5 * 60 * 1000, // 5 minutes
     });
   };

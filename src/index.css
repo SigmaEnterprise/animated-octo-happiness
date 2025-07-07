@@ -1,5 +1,103 @@
 /* Custom syntax highlighting that adapts to our theme */
 
+/* Override Prism.js default styles to match our theme */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: hsl(var(--muted-foreground));
+  font-style: italic;
+}
+
+.token.punctuation {
+  color: hsl(var(--foreground));
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: hsl(var(--primary));
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: hsl(var(--accent));
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+  color: hsl(var(--foreground));
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+  color: hsl(280 100% 70%);
+}
+
+.token.function,
+.token.class-name {
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+  color: hsl(var(--accent));
+}
+
+.token.important,
+.token.bold {
+  font-weight: bold;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.entity {
+  cursor: help;
+}
+
+/* Dark theme overrides */
+.dark .token.comment,
+.dark .token.prolog,
+.dark .token.doctype,
+.dark .token.cdata {
+  color: hsl(var(--muted-foreground));
+}
+
+.dark .token.property,
+.dark .token.tag,
+.dark .token.boolean,
+.dark .token.number,
+.dark .token.constant,
+.dark .token.symbol,
+.dark .token.deleted {
+  color: hsl(var(--primary));
+}
+
+.dark .token.selector,
+.dark .token.attr-name,
+.dark .token.string,
+.dark .token.char,
+.dark .token.builtin,
+.dark .token.inserted {
+  color: hsl(var(--accent));
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -111,7 +209,7 @@
 
   /* Light theme background */
   body:not(.dark) {
-    background-image: 
+    background-image:
       radial-gradient(at 40% 20%, hsl(var(--gradient-from) / 0.1) 0px, transparent 50%),
       radial-gradient(at 80% 0%, hsl(var(--gradient-via) / 0.1) 0px, transparent 50%),
       radial-gradient(at 0% 50%, hsl(var(--gradient-to) / 0.1) 0px, transparent 50%);
@@ -119,7 +217,7 @@
 
   /* Dark theme background */
   .dark body {
-    background-image: 
+    background-image:
       radial-gradient(at 40% 20%, hsl(var(--gradient-from)) 0px, transparent 50%),
       radial-gradient(at 80% 0%, hsl(var(--gradient-via)) 0px, transparent 50%),
       radial-gradient(at 0% 50%, hsl(var(--gradient-to)) 0px, transparent 50%);
@@ -140,7 +238,7 @@
 
   /* Neon glow effect */
   .neon-glow {
-    box-shadow: 
+    box-shadow:
       0 0 5px hsl(var(--primary)),
       0 0 10px hsl(var(--primary)),
       0 0 15px hsl(var(--primary)),
@@ -197,7 +295,7 @@
 
   /* Cyber grid background */
   .cyber-grid {
-    background-image: 
+    background-image:
       linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
     background-size: 20px 20px;
@@ -205,11 +303,11 @@
 
   /* Holographic effect */
   .holographic {
-    background: linear-gradient(45deg, 
-      hsl(var(--primary)) 0%, 
-      hsl(var(--accent)) 25%, 
-      hsl(var(--primary)) 50%, 
-      hsl(var(--accent)) 75%, 
+    background: linear-gradient(45deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--accent)) 25%,
+      hsl(var(--primary)) 50%,
+      hsl(var(--accent)) 75%,
       hsl(var(--primary)) 100%);
     background-size: 400% 400%;
     animation: holographic 4s ease-in-out infinite;
@@ -226,35 +324,35 @@
       padding-left: 1rem;
       padding-right: 1rem;
     }
-    
+
     /* Ensure cards don't overflow on mobile */
     .card-content {
       word-wrap: break-word;
       overflow-wrap: break-word;
       hyphens: auto;
     }
-    
+
     /* Improve button spacing on mobile */
     .mobile-button-stack {
       flex-direction: column;
       width: 100%;
     }
-    
+
     .mobile-button-stack > * {
       width: 100%;
     }
-    
+
     /* Improve text readability on mobile */
     h1, h2, h3, h4, h5, h6 {
       line-height: 1.2;
       word-wrap: break-word;
     }
-    
+
     /* Ensure proper spacing for mobile navigation */
     .mobile-nav-spacing {
       gap: 0.5rem;
     }
-    
+
     /* Prevent horizontal scroll on very small screens */
     .mobile-safe {
       max-width: calc(100vw - 2rem);

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
+import { FileViewer } from '@/components/FileViewer';
 import {
   Folder,
   File,
@@ -16,7 +17,8 @@ import {
   Calendar,
   User,
   Hash,
-  AlertCircle
+  AlertCircle,
+  Eye
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +35,7 @@ interface BreadcrumbItem {
 
 export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserProps) {
   const [currentPath, setCurrentPath] = useState('.');
+  const [selectedFile, setSelectedFile] = useState<{ path: string; name: string } | null>(null);
   const { state, isCloned, cloneRepository, useFileList, useLatestCommit } = useGitRepository(repoId, cloneUrl);
 
   const { data: files, isLoading: filesLoading, error: filesError, refetch } = useFileList(currentPath);
@@ -67,8 +70,11 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
     if (file.type === 'tree') {
       const newPath = currentPath === '.' ? file.path : `${currentPath}/${file.path}`;
       setCurrentPath(newPath);
+    } else {
+      // Open file viewer for files
+      const fullPath = currentPath === '.' ? file.path : `${currentPath}/${file.path}`;
+      setSelectedFile({ path: fullPath, name: file.path });
     }
-    // For files, we could open a file viewer modal or navigate to a file view page
   };
 
   const handleBreadcrumbClick = (path: string) => {
@@ -256,8 +262,8 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
                 key={file.path}
                 onClick={() => handleFileClick(file)}
                 className={cn(
-                  "flex items-center gap-3 py-2 px-3 rounded-md transition-colors",
-                  file.type === 'tree' ? "cursor-pointer hover:bg-muted" : "cursor-default"
+                  "group flex items-center gap-3 py-2 px-3 rounded-md transition-colors cursor-pointer hover:bg-muted",
+                  file.type === 'file' && "hover:bg-primary/5"
                 )}
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -267,8 +273,10 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
                     <File className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                   )}
                   <span className="truncate font-mono text-sm">{file.path}</span>
-                  {file.type === 'tree' && (
+                  {file.type === 'tree' ? (
                     <ChevronRight className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+                  ) : (
+                    <Eye className="h-3 w-3 text-muted-foreground flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                   )}
                 </div>
 
@@ -285,6 +293,17 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
           </div>
         )}
       </CardContent>
+
+      {/* File Viewer Modal */}
+      {selectedFile && (
+        <FileViewer
+          repoId={repoId}
+          filePath={selectedFile.path}
+          fileName={selectedFile.name}
+          isOpen={!!selectedFile}
+          onClose={() => setSelectedFile(null)}
+        />
+      )}
     </Card>
   );
 }
