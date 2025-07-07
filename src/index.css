@@ -434,6 +434,93 @@
     word-wrap: normal;
   }
 
+  /* GitHub-style repository page styling */
+  .github-repo-header {
+    background: hsl(var(--background));
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .github-nav-tabs .tab-trigger {
+    position: relative;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .github-nav-tabs .tab-trigger[data-state="active"] {
+    border-bottom-color: hsl(var(--primary));
+    color: hsl(var(--foreground));
+  }
+
+  .github-nav-tabs .tab-trigger:hover {
+    color: hsl(var(--foreground));
+  }
+
+  /* GitHub-style file browser */
+  .github-file-browser {
+    border: 1px solid hsl(var(--border));
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .github-file-browser-header {
+    background: hsl(var(--muted) / 0.3);
+    border-bottom: 1px solid hsl(var(--border));
+    padding: 8px 16px;
+  }
+
+  .github-file-item {
+    border-bottom: 1px solid hsl(var(--border));
+    transition: background-color 0.1s ease;
+  }
+
+  .github-file-item:hover {
+    background: hsl(var(--muted) / 0.5);
+  }
+
+  .github-file-item:last-child {
+    border-bottom: none;
+  }
+
+  /* GitHub-style issue/PR list */
+  .github-issue-item {
+    border-bottom: 1px solid hsl(var(--border));
+    transition: background-color 0.1s ease;
+  }
+
+  .github-issue-item:hover {
+    background: hsl(var(--muted) / 0.3);
+  }
+
+  .github-issue-item:last-child {
+    border-bottom: none;
+  }
+
+  /* GitHub-style status indicators */
+  .github-status-open {
+    color: #1a7f37;
+  }
+
+  .github-status-closed {
+    color: #cf222e;
+  }
+
+  .github-status-merged {
+    color: #8250df;
+  }
+
+  /* Dark mode adjustments for GitHub-style elements */
+  .dark .github-status-open {
+    color: #3fb950;
+  }
+
+  .dark .github-status-closed {
+    color: #f85149;
+  }
+
+  .dark .github-status-merged {
+    color: #a5a5ff;
+  }
+
   /* Ensure highlight.js code blocks have proper styling */
   .hljs {
     padding: 1rem !important;

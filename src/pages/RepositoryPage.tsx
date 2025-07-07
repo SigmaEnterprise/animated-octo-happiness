@@ -6,14 +6,15 @@ import { useRepository, useRepositoryState, useRepositoryPatches, useRepositoryI
 import { useAuthor } from '@/hooks/useAuthor';
 import { parseRepositoryEvent, parseRepositoryState, getRepositoryDisplayName, getIssueSubject, getIssueLabels, isRootPatch } from '@/lib/repository';
 import { genUserName } from '@/lib/genUserName';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
 import { NoteContent } from '@/components/NoteContent';
-import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink, Plus, MessageSquare, FolderOpen } from 'lucide-react';
+import { GitBranch, Globe, Copy, Users, GitPullRequest, AlertCircle, Plus, MessageSquare, Star, GitFork, Eye, Code, BookOpen, Download } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
@@ -131,29 +132,13 @@ export default function RepositoryPage() {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Repository Header */}
-        <Card>
-          <CardHeader>
-            <div className="space-y-4">
-              <div className="flex items-start justify-between">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <GitBranch className="h-8 w-8 text-primary" />
-                    <h1 className="text-3xl font-bold gradient-text">
-                      {repoData ? getRepositoryDisplayName(repoData) : 'Repository'}
-                    </h1>
-                  </div>
-                  {repoData?.description && (
-                    <p className="text-muted-foreground text-lg">
-                      {repoData?.description}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Author */}
-              <div className="flex items-center space-x-3">
+      <div className="max-w-7xl mx-auto">
+        {/* GitHub-style Repository Header */}
+        <div className="github-repo-header">
+          <div className="px-4 py-6">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              {/* Repository Title and Owner */}
+              <div className="flex items-center gap-3">
                 <Link to={`/${nip19.npubEncode(repository.pubkey)}`}>
                   <Avatar className="h-8 w-8 hover:ring-2 hover:ring-primary/20 transition-all cursor-pointer">
                     <AvatarImage src={authorAvatar} alt={authorName} />
@@ -162,301 +147,409 @@ export default function RepositoryPage() {
                     </AvatarFallback>
                   </Avatar>
                 </Link>
-                <div>
+                <div className="flex items-center gap-1 text-xl font-semibold">
                   <Link
                     to={`/${nip19.npubEncode(repository.pubkey)}`}
-                    className="font-medium hover:text-primary transition-colors"
+                    className="text-primary hover:underline"
                   >
                     {authorName}
                   </Link>
-                  <p className="text-sm text-muted-foreground">Repository owner</p>
+                  <span className="text-muted-foreground">/</span>
+                  <span className="text-foreground">
+                    {repoData ? getRepositoryDisplayName(repoData) : 'Repository'}
+                  </span>
                 </div>
+                <Badge variant="outline" className="ml-2">
+                  Public
+                </Badge>
               </div>
 
-              {/* Tags */}
-              {repoData?.tags && repoData?.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {repoData?.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      <Tag className="h-3 w-3 mr-1" />
-                      {tag}
-                    </Badge>
-                  ))}
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm">
+                  <Eye className="h-4 w-4 mr-2" />
+                  Watch
+                </Button>
+                <Button variant="outline" size="sm">
+                  <GitFork className="h-4 w-4 mr-2" />
+                  Fork
+                </Button>
+                <Button variant="outline" size="sm">
+                  <Star className="h-4 w-4 mr-2" />
+                  Star
+                </Button>
+              </div>
+            </div>
+
+            {/* Description */}
+            {repoData?.description && (
+              <p className="mt-3 text-muted-foreground">
+                {repoData.description}
+              </p>
+            )}
+
+            {/* Tags */}
+            {repoData?.tags && repoData?.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {repoData.tags.map((tag) => (
+                  <Badge key={tag} variant="secondary" className="text-xs">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            )}
+
+            {/* Links */}
+            <div className="flex flex-wrap items-center gap-4 mt-4 text-sm">
+              {repoData?.web && repoData.web.length > 0 && (
+                <a
+                  href={repoData.web[0]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-primary hover:underline"
+                >
+                  <Globe className="h-4 w-4" />
+                  {new URL(repoData.web[0]).hostname}
+                </a>
+              )}
+              {repoData?.maintainers && repoData.maintainers.length > 0 && (
+                <div className="flex items-center gap-1 text-muted-foreground">
+                  <Users className="h-4 w-4" />
+                  {repoData.maintainers.length} maintainer{repoData.maintainers.length !== 1 ? 's' : ''}
                 </div>
               )}
             </div>
-          </CardHeader>
+          </div>
+        </div>
 
-          <CardContent className="space-y-6">
-            {/* Clone URLs */}
-            {repoData?.clone && repoData?.clone.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="font-semibold flex items-center gap-2">
-                  <GitBranch className="h-4 w-4" />
-                  Clone Repository
-                </h3>
-                {repoData?.clone.map((url, index) => (
-                  <div key={index} className="flex items-center space-x-2">
-                    <code className="flex-1 bg-muted px-3 py-2 rounded font-mono text-sm">
-                      git clone {url}
-                    </code>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleCopyClone(`git clone ${url}`)}
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
+        {/* GitHub-style Navigation Tabs */}
+        <Card className="rounded-none border-x-0 border-t-0">
+          <div className="border-b border-border">
+            <Tabs defaultValue="code" className="px-4 github-nav-tabs">
+              <TabsList className="h-12 bg-transparent border-0 p-0 space-x-8">
+              <TabsTrigger
+                value="code"
+                className="tab-trigger h-12 bg-transparent border-0 border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent rounded-none px-0 font-medium"
+              >
+                <Code className="h-4 w-4 mr-2" />
+                Code
+              </TabsTrigger>
+              <TabsTrigger
+                value="issues"
+                className="tab-trigger h-12 bg-transparent border-0 border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent rounded-none px-0 font-medium"
+              >
+                <AlertCircle className="h-4 w-4 mr-2" />
+                Issues
+                <Badge variant="secondary" className="ml-2 text-xs">
+                  {issues?.length || 0}
+                </Badge>
+              </TabsTrigger>
+              <TabsTrigger
+                value="pull-requests"
+                className="tab-trigger h-12 bg-transparent border-0 border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent rounded-none px-0 font-medium"
+              >
+                <GitPullRequest className="h-4 w-4 mr-2" />
+                Pull requests
+                <Badge variant="secondary" className="ml-2 text-xs">
+                  {rootPatches.length}
+                </Badge>
+              </TabsTrigger>
+              <TabsTrigger
+                value="discussions"
+                className="tab-trigger h-12 bg-transparent border-0 border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent rounded-none px-0 font-medium"
+              >
+                <MessageSquare className="h-4 w-4 mr-2" />
+                Discussions
+              </TabsTrigger>
+            </TabsList>
 
-            {/* Web URLs */}
-            {repoData?.web && repoData?.web.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="font-semibold flex items-center gap-2">
-                  <Globe className="h-4 w-4" />
-                  Browse Online
-                </h3>
-                {repoData?.web.map((url, index) => (
-                  <a
-                    key={index}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-primary hover:underline"
-                  >
-                    {url}
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                ))}
-              </div>
-            )}
-
-            {/* Maintainers */}
-            {repoData?.maintainers && repoData?.maintainers.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="font-semibold flex items-center gap-2">
-                  <Users className="h-4 w-4" />
-                  Maintainers
-                </h3>
-                <div className="space-y-1">
-                  {repoData?.maintainers.map((maintainer, index) => (
-                    <div key={index} className="text-sm text-muted-foreground">
-                      {maintainer}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Repository State */}
-        {state && state.refs.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <GitBranch className="h-5 w-5" />
-                Branches & Tags
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {state.head && (
-                  <div className="text-sm text-muted-foreground mb-3">
-                    HEAD: {state.head}
-                  </div>
-                )}
-                {state.refs.map((ref, index) => (
-                  <div key={index} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
-                    <div className="space-y-1">
-                      <div className="font-mono text-sm">{ref.name}</div>
-                      {ref.parents && ref.parents.length > 0 && (
-                        <div className="text-xs text-muted-foreground">
-                          Parents: {ref.parents.join(', ')}
-                        </div>
+            {/* Code Tab Content */}
+            <TabsContent value="code" className="mt-0 space-y-4">
+              {/* Repository Stats and Clone Section */}
+              <div className="flex flex-col lg:flex-row gap-6 py-6">
+                {/* Main Content Area */}
+                <div className="flex-1 space-y-4">
+                  {/* Branch Selector and Clone Button */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" className="font-mono">
+                        <GitBranch className="h-4 w-4 mr-2" />
+                        {state?.head || 'main'}
+                      </Button>
+                      {state && state.refs.length > 1 && (
+                        <span className="text-sm text-muted-foreground">
+                          {state.refs.length} branches
+                        </span>
                       )}
                     </div>
-                    <code className="text-xs bg-muted px-2 py-1 rounded">
-                      {ref.commit.slice(0, 8)}
-                    </code>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
-        {/* Tabs for Files, Discussions, Patches and Issues */}
-        <Tabs defaultValue="files" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="files" className="flex items-center gap-2">
-              <FolderOpen className="h-4 w-4" />
-              Files
-            </TabsTrigger>
-            <TabsTrigger value="discussions" className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4" />
-              Discussions
-            </TabsTrigger>
-            <TabsTrigger value="patches" className="flex items-center gap-2">
-              <GitPullRequest className="h-4 w-4" />
-              Patches ({rootPatches.length})
-            </TabsTrigger>
-            <TabsTrigger value="issues" className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4" />
-              Issues ({issues?.length || 0})
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="files" className="space-y-4">
-            <GitFileBrowser
-              repoId={repoData?.id || decoded?.identifier || ''}
-              cloneUrl={repoData?.clone?.[0]}
-            />
-          </TabsContent>
-
-          <TabsContent value="discussions" className="space-y-4">
-            <CommentsSection
-              id={nip19.decode(params.nip19!)}
-              title="Discussions"
-              emptyStateMessage="No discussions yet"
-              emptyStateSubtitle="Start a discussion about this repository!"
-            />
-          </TabsContent>
-
-          <TabsContent value="patches" className="space-y-4">
-            {/* Submit Patch Button */}
-            <div className="flex justify-end">
-              <SubmitPatchDialog>
-                <Button variant="outline">
-                  <GitPullRequest className="h-4 w-4 mr-2" />
-                  Submit Patch
-                </Button>
-              </SubmitPatchDialog>
-            </div>
-
-            {rootPatches.length === 0 ? (
-              <Card className="border-dashed">
-                <CardContent className="py-8 text-center space-y-4">
-                  <GitPullRequest className="h-8 w-8 text-muted-foreground mx-auto" />
-                  <div className="space-y-2">
-                    <p className="text-muted-foreground">No patches submitted yet</p>
-                    <p className="text-sm text-muted-foreground">
-                      Be the first to contribute to this repository!
-                    </p>
-                  </div>
-                  <SubmitPatchDialog>
-                    <Button>
-                      <GitPullRequest className="h-4 w-4 mr-2" />
-                      Submit Patch
-                    </Button>
-                  </SubmitPatchDialog>
-                </CardContent>
-              </Card>
-            ) : (
-              rootPatches.map((patch) => (
-                <Card key={patch.id}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <h4 className="font-semibold">Patch #{patch.id.slice(0, 8)}</h4>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Calendar className="h-4 w-4" />
-                          {new Date(patch.created_at * 1000).toLocaleDateString()}
-                        </div>
+                    {repoData?.clone && repoData.clone.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <Button variant="default" size="sm">
+                          <Download className="h-4 w-4 mr-2" />
+                          Code
+                        </Button>
                       </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="prose prose-sm max-w-none">
-                      <NoteContent event={patch} />
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </TabsContent>
-
-          <TabsContent value="issues" className="space-y-4">
-            {/* Create Issue Button */}
-            {user && (
-              <div className="flex justify-end">
-                <Button asChild>
-                  <Link to={`/repositories/${params.nip19}/issues/create`}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create Issue
-                  </Link>
-                </Button>
-              </div>
-            )}
-
-            {!issues || issues.length === 0 ? (
-              <Card className="border-dashed">
-                <CardContent className="py-8 text-center space-y-4">
-                  <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto" />
-                  <div className="space-y-2">
-                    <p className="text-muted-foreground">No issues reported yet</p>
-                    {user && (
-                      <p className="text-sm text-muted-foreground">
-                        Be the first to report an issue or request a feature!
-                      </p>
                     )}
                   </div>
+
+                  {/* File Browser */}
+                  <div className="github-file-browser">
+                    <GitFileBrowser
+                      repoId={repoData?.id || decoded?.identifier || ''}
+                      cloneUrl={repoData?.clone?.[0]}
+                    />
+                  </div>
+
+                  {/* README Section */}
+                  <div className="border border-border rounded-lg">
+                    <div className="px-4 py-3 border-b border-border bg-muted/30">
+                      <div className="flex items-center gap-2">
+                        <BookOpen className="h-4 w-4" />
+                        <span className="font-medium">README.md</span>
+                      </div>
+                    </div>
+                    <div className="p-6">
+                      <div className="prose prose-sm max-w-none">
+                        <h1>{repoData ? getRepositoryDisplayName(repoData) : 'Repository'}</h1>
+                        {repoData?.description && <p>{repoData.description}</p>}
+
+                        {repoData?.clone && repoData.clone.length > 0 && (
+                          <div>
+                            <h2>Installation</h2>
+                            <pre className="bg-muted p-3 rounded text-sm overflow-x-auto">
+                              <code>git clone {repoData.clone[0]}</code>
+                            </pre>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sidebar */}
+                <div className="lg:w-80 space-y-4">
+                  {/* About Section */}
+                  <div className="border border-border rounded-lg p-4">
+                    <h3 className="font-semibold mb-3">About</h3>
+                    {repoData?.description && (
+                      <p className="text-sm text-muted-foreground mb-3">
+                        {repoData.description}
+                      </p>
+                    )}
+
+                    {repoData?.web && repoData.web.length > 0 && (
+                      <div className="space-y-2">
+                        {repoData.web.map((url, index) => (
+                          <a
+                            key={index}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 text-sm text-primary hover:underline"
+                          >
+                            <Globe className="h-4 w-4" />
+                            {new URL(url).hostname}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    {repoData?.tags && repoData.tags.length > 0 && (
+                      <div className="mt-4">
+                        <h4 className="text-sm font-medium mb-2">Topics</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {repoData.tags.map((tag) => (
+                            <Badge key={tag} variant="secondary" className="text-xs">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Clone URLs */}
+                  {repoData?.clone && repoData.clone.length > 0 && (
+                    <div className="border border-border rounded-lg p-4">
+                      <h3 className="font-semibold mb-3">Clone</h3>
+                      <div className="space-y-2">
+                        {repoData.clone.map((url, index) => (
+                          <div key={index} className="flex items-center gap-2">
+                            <code className="flex-1 bg-muted px-2 py-1 rounded text-xs font-mono">
+                              {url}
+                            </code>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleCopyClone(url)}
+                              className="h-6 w-6 p-0"
+                            >
+                              <Copy className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Contributors */}
+                  {repoData?.maintainers && repoData.maintainers.length > 0 && (
+                    <div className="border border-border rounded-lg p-4">
+                      <h3 className="font-semibold mb-3">Contributors</h3>
+                      <div className="space-y-2">
+                        {repoData.maintainers.map((maintainer, index) => (
+                          <div key={index} className="text-sm">
+                            {maintainer}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </TabsContent>
+
+            {/* Issues Tab Content */}
+            <TabsContent value="issues" className="mt-0 py-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold">Issues</h2>
+                {user && (
+                  <Button asChild>
+                    <Link to={`/repositories/${params.nip19}/issues/create`}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      New issue
+                    </Link>
+                  </Button>
+                )}
+              </div>
+
+              {!issues || issues.length === 0 ? (
+                <div className="text-center py-12">
+                  <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium mb-2">No issues yet</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Issues are used to track bugs, feature requests, and other tasks.
+                  </p>
                   {user && (
                     <Button asChild>
                       <Link to={`/repositories/${params.nip19}/issues/create`}>
                         <Plus className="h-4 w-4 mr-2" />
-                        Create Issue
+                        New issue
                       </Link>
                     </Button>
                   )}
-                </CardContent>
-              </Card>
-            ) : (
-              issues.map((issue) => {
-                const subject = getIssueSubject(issue);
-                const labels = getIssueLabels(issue);
+                </div>
+              ) : (
+                <div className="border border-border rounded-lg overflow-hidden">
+                  {issues.map((issue, index) => {
+                    const subject = getIssueSubject(issue);
+                    const labels = getIssueLabels(issue);
 
-                return (
-                  <Link to={`/repositories/${params.nip19}/issues/${issue.id}`}>
-                  <Card key={issue.id}>
-                    <CardHeader>
-                      <div className="space-y-2">
-                        {subject && (
-                          <h4 className="font-semibold">{subject}</h4>
-                        )}
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            {new Date(issue.created_at * 1000).toLocaleDateString()}
+                    return (
+                      <div key={issue.id} className="github-issue-item">
+                        <Link
+                          to={`/repositories/${params.nip19}/issues/${issue.id}`}
+                          className="block"
+                        >
+                          <div className="p-4">
+                            <div className="flex items-start gap-3">
+                              <AlertCircle className="h-5 w-5 github-status-open mt-0.5 flex-shrink-0" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <h3 className="font-medium text-foreground hover:text-primary">
+                                    {subject || `Issue #${issue.id.slice(0, 8)}`}
+                                  </h3>
+                                  {labels.map((label) => (
+                                    <Badge key={label} variant="outline" className="text-xs">
+                                      {label}
+                                    </Badge>
+                                  ))}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  #{issue.id.slice(0, 8)} opened {new Date(issue.created_at * 1000).toLocaleDateString()}
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                          <div>#{issue.id.slice(0, 8)}</div>
+                        </Link>
+                        {index < issues.length - 1 && <Separator />}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </TabsContent>
+
+            {/* Pull Requests Tab Content */}
+            <TabsContent value="pull-requests" className="mt-0 py-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold">Pull requests</h2>
+                <SubmitPatchDialog>
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    New pull request
+                  </Button>
+                </SubmitPatchDialog>
+              </div>
+
+              {rootPatches.length === 0 ? (
+                <div className="text-center py-12">
+                  <GitPullRequest className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium mb-2">No pull requests yet</h3>
+                  <p className="text-muted-foreground mb-4">
+                    Pull requests let you tell others about changes you've pushed to a repository.
+                  </p>
+                  <SubmitPatchDialog>
+                    <Button>
+                      <Plus className="h-4 w-4 mr-2" />
+                      New pull request
+                    </Button>
+                  </SubmitPatchDialog>
+                </div>
+              ) : (
+                <div className="border border-border rounded-lg overflow-hidden">
+                  {rootPatches.map((patch, index) => (
+                    <div key={patch.id} className="github-issue-item">
+                      <div className="p-4">
+                        <div className="flex items-start gap-3">
+                          <GitPullRequest className="h-5 w-5 github-status-open mt-0.5 flex-shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-medium text-foreground hover:text-primary mb-1">
+                              Patch #{patch.id.slice(0, 8)}
+                            </h3>
+                            <div className="text-sm text-muted-foreground mb-2">
+                              #{patch.id.slice(0, 8)} opened {new Date(patch.created_at * 1000).toLocaleDateString()}
+                            </div>
+                            <div className="prose prose-sm max-w-none text-sm">
+                              <NoteContent event={patch} />
+                            </div>
+                          </div>
                         </div>
-                        {labels.length > 0 && (
-                          <div className="flex flex-wrap gap-1">
-                            {labels.map((label) => (
-                              <Badge key={label} variant="outline" className="text-xs">
-                                {label}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="prose prose-sm max-w-none">
-                        <NoteContent event={issue} />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-                );
-              })
-            )}
-          </TabsContent>
-        </Tabs>
+                      {index < rootPatches.length - 1 && <Separator />}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            {/* Discussions Tab Content */}
+            <TabsContent value="discussions" className="mt-0 py-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold">Discussions</h2>
+              </div>
+
+              <CommentsSection
+                id={nip19.decode(params.nip19!)}
+                title=""
+                emptyStateMessage="No discussions yet"
+                emptyStateSubtitle="Start a discussion about this repository!"
+              />
+            </TabsContent>
+          </Tabs>
+          </div>
+        </Card>
       </div>
     </Layout>
   );
