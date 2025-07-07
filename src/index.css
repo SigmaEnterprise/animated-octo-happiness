@@ -1,5 +1,30 @@
 /* Custom syntax highlighting that adapts to our theme */
 
+/* Base syntax highlighter styles - remove any default shadows and improve performance */
+.syntax-highlighter {
+  /* Ensure no text shadows that could cause the white shadow effect */
+  text-shadow: none !important;
+  /* Improve text selection performance */
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  /* Optimize rendering */
+  will-change: auto;
+  transform: translateZ(0);
+}
+
+.syntax-highlighter code {
+  /* Remove any inherited text shadows */
+  text-shadow: none !important;
+  /* Ensure proper font rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Improve selection performance */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 /* Override Prism.js default styles to match our theme */
 .token.comment,
 .token.prolog,
@@ -7,10 +32,12 @@
 .token.cdata {
   color: hsl(var(--muted-foreground));
   font-style: italic;
+  text-shadow: none !important;
 }
 
 .token.punctuation {
   color: hsl(var(--foreground));
+  text-shadow: none !important;
 }
 
 .token.property,
@@ -21,6 +48,7 @@
 .token.symbol,
 .token.deleted {
   color: hsl(var(--primary));
+  text-shadow: none !important;
 }
 
 .token.selector,
@@ -30,6 +58,7 @@
 .token.builtin,
 .token.inserted {
   color: hsl(var(--accent));
+  text-shadow: none !important;
 }
 
 .token.operator,
@@ -38,37 +67,44 @@
 .language-css .token.string,
 .style .token.string {
   color: hsl(var(--foreground));
+  text-shadow: none !important;
 }
 
 .token.atrule,
 .token.attr-value,
 .token.keyword {
   color: hsl(280 100% 70%);
+  text-shadow: none !important;
 }
 
 .token.function,
 .token.class-name {
   color: hsl(var(--primary));
   font-weight: 600;
+  text-shadow: none !important;
 }
 
 .token.regex,
 .token.important,
 .token.variable {
   color: hsl(var(--accent));
+  text-shadow: none !important;
 }
 
 .token.important,
 .token.bold {
   font-weight: bold;
+  text-shadow: none !important;
 }
 
 .token.italic {
   font-style: italic;
+  text-shadow: none !important;
 }
 
 .token.entity {
   cursor: help;
+  text-shadow: none !important;
 }
 
 /* Dark theme overrides */
@@ -77,6 +113,7 @@
 .dark .token.doctype,
 .dark .token.cdata {
   color: hsl(var(--muted-foreground));
+  text-shadow: none !important;
 }
 
 .dark .token.property,
@@ -87,6 +124,7 @@
 .dark .token.symbol,
 .dark .token.deleted {
   color: hsl(var(--primary));
+  text-shadow: none !important;
 }
 
 .dark .token.selector,
@@ -96,6 +134,29 @@
 .dark .token.builtin,
 .dark .token.inserted {
   color: hsl(var(--accent));
+  text-shadow: none !important;
+}
+
+/* Enhanced dark theme colors for better contrast */
+.dark .token.atrule,
+.dark .token.attr-value,
+.dark .token.keyword {
+  color: hsl(280 100% 80%);
+  text-shadow: none !important;
+}
+
+.dark .token.function,
+.dark .token.class-name {
+  color: hsl(var(--primary));
+  font-weight: 600;
+  text-shadow: none !important;
+}
+
+.dark .token.operator,
+.dark .token.entity,
+.dark .token.url {
+  color: hsl(var(--foreground));
+  text-shadow: none !important;
 }
 
 @tailwind base;
@@ -381,5 +442,81 @@
     font-size: 0.875rem !important;
     line-height: 1.5 !important;
     overflow-x: auto !important;
+  }
+
+  /* Line numbers support for syntax highlighter */
+  .line-numbers {
+    position: relative;
+    padding-left: 3.8em;
+    counter-reset: linenumber;
+  }
+
+  .line-numbers > code {
+    position: relative;
+    white-space: inherit;
+  }
+
+  .line-numbers .line-numbers-rows {
+    position: absolute;
+    pointer-events: none;
+    top: 0;
+    left: -3.8em;
+    width: 3em;
+    letter-spacing: -1px;
+    border-right: 1px solid hsl(var(--border));
+    user-select: none;
+    counter-reset: linenumber;
+  }
+
+  .line-numbers-rows > span {
+    display: block;
+    counter-increment: linenumber;
+  }
+
+  .line-numbers-rows > span:before {
+    content: counter(linenumber);
+    color: hsl(var(--muted-foreground));
+    display: block;
+    padding-right: 0.8em;
+    text-align: right;
+    font-size: 0.75rem;
+    line-height: inherit;
+  }
+
+  /* Improve code selection experience */
+  .syntax-highlighter pre {
+    /* Better scrollbar styling */
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground)) hsl(var(--muted));
+  }
+
+  .syntax-highlighter pre::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+
+  .syntax-highlighter pre::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 4px;
+  }
+
+  .syntax-highlighter pre::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground));
+    border-radius: 4px;
+  }
+
+  .syntax-highlighter pre::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--foreground));
+  }
+
+  /* Ensure proper text selection styling */
+  .syntax-highlighter ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: inherit;
+  }
+
+  .syntax-highlighter ::-moz-selection {
+    background: hsl(var(--primary) / 0.3);
+    color: inherit;
   }
 }

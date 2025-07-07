@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useRef, useMemo } from 'react';
 import Prism from 'prismjs';
-import 'prismjs/themes/prism.css';
+// Remove the default theme import to prevent conflicts with our custom theme
 
 // Import core languages first
 import 'prismjs/components/prism-markup-templating';
@@ -48,17 +48,6 @@ export function SyntaxHighlighter({
 }: SyntaxHighlighterProps) {
   const codeRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    if (codeRef.current) {
-      try {
-        Prism.highlightElement(codeRef.current);
-      } catch (error) {
-        console.warn('Syntax highlighting failed:', error);
-        // Fallback to plain text if highlighting fails
-      }
-    }
-  }, [code, language]);
-
   // Map some common language aliases
   const normalizeLanguage = (lang: string): string => {
     const languageMap: Record<string, string> = {
@@ -78,15 +67,45 @@ export function SyntaxHighlighter({
 
   const normalizedLanguage = normalizeLanguage(language);
 
+  // Memoize the highlighted HTML to prevent unnecessary re-highlighting
+  const highlightedCode = useMemo(() => {
+    try {
+      // Check if the language is supported by Prism
+      if (Prism.languages[normalizedLanguage]) {
+        return Prism.highlight(code, Prism.languages[normalizedLanguage], normalizedLanguage);
+      } else {
+        // Fallback to plain text if language is not supported
+        return code;
+      }
+    } catch (error) {
+      console.warn('Syntax highlighting failed:', error);
+      return code;
+    }
+  }, [code, normalizedLanguage]);
+
+  // Generate line numbers if needed
+  const lineNumbers = useMemo(() => {
+    if (!showLineNumbers) return null;
+
+    const lines = code.split('\n');
+    return (
+      <span className="line-numbers-rows">
+        {lines.map((_, index) => (
+          <span key={index}></span>
+        ))}
+      </span>
+    );
+  }, [code, showLineNumbers]);
+
   return (
     <div className={`relative ${className}`}>
-      <pre className={`${showLineNumbers ? 'line-numbers' : ''} !bg-muted/30 !border-0 !rounded-lg !p-4 !text-sm !font-mono overflow-auto`}>
+      <pre className={`${showLineNumbers ? 'line-numbers' : ''} !bg-muted/30 !border-0 !rounded-lg !p-4 !text-sm !font-mono overflow-auto syntax-highlighter`}>
+        {showLineNumbers && lineNumbers}
         <code
           ref={codeRef}
           className={`language-${normalizedLanguage}`}
-        >
-          {code}
-        </code>
+          dangerouslySetInnerHTML={{ __html: highlightedCode }}
+        />
       </pre>
     </div>
   );
