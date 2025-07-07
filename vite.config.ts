@@ -11,6 +11,12 @@ export default defineConfig(() => ({
     host: "::",
     port: 8080,
   },
+  define: {
+    global: 'globalThis',
+  },
+  optimizeDeps: {
+    include: ['buffer', 'process'],
+  },
   plugins: [
     react(),
     process.env.PRERENDER ? prerender({

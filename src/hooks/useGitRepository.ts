@@ -1,0 +1,329 @@
+import { useState, useCallback, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import git from 'isomorphic-git';
+import http from 'isomorphic-git/http/web';
+import FS from '@isomorphic-git/lightning-fs';
+
+export interface GitFileEntry {
+  path: string;
+  type: 'file' | 'tree';
+  oid: string;
+  mode: string;
+  size?: number;
+}
+
+export interface GitCommitInfo {
+  oid: string;
+  message: string;
+  author: {
+    name: string;
+    email: string;
+    timestamp: number;
+  };
+  committer: {
+    name: string;
+    email: string;
+    timestamp: number;
+  };
+}
+
+export interface GitRepositoryState {
+  isCloning: boolean;
+  isCloned: boolean;
+  cloneProgress: number;
+  error: string | null;
+}
+
+// Create a global filesystem instance
+const fs = new FS('git-repos');
+
+export function useGitRepository(repoId: string, cloneUrl?: string) {
+  const [state, setState] = useState<GitRepositoryState>({
+    isCloning: false,
+    isCloned: false,
+    cloneProgress: 0,
+    error: null,
+  });
+
+  const dir = `/repos/${repoId}`;
+
+  // Check if repository is already cloned
+  const checkIfCloned = useCallback(async () => {
+    try {
+      const exists = await fs.promises.stat(dir).then(() => true).catch(() => false);
+      if (exists) {
+        // Check if it's a valid git repository
+        try {
+          await git.listBranches({ fs, dir });
+          return true;
+        } catch {
+          // Directory exists but not a valid git repo, clean it up
+          try {
+            const files = await fs.promises.readdir(dir).catch(() => []);
+            for (const file of files) {
+              try {
+                await fs.promises.unlink(`${dir}/${file}`);
+              } catch {
+                try {
+                  await fs.promises.rmdir(`${dir}/${file}`);
+                } catch {
+                  // Ignore errors
+                }
+              }
+            }
+            await fs.promises.rmdir(dir);
+          } catch {
+            // Ignore cleanup errors
+          }
+          return false;
+        }
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }, [dir]);
+
+  // Clone repository
+  const cloneRepository = useCallback(async () => {
+    if (!cloneUrl) {
+      setState(prev => ({ ...prev, error: 'No clone URL provided' }));
+      return false;
+    }
+
+    setState(prev => ({
+      ...prev,
+      isCloning: true,
+      cloneProgress: 0,
+      error: null
+    }));
+
+    try {
+      // Clean up existing directory if it exists
+      try {
+        // Lightning-fs doesn't support recursive rmdir, so we need to manually clean
+        const files = await fs.promises.readdir(dir).catch(() => []);
+        for (const file of files) {
+          try {
+            await fs.promises.unlink(`${dir}/${file}`);
+          } catch {
+            // Might be a directory, try to remove it
+            try {
+              await fs.promises.rmdir(`${dir}/${file}`);
+            } catch {
+              // Ignore errors for now
+            }
+          }
+        }
+        await fs.promises.rmdir(dir);
+      } catch {
+        // Directory doesn't exist, that's fine
+      }
+
+      await git.clone({
+        fs,
+        http,
+        dir,
+        url: cloneUrl,
+        singleBranch: true,
+        depth: 1,
+        onProgress: (progress) => {
+          const percentage = Math.round((progress.loaded / progress.total) * 100);
+          setState(prev => ({ ...prev, cloneProgress: percentage }));
+        },
+      });
+
+      setState(prev => ({
+        ...prev,
+        isCloning: false,
+        isCloned: true,
+        cloneProgress: 100
+      }));
+      return true;
+    } catch (error) {
+      console.error('Clone error:', error);
+      setState(prev => ({
+        ...prev,
+        isCloning: false,
+        error: error instanceof Error ? error.message : 'Failed to clone repository'
+      }));
+      return false;
+    }
+  }, [cloneUrl, dir]);
+
+  // Initialize repository state
+  const { data: isCloned } = useQuery({
+    queryKey: ['git-repo-cloned', repoId],
+    queryFn: checkIfCloned,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Update state when clone status changes
+  useEffect(() => {
+    if (isCloned !== undefined) {
+      setState(prev => ({ ...prev, isCloned: isCloned || false }));
+    }
+  }, [isCloned]);
+
+  // Get file listing for a specific path
+  const useFileList = (path: string = '.') => {
+    return useQuery({
+      queryKey: ['git-files', repoId, path],
+      queryFn: async (): Promise<GitFileEntry[]> => {
+        if (!isCloned) {
+          throw new Error('Repository not cloned');
+        }
+
+        try {
+          const files = await git.listFiles({ fs, dir });
+          const entries: GitFileEntry[] = [];
+
+          // Get all files in the specified path
+          const pathPrefix = path === '.' ? '' : path + '/';
+          const filteredFiles = files.filter(file =>
+            file.startsWith(pathPrefix) &&
+            file !== path
+          );
+
+          // Group by immediate children
+          const children = new Set<string>();
+
+          for (const file of filteredFiles) {
+            const relativePath = file.slice(pathPrefix.length);
+            const parts = relativePath.split('/');
+            const immediateChild = parts[0];
+
+            if (immediateChild && !children.has(immediateChild)) {
+              children.add(immediateChild);
+              const fullPath = pathPrefix + immediateChild;
+              const isDirectory = parts.length > 1;
+
+              try {
+                const { object } = await git.readObject({
+                  fs,
+                  dir,
+                  oid: 'HEAD',
+                  filepath: fullPath
+                });
+
+                entries.push({
+                  path: immediateChild,
+                  type: isDirectory ? 'tree' : 'file',
+                  oid: '', // We'd need to get this from git.readTree for proper implementation
+                  mode: isDirectory ? '040000' : '100644',
+                  size: isDirectory ? undefined : (object instanceof Uint8Array ? object.length : undefined),
+                });
+              } catch {
+                // If we can't read the object, assume it's a directory
+                entries.push({
+                  path: immediateChild,
+                  type: isDirectory ? 'tree' : 'file',
+                  oid: '',
+                  mode: isDirectory ? '040000' : '100644',
+                });
+              }
+            }
+          }
+
+          // Sort: directories first, then files, both alphabetically
+          return entries.sort((a, b) => {
+            if (a.type !== b.type) {
+              return a.type === 'tree' ? -1 : 1;
+            }
+            return a.path.localeCompare(b.path);
+          });
+        } catch (error) {
+          console.error('Error listing files:', error);
+          throw error;
+        }
+      },
+      enabled: isCloned === true,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    });
+  };
+
+  // Get file content
+  const useFileContent = (filePath: string) => {
+    return useQuery({
+      queryKey: ['git-file-content', repoId, filePath],
+      queryFn: async (): Promise<string> => {
+        if (!isCloned) {
+          throw new Error('Repository not cloned');
+        }
+
+        try {
+          const { blob } = await git.readBlob({
+            fs,
+            dir,
+            oid: 'HEAD',
+            filepath: filePath,
+          });
+
+          // Convert Uint8Array to string
+          const decoder = new TextDecoder('utf-8');
+          return decoder.decode(blob);
+        } catch (error) {
+          console.error('Error reading file:', error);
+          throw error;
+        }
+      },
+      enabled: isCloned === true && !!filePath,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    });
+  };
+
+  // Get latest commit info for a file/directory
+  const useLatestCommit = (path: string = '.') => {
+    return useQuery({
+      queryKey: ['git-latest-commit', repoId, path],
+      queryFn: async (): Promise<GitCommitInfo | null> => {
+        if (!isCloned) {
+          throw new Error('Repository not cloned');
+        }
+
+        try {
+          const commits = await git.log({
+            fs,
+            dir,
+            depth: 1,
+            filepath: path === '.' ? undefined : path,
+          });
+
+          if (commits.length === 0) {
+            return null;
+          }
+
+          const commit = commits[0];
+          return {
+            oid: commit.oid,
+            message: commit.commit.message,
+            author: {
+              name: commit.commit.author.name,
+              email: commit.commit.author.email,
+              timestamp: commit.commit.author.timestamp,
+            },
+            committer: {
+              name: commit.commit.committer.name,
+              email: commit.commit.committer.email,
+              timestamp: commit.commit.committer.timestamp,
+            },
+          };
+        } catch (error) {
+          console.error('Error getting latest commit:', error);
+          return null;
+        }
+      },
+      enabled: isCloned === true,
+      staleTime: 5 * 60 * 1000, // 5 minutes
+    });
+  };
+
+  return {
+    state,
+    isCloned: isCloned || false,
+    cloneRepository,
+    useFileList,
+    useFileContent,
+    useLatestCommit,
+  };
+}

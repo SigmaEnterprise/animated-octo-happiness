@@ -13,12 +13,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoteContent } from '@/components/NoteContent';
-import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink, Plus, MessageSquare } from 'lucide-react';
+import { GitBranch, Globe, Copy, Users, Tag, GitPullRequest, AlertCircle, Calendar, ExternalLink, Plus, MessageSquare, FolderOpen } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
 import { CommentsSection } from '@/components/CommentsSection';
 import { SubmitPatchDialog } from '@/components/SubmitPatchDialog';
+import { GitFileBrowser } from '@/components/GitFileBrowser';
 
 export default function RepositoryPage() {
   const params = useParams<{ nip19: string }>();
@@ -38,19 +39,19 @@ export default function RepositoryPage() {
   })() : null;
 
   const { data: repository, isLoading: repoLoading } = useRepository(
-    decoded?.pubkey || '', 
+    decoded?.pubkey || '',
     decoded?.identifier || ''
   );
   const { data: repoState } = useRepositoryState(
-    decoded?.pubkey || '', 
+    decoded?.pubkey || '',
     decoded?.identifier || ''
   );
   const { data: patches } = useRepositoryPatches(
-    decoded?.pubkey || '', 
+    decoded?.pubkey || '',
     decoded?.identifier || ''
   );
   const { data: issues } = useRepositoryIssues(
-    decoded?.pubkey || '', 
+    decoded?.pubkey || '',
     decoded?.identifier || ''
   );
 
@@ -162,7 +163,7 @@ export default function RepositoryPage() {
                   </Avatar>
                 </Link>
                 <div>
-                  <Link 
+                  <Link
                     to={`/${nip19.npubEncode(repository.pubkey)}`}
                     className="font-medium hover:text-primary transition-colors"
                   >
@@ -288,9 +289,13 @@ export default function RepositoryPage() {
           </Card>
         )}
 
-        {/* Tabs for Discussions, Patches and Issues */}
-        <Tabs defaultValue="discussions" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3">
+        {/* Tabs for Files, Discussions, Patches and Issues */}
+        <Tabs defaultValue="files" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="files" className="flex items-center gap-2">
+              <FolderOpen className="h-4 w-4" />
+              Files
+            </TabsTrigger>
             <TabsTrigger value="discussions" className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4" />
               Discussions
@@ -305,8 +310,15 @@ export default function RepositoryPage() {
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="files" className="space-y-4">
+            <GitFileBrowser
+              repoId={repoData?.id || decoded?.identifier || ''}
+              cloneUrl={repoData?.clone?.[0]}
+            />
+          </TabsContent>
+
           <TabsContent value="discussions" className="space-y-4">
-            <CommentsSection 
+            <CommentsSection
               id={nip19.decode(params.nip19!)}
               title="Discussions"
               emptyStateMessage="No discussions yet"
@@ -406,7 +418,7 @@ export default function RepositoryPage() {
               issues.map((issue) => {
                 const subject = getIssueSubject(issue);
                 const labels = getIssueLabels(issue);
-                
+
                 return (
                   <Link to={`/repositories/${params.nip19}/issues/${issue.id}`}>
                   <Card key={issue.id}>

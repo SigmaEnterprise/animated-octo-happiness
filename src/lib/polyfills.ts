@@ -1,9 +1,29 @@
 /**
+ * Buffer and process polyfills for browser compatibility
+ *
+ * Required for isomorphic-git and other Node.js libraries
+ */
+import { Buffer } from 'buffer';
+import process from 'process';
+
+// Make Buffer and process available globally
+if (typeof globalThis !== 'undefined') {
+  (globalThis as typeof globalThis & { Buffer: typeof Buffer; process: typeof process }).Buffer = Buffer;
+  (globalThis as typeof globalThis & { Buffer: typeof Buffer; process: typeof process }).process = process;
+} else if (typeof window !== 'undefined') {
+  (window as typeof window & { Buffer: typeof Buffer; process: typeof process }).Buffer = Buffer;
+  (window as typeof window & { Buffer: typeof Buffer; process: typeof process }).process = process;
+} else if (typeof global !== 'undefined') {
+  (global as typeof global & { Buffer: typeof Buffer; process: typeof process }).Buffer = Buffer;
+  (global as typeof global & { Buffer: typeof Buffer; process: typeof process }).process = process;
+}
+
+/**
  * Polyfill for AbortSignal.any()
- * 
+ *
  * AbortSignal.any() creates an AbortSignal that will be aborted when any of the
  * provided signals are aborted. This is useful for combining multiple abort signals.
- * 
+ *
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static
  */
 
@@ -57,10 +77,10 @@ if (!AbortSignal.any) {
 
 /**
  * Polyfill for AbortSignal.timeout()
- * 
+ *
  * AbortSignal.timeout() creates an AbortSignal that will be aborted after a
  * specified number of milliseconds.
- * 
+ *
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static
  */
 
@@ -68,11 +88,11 @@ if (!AbortSignal.any) {
 if (!AbortSignal.timeout) {
   AbortSignal.timeout = function(milliseconds: number): AbortSignal {
     const controller = new AbortController();
-    
+
     setTimeout(() => {
       controller.abort(new DOMException('The operation was aborted due to timeout', 'TimeoutError'));
     }, milliseconds);
-    
+
     return controller.signal;
   };
 }
