@@ -8,9 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuthor } from '@/hooks/useAuthor';
 import { parseRepositoryEvent, getRepositoryDisplayName, formatCloneUrl } from '@/lib/repository';
 import { genUserName } from '@/lib/genUserName';
-import { GitBranch, Globe, Copy, Users, Tag, AlertCircle } from 'lucide-react';
+import { GitBranch, Globe, Copy, Users, Tag } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
-import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 interface RepositoryCardProps {
   event: NostrEvent;
@@ -19,14 +18,13 @@ interface RepositoryCardProps {
 
 export function RepositoryCard({ event, className }: RepositoryCardProps) {
   const { toast } = useToast();
-  const { user } = useCurrentUser();
   const author = useAuthor(event.pubkey);
   const repo = parseRepositoryEvent(event);
-  
+
   const displayName = getRepositoryDisplayName(repo);
   const authorName = author.data?.metadata?.name ?? genUserName(event.pubkey);
   const authorAvatar = author.data?.metadata?.picture;
-  
+
   // Generate naddr for the repository
   const naddr = nip19.naddrEncode({
     identifier: repo.id,
@@ -47,7 +45,7 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">
-            <Link 
+            <Link
               to={`/${naddr}`}
               className="block group"
             >
@@ -62,10 +60,10 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
             )}
           </div>
         </div>
-        
+
         {/* Author info */}
         <div className="flex items-center space-x-2 mt-3">
-          <Link 
+          <Link
             to={`/${nip19.npubEncode(event.pubkey)}`}
             className="flex items-center space-x-2 hover:opacity-80 transition-opacity"
           >
@@ -151,16 +149,14 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
         )}
 
         {/* Actions */}
-        {user && (
-          <div className="flex gap-2 pt-2 border-t border-border/50">
-            <Button asChild variant="outline" size="sm" className="flex-1">
-              <Link to={`/repositories/${naddr}/issues/create`}>
-                <AlertCircle className="h-3 w-3 mr-1" />
-                Report Issue
-              </Link>
-            </Button>
-          </div>
-        )}
+        <div className="flex gap-2 pt-2 border-t border-border/50">
+          <Button asChild variant="outline" size="sm" className="flex-1">
+            <Link to={`/${naddr}`}>
+              <Globe className="h-3 w-3 mr-1" />
+              View
+            </Link>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
