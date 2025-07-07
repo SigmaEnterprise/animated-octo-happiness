@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/web';
 import FS from '@isomorphic-git/lightning-fs';
@@ -38,6 +38,7 @@ export interface GitRepositoryState {
 const fs = new FS('git-repos');
 
 export function useGitRepository(repoId: string, cloneUrl?: string) {
+  const queryClient = useQueryClient();
   const [state, setState] = useState<GitRepositoryState>({
     isCloning: false,
     isCloned: false,
@@ -83,6 +84,13 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
       return false;
     }
   }, [dir]);
+
+  // Initialize repository state
+  const { data: isCloned, refetch: refetchCloneStatus } = useQuery({
+    queryKey: ['git-repo-cloned', repoId],
+    queryFn: checkIfCloned,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   // Clone repository
   const cloneRepository = useCallback(async () => {
@@ -139,6 +147,14 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
         isCloned: true,
         cloneProgress: 100
       }));
+
+      // Refetch the clone status to update the query cache
+      await refetchCloneStatus();
+
+      // Invalidate all related queries so they can be refetched
+      queryClient.invalidateQueries({ queryKey: ['git-files', repoId] });
+      queryClient.invalidateQueries({ queryKey: ['git-latest-commit', repoId] });
+
       return true;
     } catch (error) {
       console.error('Clone error:', error);
@@ -149,14 +165,7 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
       }));
       return false;
     }
-  }, [cloneUrl, dir]);
-
-  // Initialize repository state
-  const { data: isCloned } = useQuery({
-    queryKey: ['git-repo-cloned', repoId],
-    queryFn: checkIfCloned,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
+  }, [cloneUrl, dir, refetchCloneStatus, queryClient, repoId]);
 
   // Update state when clone status changes
   useEffect(() => {
@@ -168,9 +177,9 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
   // Get file listing for a specific path
   const useFileList = (path: string = '.') => {
     return useQuery({
-      queryKey: ['git-files', repoId, path],
+      queryKey: ['git-files', repoId, path, state.isCloned],
       queryFn: async (): Promise<GitFileEntry[]> => {
-        if (!isCloned) {
+        if (!state.isCloned) {
           throw new Error('Repository not cloned');
         }
 
@@ -237,7 +246,7 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
           throw error;
         }
       },
-      enabled: isCloned === true,
+      enabled: state.isCloned === true,
       staleTime: 5 * 60 * 1000, // 5 minutes
     });
   };
@@ -245,9 +254,9 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
   // Get file content
   const useFileContent = (filePath: string) => {
     return useQuery({
-      queryKey: ['git-file-content', repoId, filePath],
+      queryKey: ['git-file-content', repoId, filePath, state.isCloned],
       queryFn: async (): Promise<string> => {
-        if (!isCloned) {
+        if (!state.isCloned) {
           throw new Error('Repository not cloned');
         }
 
@@ -275,9 +284,9 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
   // Get latest commit info for a file/directory
   const useLatestCommit = (path: string = '.') => {
     return useQuery({
-      queryKey: ['git-latest-commit', repoId, path],
+      queryKey: ['git-latest-commit', repoId, path, state.isCloned],
       queryFn: async (): Promise<GitCommitInfo | null> => {
-        if (!isCloned) {
+        if (!state.isCloned) {
           throw new Error('Repository not cloned');
         }
 
@@ -313,14 +322,14 @@ export function useGitRepository(repoId: string, cloneUrl?: string) {
           return null;
         }
       },
-      enabled: isCloned === true,
+      enabled: state.isCloned === true,
       staleTime: 5 * 60 * 1000, // 5 minutes
     });
   };
 
   return {
     state,
-    isCloned: isCloned || false,
+    isCloned: state.isCloned, // Use the component state instead of query data
     cloneRepository,
     useFileList,
     useFileContent,
