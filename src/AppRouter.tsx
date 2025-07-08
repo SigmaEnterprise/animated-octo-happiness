@@ -17,6 +17,7 @@ import AnnounceRepositoryPage from "./pages/AnnounceRepositoryPage";
 import CreateIssuePage from "./pages/CreateIssuePage";
 import CommunityPage from "./pages/CommunityPage";
 import RepositoryPage from "./pages/RepositoryPage";
+import PatchPage from "./pages/PatchPage";
 import DVMPage from "./pages/DVMPage";
 import NotFound from "./pages/NotFound";
 import IssuePage from "./pages/IssuePage";
@@ -40,6 +41,7 @@ export function AppRouter() {
         <Route path="/repositories/:naddr" element={<RepositoryPage />} />
         <Route path="/repositories/:naddr/issues/create" element={<CreateIssuePage />} />
         <Route path="/repositories/:nip19/issues/:issueId" element={<IssuePage />} />
+        <Route path="/repositories/:nip19/patches/:patchId" element={<PatchPage />} />
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/dvm" element={<DVMPage />} />
         <Route path="/kind/:k" element={<KindPage />} />

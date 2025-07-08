@@ -38,7 +38,7 @@ export function useRepositories() {
     queryFn: async (c) => {
       const signal = AbortSignal.any([c.signal, AbortSignal.timeout(5000)]);
       const events = await nostr.query([{ kinds: [30617], limit: 50 }], { signal });
-      
+
       // Filter events through validator to ensure they meet NIP-34 requirements
       return events.filter(validateRepositoryEvent);
     },
@@ -55,12 +55,12 @@ export function useRepositoriesByAuthor(pubkey: string) {
     queryKey: ['repositories', 'author', pubkey],
     queryFn: async (c) => {
       const signal = AbortSignal.any([c.signal, AbortSignal.timeout(5000)]);
-      const events = await nostr.query([{ 
-        kinds: [30617], 
+      const events = await nostr.query([{
+        kinds: [30617],
         authors: [pubkey],
-        limit: 20 
+        limit: 20
       }], { signal });
-      
+
       return events.filter(validateRepositoryEvent);
     },
     enabled: !!pubkey,
@@ -83,7 +83,7 @@ export function useRepository(pubkey: string, identifier: string) {
         '#d': [identifier],
         limit: 1
       }], { signal });
-      
+
       const validEvents = events.filter(validateRepositoryEvent);
       return validEvents[0] || null;
     },
@@ -132,7 +132,7 @@ export function useCreateIssue() {
 
       // Publish to relays
       await nostr.event(event, { signal: AbortSignal.timeout(5000) });
-      
+
       return event;
     },
     onSuccess: (_, variables) => {
@@ -160,7 +160,7 @@ export function useRepositoryState(pubkey: string, identifier: string) {
         '#d': [identifier],
         limit: 1
       }], { signal });
-      
+
       return events[0] || null;
     },
     enabled: !!pubkey && !!identifier,
@@ -182,7 +182,7 @@ export function useRepositoryPatches(pubkey: string, identifier: string) {
         '#a': [`30617:${pubkey}:${identifier}`],
         limit: 20
       }], { signal });
-      
+
       return events;
     },
     enabled: !!pubkey && !!identifier,
@@ -204,9 +204,53 @@ export function useRepositoryIssues(pubkey: string, identifier: string) {
         '#a': [`30617:${pubkey}:${identifier}`],
         limit: 20
       }], { signal });
-      
+
       return events;
     },
     enabled: !!pubkey && !!identifier,
+  });
+}
+
+/**
+ * Hook to fetch a specific patch by ID
+ */
+export function usePatch(patchId: string) {
+  const { nostr } = useNostr();
+
+  return useQuery({
+    queryKey: ['patch', patchId],
+    queryFn: async (c) => {
+      const signal = AbortSignal.any([c.signal, AbortSignal.timeout(5000)]);
+      const events = await nostr.query([{
+        kinds: [1617],
+        ids: [patchId],
+        limit: 1
+      }], { signal });
+
+      return events[0] || null;
+    },
+    enabled: !!patchId,
+  });
+}
+
+/**
+ * Hook to fetch patch comments
+ */
+export function usePatchComments(patchId: string) {
+  const { nostr } = useNostr();
+
+  return useQuery({
+    queryKey: ['patch-comments', patchId],
+    queryFn: async (c) => {
+      const signal = AbortSignal.any([c.signal, AbortSignal.timeout(5000)]);
+      const events = await nostr.query([{
+        kinds: [1],
+        '#e': [patchId],
+        limit: 50
+      }], { signal });
+
+      return events.sort((a, b) => a.created_at - b.created_at);
+    },
+    enabled: !!patchId,
   });
 }

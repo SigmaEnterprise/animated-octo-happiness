@@ -1,7 +1,7 @@
+import { NostrEvent, NostrFilter } from '@nostrify/nostrify';
 import { useNostr } from '@nostrify/react';
 import { useQuery } from '@tanstack/react-query';
 import { nip19 } from 'nostr-tools';
-import { NostrEvent } from '@nostrify/nostrify';
 
 export function useComments(id: nip19.DecodedResult, rootEventId?: string) {
   const { nostr } = useNostr();
@@ -9,20 +9,25 @@ export function useComments(id: nip19.DecodedResult, rootEventId?: string) {
   return useQuery({
     queryKey: ['comments', id, rootEventId],
     queryFn: async ({ signal }) => {
-      if (id.type !== 'naddr') {
-        throw new Error('Invalid naddr format');
-      }
+      const filter: NostrFilter = { kinds: [1111], limit: 500 };
 
-      const addr = id.data;
-      const addrString = `${addr.kind}:${addr.pubkey}:${addr.identifier}`;
+      switch (id.type) {
+        case 'naddr':
+          filter['#A'] = [`${id.data.kind}:${id.data.pubkey}:${id.data.identifier}`];
+          break;
+        case 'note':
+          filter['#E'] = [id.data];
+          break;
+        case 'nevent':
+          filter['#E'] = [id.data.id];
+          break;
+        default:
+          throw new Error(`Unsupported NIP-19 type: ${id.type}`);
+      }
       
       // Query for all kind 1111 comments that reference this addressable event regardless of depth
       const allComments = await nostr.query(
-        [{
-          kinds: [1111],
-          '#A': [addrString],
-          limit: 500,
-        }],
+        [filter],
         { signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) }
       );
 
@@ -56,30 +61,21 @@ export function useComments(id: nip19.DecodedResult, rootEventId?: string) {
       // Filter out deleted comments
       const activeComments = allComments.filter(comment => !deletedCommentIds.has(comment.id));
 
-      // Helper function to get lowercase tag value
-      const getLowercaseTag = (event: NostrEvent, tagName: string): string | undefined => {
+      // Helper function to get tag value
+      const getTagValue = (event: NostrEvent, tagName: string): string | undefined => {
         const tag = event.tags.find(([name]) => name === tagName);
         return tag?.[1];
       };
 
       // Filter top-level comments (those with lowercase "a" tag matching the addressable event addr)
       const topLevelComments = activeComments.filter(comment => {
-        const aTag = getLowercaseTag(comment, 'a');
-        const rootETag = comment.tags.find(([tagName, , , marker]) => tagName === 'e' && marker === 'root');
-
-        if (rootEventId) {
-          // If we are looking for comments on a specific issue, we only want comments with a root e tag pointing to that issue
-          return aTag === addrString && rootETag?.[1] === rootEventId;
-        } else {
-          // If we are on the main discussion tab, we only want comments that are not replies to any issue
-          return aTag === addrString && !rootETag;
-        }
+        return (getTagValue(comment, 'A') === getTagValue(comment, 'a')) || (getTagValue(comment, 'E') === getTagValue(comment, 'e'));
       });
 
       // Helper function to get all descendants of a comment
       const getDescendants = (parentId: string): NostrEvent[] => {
         const directReplies = activeComments.filter(comment => {
-          const eTag = getLowercaseTag(comment, 'e');
+          const eTag = getTagValue(comment, 'e');
           return eTag === parentId;
         });
 
@@ -113,7 +109,7 @@ export function useComments(id: nip19.DecodedResult, rootEventId?: string) {
         },
         getDirectReplies: (commentId: string) => {
           const directReplies = activeComments.filter(comment => {
-            const eTag = getLowercaseTag(comment, 'e');
+            const eTag = getTagValue(comment, 'e');
             return eTag === commentId;
           });
           // Sort direct replies by creation time (oldest first for threaded display)

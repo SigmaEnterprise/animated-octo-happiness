@@ -26,7 +26,6 @@ import { Link } from 'react-router-dom';
 import { CommentsSection } from '@/components/CommentsSection';
 import { SubmitPatchDialog } from '@/components/SubmitPatchDialog';
 import { GitFileBrowser } from '@/components/GitFileBrowser';
-import { PatchViewer } from '@/components/PatchViewer';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 // Component for displaying a single contributor
@@ -597,35 +596,46 @@ export default function RepositoryPage() {
                 </SubmitPatchDialog>
               </div>
             ) : (
-              <div className="space-y-6">
-                {rootPatches.map((patch) => {
+              <div className="border border-border rounded-lg overflow-hidden">
+                {rootPatches.map((patch, index) => {
                   const subject = patch.tags.find(tag => tag[0] === 'subject')?.[1];
+                  const commitId = patch.tags.find(tag => tag[0] === 'commit')?.[1];
 
                   return (
-                    <div key={patch.id} className="border border-border rounded-lg overflow-hidden">
-                      {/* Patch header */}
-                      <div className="p-4 border-b border-border bg-muted/30">
-                        <div className="flex items-start gap-3">
-                          <GitPullRequest className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-medium text-foreground mb-1">
-                              {subject || `Patch #${patch.id.slice(0, 8)}`}
-                            </h3>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <span>#{patch.id.slice(0, 8)}</span>
-                              <span>•</span>
-                              <span>opened {new Date(patch.created_at * 1000).toLocaleDateString()}</span>
-                              <span>•</span>
-                              <span>by {genUserName(patch.pubkey)}</span>
+                    <div key={patch.id} className="border-b border-border last:border-b-0 transition-colors duration-100 hover:bg-muted/30">
+                      <Link
+                        to={`/repositories/${params.nip19}/patches/${patch.id}`}
+                        className="block"
+                      >
+                        <div className="p-4">
+                          <div className="flex items-start gap-3">
+                            <GitPullRequest className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <h3 className="font-medium text-foreground hover:text-primary">
+                                  {subject || `Patch #${patch.id.slice(0, 8)}`}
+                                </h3>
+                              </div>
+                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <span>#{patch.id.slice(0, 8)}</span>
+                                <span>•</span>
+                                <span>opened {new Date(patch.created_at * 1000).toLocaleDateString()}</span>
+                                <span>•</span>
+                                <span>by {genUserName(patch.pubkey)}</span>
+                                {commitId && (
+                                  <>
+                                    <span>•</span>
+                                    <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
+                                      {commitId.slice(0, 8)}
+                                    </code>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-
-                      {/* Patch content */}
-                      <div className="p-4">
-                        <PatchViewer patchContent={patch.content} />
-                      </div>
+                      </Link>
+                      {index < rootPatches.length - 1 && <Separator />}
                     </div>
                   );
                 })}
