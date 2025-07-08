@@ -4,6 +4,7 @@ import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
 import { useRepository, useRepositoryState, useRepositoryPatches, useRepositoryIssues } from '@/hooks/useRepositories';
+import { useGitRepository } from '@/hooks/useGitRepository';
 import { useAuthor } from '@/hooks/useAuthor';
 import { parseRepositoryEvent, parseRepositoryState, getRepositoryDisplayName, getIssueSubject, getIssueLabels, isRootPatch } from '@/lib/repository';
 import { genUserName } from '@/lib/genUserName';
@@ -17,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 import { NoteContent } from '@/components/NoteContent';
+import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { GitBranch, Globe, Copy, GitPullRequest, AlertCircle, Plus, MessageSquare, Code, BookOpen, Download, MoreHorizontal } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -87,6 +89,30 @@ export default function RepositoryPage() {
     decoded?.pubkey || '',
     decoded?.identifier || ''
   );
+
+  // Get git repository access for README
+  const { useFileContent, isCloned } = useGitRepository(
+    decoded?.identifier || '',
+    repository ? parseRepositoryEvent(repository)?.clone?.[0] : undefined
+  );
+
+  // Try to find README file (common variations)
+  const readme1 = useFileContent('README.md');
+  const readme2 = useFileContent('readme.md');
+  const readme3 = useFileContent('README.txt');
+  const readme4 = useFileContent('readme.txt');
+  const readme5 = useFileContent('README');
+  const readme6 = useFileContent('readme');
+
+  const readmeQueries = [readme1, readme2, readme3, readme4, readme5, readme6];
+  const readmeFiles = ['README.md', 'readme.md', 'README.txt', 'readme.txt', 'README', 'readme'];
+
+  // Find the first successful README
+  const readmeIndex = readmeQueries.findIndex(query => query.data && !query.error);
+  const readmeData = readmeIndex >= 0 ? readmeQueries[readmeIndex].data : null;
+  const readmeFileName = readmeIndex >= 0 ? readmeFiles[readmeIndex] : 'README.md';
+  const readmeLoading = readmeQueries.some(query => query.isLoading);
+  const readmeError = readmeQueries.every(query => query.error || (!query.data && !query.isLoading));
 
   const author = useAuthor(repository?.pubkey || '');
   const { user } = useCurrentUser();
@@ -322,23 +348,41 @@ export default function RepositoryPage() {
                   <div className="px-4 py-3 border-b border-border bg-muted/30">
                     <div className="flex items-center gap-2">
                       <BookOpen className="h-4 w-4" />
-                      <span className="font-medium">README.md</span>
+                      <span className="font-medium">{readmeFileName}</span>
                     </div>
                   </div>
                   <div className="p-6">
-                    <div className="prose prose-sm max-w-none">
-                      <h1>{repoData ? getRepositoryDisplayName(repoData) : 'Repository'}</h1>
-                      {repoData?.description && <p>{repoData.description}</p>}
-
-                      {repoData?.clone && repoData.clone.length > 0 && (
-                        <div>
-                          <h2>Installation</h2>
-                          <pre className="bg-muted p-3 rounded text-sm overflow-x-auto">
-                            <code>git clone {repoData.clone[0]}</code>
+                    {!isCloned ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <BookOpen className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                        <p>Repository needs to be cloned to view README</p>
+                      </div>
+                    ) : readmeLoading ? (
+                      <div className="space-y-3">
+                        <Skeleton className="h-6 w-3/4" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-5/6" />
+                        <Skeleton className="h-4 w-4/5" />
+                      </div>
+                    ) : readmeError || !readmeData ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <BookOpen className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                        <p>No README file found</p>
+                        <p className="text-sm mt-1">
+                          Add a README.md file to help others understand your project
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="prose prose-sm max-w-none dark:prose-invert">
+                        {readmeFileName.toLowerCase().endsWith('.md') ? (
+                          <MarkdownRenderer content={readmeData} />
+                        ) : (
+                          <pre className="whitespace-pre-wrap text-sm font-mono bg-muted p-4 rounded-lg overflow-x-auto">
+                            {readmeData}
                           </pre>
-                        </div>
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
