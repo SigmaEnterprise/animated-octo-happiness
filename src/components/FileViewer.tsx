@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useGitRepository } from '@/hooks/useGitRepository';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +20,8 @@ import {
   FileImage,
   FileVideo,
   FileAudio,
-  Archive
+  Archive,
+  Edit3
 } from 'lucide-react';
 
 import { useToast } from '@/hooks/useToast';
@@ -30,6 +32,7 @@ interface FileViewerProps {
   fileName: string;
   isOpen: boolean;
   onClose: () => void;
+  onEdit?: () => void;
 }
 
 // File type detection based on extension
@@ -135,9 +138,10 @@ const getFileIcon = (fileName: string) => {
   }
 };
 
-export function FileViewer({ repoId, filePath, fileName, isOpen, onClose }: FileViewerProps) {
+export function FileViewer({ repoId, filePath, fileName, isOpen, onClose, onEdit }: FileViewerProps) {
   const { useFileContent } = useGitRepository(repoId);
   const { data: content, isLoading, error } = useFileContent(filePath);
+  const { user } = useCurrentUser();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'preview' | 'raw'>('preview');
 
@@ -314,6 +318,11 @@ export function FileViewer({ repoId, filePath, fileName, isOpen, onClose }: File
             </div>
 
             <div className="flex items-center gap-2">
+              {content && fileType === 'text' && user && onEdit && (
+                <Button variant="outline" size="sm" onClick={onEdit}>
+                  <Edit3 className="h-4 w-4" />
+                </Button>
+              )}
               {content && fileType === 'text' && (
                 <Button variant="outline" size="sm" onClick={handleCopyContent}>
                   <Copy className="h-4 w-4" />

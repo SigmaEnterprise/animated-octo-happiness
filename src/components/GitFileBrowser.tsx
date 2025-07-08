@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useGitRepository, type GitFileEntry } from '@/hooks/useGitRepository';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { FileViewer } from '@/components/FileViewer';
+import { FileEditor } from '@/components/FileEditor';
 import {
   Folder,
   File,
@@ -13,7 +15,9 @@ import {
   Home,
   GitBranch,
   AlertCircle,
-  GitCommit
+  GitCommit,
+  Edit3,
+  Eye
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -21,6 +25,8 @@ interface GitFileBrowserProps {
   repoId: string;
   cloneUrl?: string;
   className?: string;
+  repositoryNaddr?: string;
+  repositoryOwnerPubkey?: string;
 }
 
 interface BreadcrumbItem {
@@ -28,9 +34,16 @@ interface BreadcrumbItem {
   path: string;
 }
 
-export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserProps) {
+export function GitFileBrowser({
+  repoId,
+  cloneUrl,
+  className,
+  repositoryNaddr,
+  repositoryOwnerPubkey
+}: GitFileBrowserProps) {
   const [currentPath, setCurrentPath] = useState('.');
-  const [selectedFile, setSelectedFile] = useState<{ path: string; name: string } | null>(null);
+  const [selectedFile, setSelectedFile] = useState<{ path: string; name: string; mode: 'view' | 'edit' } | null>(null);
+  const { user } = useCurrentUser();
   const { state, isCloned, cloneRepository, useFileList, useLatestCommit } = useGitRepository(repoId, cloneUrl);
 
   const { data: files, isLoading: filesLoading, error: filesError, refetch } = useFileList(currentPath);
@@ -61,15 +74,25 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
     }
   }
 
-  const handleFileClick = (file: GitFileEntry) => {
+  const handleFileClick = (file: GitFileEntry, mode: 'view' | 'edit' = 'view') => {
     if (file.type === 'tree') {
       const newPath = currentPath === '.' ? file.path : `${currentPath}/${file.path}`;
       setCurrentPath(newPath);
     } else {
-      // Open file viewer for files
+      // Open file viewer/editor for files
       const fullPath = currentPath === '.' ? file.path : `${currentPath}/${file.path}`;
-      setSelectedFile({ path: fullPath, name: file.path });
+      setSelectedFile({ path: fullPath, name: file.path, mode });
     }
+  };
+
+  const handleEditFile = (file: GitFileEntry, e: React.MouseEvent) => {
+    e.stopPropagation();
+    handleFileClick(file, 'edit');
+  };
+
+  const handleViewFile = (file: GitFileEntry, e: React.MouseEvent) => {
+    e.stopPropagation();
+    handleFileClick(file, 'view');
   };
 
   const handleBreadcrumbClick = (path: string) => {
@@ -297,13 +320,15 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
             {files.map((file) => (
               <div
                 key={file.path}
-                onClick={() => handleFileClick(file)}
                 className={cn(
-                  "group flex items-center gap-3 py-3 px-4 transition-colors cursor-pointer hover:bg-muted/50",
+                  "group flex items-center gap-3 py-3 px-4 transition-colors hover:bg-muted/50",
                   file.type === 'file' && "hover:bg-primary/5"
                 )}
               >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div
+                  className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
+                  onClick={() => handleFileClick(file)}
+                >
                   {file.type === 'tree' ? (
                     <Folder className="h-4 w-4 text-blue-500 flex-shrink-0" />
                   ) : (
@@ -314,11 +339,36 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
                   </span>
                 </div>
 
-                <div className="flex items-center gap-6 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2">
                   {file.type === 'file' && file.size && (
-                    <span className="font-mono text-right min-w-16">
+                    <span className="font-mono text-xs text-muted-foreground text-right min-w-16">
                       {formatFileSize(file.size)}
                     </span>
+                  )}
+
+                  {file.type === 'file' && (
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                        onClick={(e) => handleViewFile(file, e)}
+                        title="View file"
+                      >
+                        <Eye className="h-3 w-3" />
+                      </Button>
+                      {user && repositoryNaddr && repositoryOwnerPubkey && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0"
+                          onClick={(e) => handleEditFile(file, e)}
+                          title="Edit file"
+                        >
+                          <Edit3 className="h-3 w-3" />
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
@@ -327,10 +377,25 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
         )}
       </div>
 
-      {/* File Viewer Modal */}
-      {selectedFile && (
+      {/* File Viewer/Editor Modals */}
+      {selectedFile && selectedFile.mode === 'view' && (
         <FileViewer
           repoId={repoId}
+          filePath={selectedFile.path}
+          fileName={selectedFile.name}
+          isOpen={!!selectedFile}
+          onClose={() => setSelectedFile(null)}
+          onEdit={user && repositoryNaddr && repositoryOwnerPubkey ? () => {
+            setSelectedFile({ ...selectedFile, mode: 'edit' });
+          } : undefined}
+        />
+      )}
+
+      {selectedFile && selectedFile.mode === 'edit' && repositoryNaddr && repositoryOwnerPubkey && (
+        <FileEditor
+          repoId={repoId}
+          repositoryNaddr={repositoryNaddr}
+          repositoryOwnerPubkey={repositoryOwnerPubkey}
           filePath={selectedFile.path}
           fileName={selectedFile.name}
           isOpen={!!selectedFile}
