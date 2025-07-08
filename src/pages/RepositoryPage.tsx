@@ -19,7 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 import { NoteContent } from '@/components/NoteContent';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { GitBranch, Globe, Copy, GitPullRequest, AlertCircle, Plus, MessageSquare, Code, BookOpen, Download, MoreHorizontal } from 'lucide-react';
+import { GitBranch, Globe, Copy, GitPullRequest, AlertCircle, Plus, MessageSquare, Code, BookOpen, ChevronDown, MoreHorizontal } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
@@ -329,10 +329,45 @@ export default function RepositoryPage() {
 
                   {repoData?.clone && repoData.clone.length > 0 && (
                     <div className="flex items-center gap-2">
-                      <Button variant="default" size="sm">
-                        <Download className="h-4 w-4 mr-2" />
-                        Code
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button className="space-x-1" variant="default" size="sm">
+                            <Code className="h-4 w-4" />
+                            <span>Code</span>
+                            <ChevronDown className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-80">
+                          <div className="p-3">
+                            <h4 className="font-medium mb-3">Clone this repository</h4>
+                            <div className="space-y-3">
+                              {repoData.clone.map((url, index) => (
+                                <div key={index} className="space-y-2">
+                                  <div className="text-xs text-muted-foreground font-medium">
+                                    {url.includes('https://') ? 'HTTPS' : url.includes('git@') ? 'SSH' : 'URL'}
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Input
+                                      value={url}
+                                      readOnly
+                                      className="font-mono text-xs h-8"
+                                      onClick={(e) => e.currentTarget.select()}
+                                    />
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleCopyClone(url)}
+                                      className="h-8 w-8 p-0 flex-shrink-0"
+                                    >
+                                      <Copy className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   )}
                 </div>
@@ -429,37 +464,7 @@ export default function RepositoryPage() {
                   )}
                 </div>
 
-                {/* Clone URLs */}
-                {repoData?.clone && repoData.clone.length > 0 && (
-                  <div className="border border-border rounded-lg p-4">
-                    <h3 className="font-semibold mb-3">Clone</h3>
-                    <div className="space-y-3">
-                      {repoData.clone.map((url, index) => (
-                        <div key={index} className="space-y-2">
-                          <div className="text-xs text-muted-foreground font-medium">
-                            {url.includes('https://') ? 'HTTPS' : url.includes('git@') ? 'SSH' : 'URL'}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Input
-                              value={url}
-                              readOnly
-                              className="font-mono text-xs h-8"
-                              onClick={(e) => e.currentTarget.select()}
-                            />
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleCopyClone(url)}
-                              className="h-8 w-8 p-0 flex-shrink-0"
-                            >
-                              <Copy className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+
 
                 {/* Contributors */}
                 {repoData?.maintainers && repoData.maintainers.length > 0 && (
