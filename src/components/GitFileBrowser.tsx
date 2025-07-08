@@ -4,7 +4,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Progress } from '@/components/ui/progress';
 import { FileViewer } from '@/components/FileViewer';
 import {
   Folder,
@@ -155,19 +154,53 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
     return (
       <Card className={className}>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <GitBranch className="h-5 w-5" />
-            Repository Files
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="text-center space-y-4">
-            <RefreshCw className="h-8 w-8 text-primary mx-auto animate-spin" />
-            <div className="space-y-2">
-              <p className="text-muted-foreground">Cloning repository...</p>
-              <Progress value={state.cloneProgress} className="w-full" />
-              <p className="text-sm text-muted-foreground">{state.cloneProgress}%</p>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <GitBranch className="h-5 w-5" />
+              Repository Files
+            </CardTitle>
+            <Skeleton className="h-8 w-8 rounded" />
+          </div>
+
+          {/* Breadcrumb Navigation Skeleton */}
+          <div className="flex items-center gap-1 text-sm">
+            <Skeleton className="h-3 w-3 rounded" />
+          </div>
+
+          {/* Latest Commit Info Skeleton */}
+          <div className="flex items-center gap-4 text-xs pt-2 border-t">
+            <div className="flex items-center gap-1">
+              <Skeleton className="h-3 w-3 rounded" />
+              <Skeleton className="h-3 w-16" />
             </div>
+            <div className="flex items-center gap-1">
+              <Skeleton className="h-3 w-3 rounded" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+            <div className="flex items-center gap-1">
+              <Skeleton className="h-3 w-3 rounded" />
+              <Skeleton className="h-3 w-12" />
+            </div>
+            <Skeleton className="h-3 flex-1" />
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          {/* File list skeleton */}
+          <div className="space-y-1">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 py-2 px-3">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-4 flex-1 max-w-48" />
+                  <Skeleton className="h-3 w-3" />
+                </div>
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-5 w-12 rounded-full" />
+                  <Skeleton className="h-3 w-8" />
+                </div>
+              </div>
+            ))}
           </div>
         </CardContent>
       </Card>

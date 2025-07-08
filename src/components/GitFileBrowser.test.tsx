@@ -37,7 +37,7 @@ vi.mock('@/hooks/useGitRepository', () => ({
 }));
 
 describe('GitFileBrowser', () => {
-  it('automatically starts cloning when repository is not cloned', () => {
+  it('shows skeleton loader when repository is being cloned', () => {
     render(
       <TestApp>
         <GitFileBrowser
@@ -48,8 +48,14 @@ describe('GitFileBrowser', () => {
     );
 
     expect(screen.getByText('Repository Files')).toBeInTheDocument();
-    expect(screen.getByText('Cloning repository...')).toBeInTheDocument();
-    expect(screen.getByText('0%')).toBeInTheDocument();
+
+    // Check for skeleton elements (they have animate-pulse class)
+    const skeletonElements = document.querySelectorAll('.animate-pulse');
+    expect(skeletonElements.length).toBeGreaterThan(0);
+
+    // Check for specific skeleton structure
+    expect(document.querySelector('.animate-pulse.h-8.w-8')).toBeInTheDocument(); // Refresh button skeleton
+    expect(document.querySelector('.animate-pulse.h-3.w-3')).toBeInTheDocument(); // Breadcrumb skeleton
   });
 
   it('shows message when no clone URL is provided', () => {
