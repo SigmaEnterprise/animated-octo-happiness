@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useGitRepository, type GitFileEntry } from '@/hooks/useGitRepository';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { FileViewer } from '@/components/FileViewer';
 import {
   Folder,
@@ -13,11 +12,8 @@ import {
   ChevronRight,
   Home,
   GitBranch,
-  Calendar,
-  User,
-  Hash,
   AlertCircle,
-  Eye
+  GitCommit
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -97,171 +93,179 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
 
   if (!cloneUrl) {
     return (
-      <Card className={className}>
-        <CardContent className="py-8 text-center">
+      <div className={className}>
+        <div className="border border-border rounded-lg py-12 text-center">
           <GitBranch className="h-8 w-8 text-muted-foreground mx-auto mb-4" />
           <p className="text-muted-foreground">No clone URL available for this repository</p>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   }
 
   if (!isCloned && !state.isCloning) {
     return (
-      <Card className={className}>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <GitBranch className="h-5 w-5" />
-            Repository Files
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="text-center space-y-4">
-            {state.error ? (
-              <>
-                <p className="text-muted-foreground">
-                  Failed to automatically clone repository
-                </p>
-                <Button onClick={cloneRepository} disabled={state.isCloning}>
-                  <Download className="h-4 w-4 mr-2" />
-                  Retry Clone
-                </Button>
-              </>
-            ) : (
-              <>
-                <p className="text-muted-foreground">
-                  Preparing to clone repository...
-                </p>
-                <Button onClick={cloneRepository} disabled={state.isCloning}>
-                  <Download className="h-4 w-4 mr-2" />
-                  Clone Repository
-                </Button>
-              </>
+      <div className={className}>
+        <div className="border border-border rounded-lg">
+          <div className="px-4 py-3 border-b border-border bg-muted/30">
+            <div className="flex items-center gap-2">
+              <GitBranch className="h-5 w-5" />
+              <span className="font-medium">Repository Files</span>
+            </div>
+          </div>
+          <div className="p-6 space-y-4">
+            <div className="text-center space-y-4">
+              {state.error ? (
+                <>
+                  <p className="text-muted-foreground">
+                    Failed to automatically clone repository
+                  </p>
+                  <Button onClick={cloneRepository} disabled={state.isCloning}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Retry Clone
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-muted-foreground">
+                    Preparing to clone repository...
+                  </p>
+                  <Button onClick={cloneRepository} disabled={state.isCloning}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Clone Repository
+                  </Button>
+                </>
+              )}
+            </div>
+            {state.error && (
+              <div className="flex items-center gap-2 text-destructive text-sm">
+                <AlertCircle className="h-4 w-4" />
+                {state.error}
+              </div>
             )}
           </div>
-          {state.error && (
-            <div className="flex items-center gap-2 text-destructive text-sm">
-              <AlertCircle className="h-4 w-4" />
-              {state.error}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   }
 
   if (state.isCloning) {
     return (
-      <Card className={className}>
-        <CardHeader>
+      <div className={className}>
+        {/* Breadcrumb Navigation Skeleton */}
+        <div className="flex items-center gap-1 text-sm mb-4">
+          <Skeleton className="h-4 w-4 rounded" />
+          <Skeleton className="h-4 w-16" />
+        </div>
+
+        {/* Latest Commit Header Skeleton */}
+        <div className="border border-border rounded-t-lg bg-muted/30 px-4 py-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <GitBranch className="h-5 w-5" />
-              Repository Files
-            </CardTitle>
-            <Skeleton className="h-8 w-8 rounded" />
-          </div>
-
-          {/* Breadcrumb Navigation Skeleton */}
-          <div className="flex items-center gap-1 text-sm">
-            <Skeleton className="h-3 w-3 rounded" />
-          </div>
-
-          {/* Latest Commit Info Skeleton */}
-          <div className="flex items-center gap-4 text-xs pt-2 border-t">
-            <div className="flex items-center gap-1">
-              <Skeleton className="h-3 w-3 rounded" />
-              <Skeleton className="h-3 w-16" />
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-6 w-6 rounded-full" />
+              <div className="space-y-1">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-20" />
+              </div>
             </div>
-            <div className="flex items-center gap-1">
-              <Skeleton className="h-3 w-3 rounded" />
-              <Skeleton className="h-3 w-20" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-4 w-16" />
+              <Skeleton className="h-8 w-8 rounded" />
             </div>
-            <div className="flex items-center gap-1">
-              <Skeleton className="h-3 w-3 rounded" />
-              <Skeleton className="h-3 w-12" />
-            </div>
-            <Skeleton className="h-3 flex-1" />
           </div>
-        </CardHeader>
+        </div>
 
-        <CardContent>
-          {/* File list skeleton */}
-          <div className="space-y-1">
+        {/* File list skeleton */}
+        <div className="border border-t-0 border-border rounded-b-lg">
+          <div className="divide-y divide-border">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 py-2 px-3">
+              <div key={i} className="flex items-center gap-3 py-3 px-4">
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                   <Skeleton className="h-4 w-4" />
                   <Skeleton className="h-4 flex-1 max-w-48" />
-                  <Skeleton className="h-3 w-3" />
                 </div>
                 <div className="flex items-center gap-4">
-                  <Skeleton className="h-5 w-12 rounded-full" />
-                  <Skeleton className="h-3 w-8" />
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-3 w-16" />
                 </div>
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Card className={className}>
-      <CardHeader>
+    <div className={className}>
+      {/* Breadcrumb Navigation */}
+      <div className="flex items-center gap-1 text-sm text-muted-foreground mb-4">
+        {breadcrumbs.map((crumb, index) => (
+          <div key={crumb.path} className="flex items-center gap-1">
+            {index > 0 && <ChevronRight className="h-3 w-3" />}
+            <button
+              onClick={() => handleBreadcrumbClick(crumb.path)}
+              className="hover:text-foreground transition-colors"
+            >
+              {index === 0 ? <Home className="h-3 w-3" /> : crumb.name}
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Latest Commit Header - GitHub style */}
+      <div className="border border-border rounded-t-lg bg-muted/30 px-4 py-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            <GitBranch className="h-5 w-5" />
-            Repository Files
-          </CardTitle>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            {latestCommit ? (
+              <>
+                <Avatar className="h-6 w-6 flex-shrink-0">
+                  <AvatarImage
+                    src={`https://github.com/${latestCommit.author.name}.png`}
+                    alt={latestCommit.author.name}
+                  />
+                  <AvatarFallback className="text-xs">
+                    {latestCommit.author.name.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-foreground truncate">
+                      {latestCommit.author.name}
+                    </span>
+                    <span className="text-sm text-muted-foreground truncate">
+                      {latestCommit.message.split('\n')[0]}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <span>Latest commit</span>
+                    <span className="font-mono">{latestCommit.oid.slice(0, 7)}</span>
+                    <span>{formatDate(latestCommit.author.timestamp)}</span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <GitCommit className="h-6 w-6 text-muted-foreground flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm text-muted-foreground">
+                    No commit information available
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => refetch()} className="flex-shrink-0">
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
+      </div>
 
-        {/* Breadcrumb Navigation */}
-        <div className="flex items-center gap-1 text-sm text-muted-foreground">
-          {breadcrumbs.map((crumb, index) => (
-            <div key={crumb.path} className="flex items-center gap-1">
-              {index > 0 && <ChevronRight className="h-3 w-3" />}
-              <button
-                onClick={() => handleBreadcrumbClick(crumb.path)}
-                className="hover:text-foreground transition-colors"
-              >
-                {index === 0 ? <Home className="h-3 w-3" /> : crumb.name}
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {/* Latest Commit Info */}
-        {latestCommit && (
-          <div className="flex items-center gap-4 text-xs text-muted-foreground pt-2 border-t">
-            <div className="flex items-center gap-1">
-              <User className="h-3 w-3" />
-              {latestCommit.author.name}
-            </div>
-            <div className="flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              {formatDate(latestCommit.author.timestamp)}
-            </div>
-            <div className="flex items-center gap-1">
-              <Hash className="h-3 w-3" />
-              {latestCommit.oid.slice(0, 7)}
-            </div>
-            <div className="flex-1 truncate">
-              {latestCommit.message.split('\n')[0]}
-            </div>
-          </div>
-        )}
-      </CardHeader>
-
-      <CardContent>
+      {/* File List */}
+      <div className="border border-t-0 border-border rounded-b-lg">
         {filesLoading ? (
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 py-2">
+              <div key={i} className="flex items-center gap-3 py-3 px-4">
                 <Skeleton className="h-4 w-4" />
                 <Skeleton className="h-4 flex-1" />
                 <Skeleton className="h-4 w-16" />
@@ -270,7 +274,7 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
             ))}
           </div>
         ) : filesError ? (
-          <div className="text-center py-8 space-y-4">
+          <div className="text-center py-12 space-y-4">
             <AlertCircle className="h-8 w-8 text-destructive mx-auto" />
             <div className="space-y-2">
               <p className="text-destructive">Failed to load files</p>
@@ -284,48 +288,44 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
             </div>
           </div>
         ) : !files || files.length === 0 ? (
-          <div className="text-center py-8">
+          <div className="text-center py-12">
             <Folder className="h-8 w-8 text-muted-foreground mx-auto mb-4" />
             <p className="text-muted-foreground">This directory is empty</p>
           </div>
         ) : (
-          <div className="space-y-1">
+          <div className="divide-y divide-border">
             {files.map((file) => (
               <div
                 key={file.path}
                 onClick={() => handleFileClick(file)}
                 className={cn(
-                  "group flex items-center gap-3 py-2 px-3 rounded-md transition-colors cursor-pointer hover:bg-muted",
+                  "group flex items-center gap-3 py-3 px-4 transition-colors cursor-pointer hover:bg-muted/50",
                   file.type === 'file' && "hover:bg-primary/5"
                 )}
               >
-                <div className="flex items-center gap-2 flex-1 min-w-0">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
                   {file.type === 'tree' ? (
                     <Folder className="h-4 w-4 text-blue-500 flex-shrink-0" />
                   ) : (
                     <File className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                   )}
-                  <span className="truncate font-mono text-sm">{file.path}</span>
-                  {file.type === 'tree' ? (
-                    <ChevronRight className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                  ) : (
-                    <Eye className="h-3 w-3 text-muted-foreground flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  )}
+                  <span className="truncate font-mono text-sm text-foreground hover:text-primary hover:underline">
+                    {file.path}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                <div className="flex items-center gap-6 text-xs text-muted-foreground">
                   {file.type === 'file' && file.size && (
-                    <Badge variant="outline" className="text-xs">
+                    <span className="font-mono text-right min-w-16">
                       {formatFileSize(file.size)}
-                    </Badge>
+                    </span>
                   )}
-                  <span className="font-mono">{file.mode}</span>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </CardContent>
+      </div>
 
       {/* File Viewer Modal */}
       {selectedFile && (
@@ -337,6 +337,6 @@ export function GitFileBrowser({ repoId, cloneUrl, className }: GitFileBrowserPr
           onClose={() => setSelectedFile(null)}
         />
       )}
-    </Card>
+    </div>
   );
 }

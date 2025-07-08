@@ -47,15 +47,13 @@ describe('GitFileBrowser', () => {
       </TestApp>
     );
 
-    expect(screen.getByText('Repository Files')).toBeInTheDocument();
-
     // Check for skeleton elements (they have animate-pulse class)
     const skeletonElements = document.querySelectorAll('.animate-pulse');
     expect(skeletonElements.length).toBeGreaterThan(0);
 
     // Check for specific skeleton structure
     expect(document.querySelector('.animate-pulse.h-8.w-8')).toBeInTheDocument(); // Refresh button skeleton
-    expect(document.querySelector('.animate-pulse.h-3.w-3')).toBeInTheDocument(); // Breadcrumb skeleton
+    expect(document.querySelector('.animate-pulse.h-4.w-4')).toBeInTheDocument(); // Breadcrumb skeleton
   });
 
   it('shows message when no clone URL is provided', () => {

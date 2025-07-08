@@ -312,12 +312,10 @@ export default function RepositoryPage() {
                 </div>
 
                 {/* File Browser */}
-                <div className="border border-border rounded-lg overflow-hidden">
-                  <GitFileBrowser
-                    repoId={repoData?.id || decoded?.identifier || ''}
-                    cloneUrl={repoData?.clone?.[0]}
-                  />
-                </div>
+                <GitFileBrowser
+                  repoId={repoData?.id || decoded?.identifier || ''}
+                  cloneUrl={repoData?.clone?.[0]}
+                />
 
                 {/* README Section */}
                 <div className="border border-border rounded-lg">
