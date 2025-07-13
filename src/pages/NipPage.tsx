@@ -342,7 +342,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
     );
   }
 
-  if (error) {
+  if (!event || error) {
     return (
       <Layout>
         <div className="space-y-4 px-4 sm:px-0">
@@ -407,7 +407,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
                   <Button 
                     variant="outline" 
                     size="icon"
-                    onClick={() => downloadNipAsMarkdown(event!.content, 'NIP.md')}
+                    onClick={() => downloadNipAsMarkdown(event.content, 'NIP.md')}
                   >
                     <Download className="h-4 w-4" />
                   </Button>
@@ -489,12 +489,12 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
                 </div>
               </div>
               <div className="ml-4">
-                <LikeButton event={event!} naddr={naddr} />
+                <LikeButton event={event} naddr={naddr} />
               </div>
             </div>
 
             <div className="flex items-center space-x-3 pt-6 border-t border-white/10">
-              <Link to={`/${nip19.npubEncode(event!.pubkey)}`}>
+              <Link to={`/${nip19.npubEncode(event.pubkey)}`}>
                 <Avatar className="h-10 w-10 ring-2 ring-accent/30 hover:ring-primary/40 transition-all cursor-pointer">
                   <AvatarImage src={author.data?.metadata?.picture} />
                   <AvatarFallback className="bg-accent/10 text-accent">
@@ -504,15 +504,15 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
               </Link>
               <div>
                 <Link
-                  to={`/${nip19.npubEncode(event!.pubkey)}`}
+                  to={`/${nip19.npubEncode(event.pubkey)}`}
                   className="font-medium text-accent hover:text-primary transition-colors"
                 >
                   {author.data?.metadata?.display_name ||
                     author.data?.metadata?.name ||
-                    `${event?.pubkey.slice(0, 8)}...`}
+                    `${event.pubkey.slice(0, 8)}...`}
                 </Link>
                 <p className="text-sm text-muted-foreground">
-                  Published {new Date(event!.created_at * 1000).toLocaleDateString()}
+                  Published {new Date(event.created_at * 1000).toLocaleDateString()}
                 </p>
               </div>
             </div>
@@ -522,15 +522,15 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
             {isForked && forkITag && <OfficialForkInfo forkITag={forkITag} />}
           </CardHeader>
           <CardContent className="p-8">
-            <MarkdownRenderer content={event!.content} />
+            <MarkdownRenderer content={event.content} />
           </CardContent>
         </Card>
 
         {/* Zap Section */}
-        <ZapCustomNip event={event!} />
+        <ZapCustomNip event={event} />
 
         {/* Comments Section */}
-        <CommentsSection id={(() => {
+        <CommentsSection event={event} id={(() => {
           try {
             return nip19.decode(naddr);
           } catch {

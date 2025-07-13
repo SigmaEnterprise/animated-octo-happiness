@@ -1,4 +1,3 @@
-import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
@@ -222,6 +221,7 @@ export default function PatchPage() {
           <CardContent>
             <CommentsSection
               id={{ type: 'note', data: patch.id }}
+              event={patch}
               title=""
               emptyStateMessage="No comments yet"
               emptyStateSubtitle="Start a discussion about this patch!"

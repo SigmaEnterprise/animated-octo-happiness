@@ -6,9 +6,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { MessageSquare } from 'lucide-react';
 import { nip19 } from 'nostr-tools';
 import { cn } from '@/lib/utils';
+import type { NostrEvent } from '@nostrify/nostrify';
 
 interface CommentsSectionProps {
   id: nip19.DecodedResult;
+  event: NostrEvent;
   title?: string;
   emptyStateMessage?: string;
   emptyStateSubtitle?: string;
@@ -17,6 +19,7 @@ interface CommentsSectionProps {
 
 export function CommentsSection({ 
   id,
+  event,
   title = "Comments",
   emptyStateMessage = "No comments yet",
   emptyStateSubtitle = "Be the first to share your thoughts!",
@@ -53,7 +56,7 @@ export function CommentsSection({
       </CardHeader>
       <CardContent className="px-2 pb-6 pt-4 sm:p-6 sm:pt-0 space-y-6">
         {/* Comment Form */}
-        <CommentForm id={id} />
+        <CommentForm root={event} />
 
         {/* Comments List */}
         {isLoading ? (
@@ -86,6 +89,7 @@ export function CommentsSection({
             {comments.map((comment) => (
               <Comment
                 key={comment.id}
+                root={event}
                 comment={comment}
                 id={id}
               />

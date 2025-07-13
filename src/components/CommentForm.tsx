@@ -6,20 +6,19 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { usePostComment } from '@/hooks/usePostComment';
 import { LoginArea } from '@/components/auth/LoginArea';
 import { NostrEvent } from '@nostrify/nostrify';
-import { nip19 } from 'nostr-tools';
 import { MessageSquare, Send } from 'lucide-react';
 
 interface CommentFormProps {
-  id: nip19.DecodedResult;
-  parentComment?: NostrEvent;
+  root: NostrEvent;
+  reply?: NostrEvent;
   onSuccess?: () => void;
   placeholder?: string;
   compact?: boolean;
 }
 
-export function CommentForm({ 
-  id, 
-  parentComment,
+export function CommentForm({
+  root,
+  reply,
   onSuccess, 
   placeholder = "Write a comment...",
   compact = false 
@@ -34,7 +33,7 @@ export function CommentForm({
     if (!content.trim() || !user) return;
 
     postComment(
-      { content: content.trim(), id, parentComment },
+      { content: content.trim(), root, reply },
       {
         onSuccess: () => {
           setContent('');
@@ -51,7 +50,7 @@ export function CommentForm({
           <div className="text-center space-y-4">
             <div className="flex items-center justify-center space-x-2 text-muted-foreground">
               <MessageSquare className="h-5 w-5" />
-              <span>Sign in to {parentComment ? 'reply' : 'comment'}</span>
+              <span>Sign in to {reply ? 'reply' : 'comment'}</span>
             </div>
             <LoginArea />
           </div>
@@ -73,7 +72,7 @@ export function CommentForm({
           />
           <div className="flex justify-between items-center">
             <span className="text-sm text-muted-foreground">
-              {parentComment ? 'Replying to comment' : 'Adding to the discussion'}
+              {reply ? 'Replying to comment' : 'Adding to the discussion'}
             </span>
             <Button 
               type="submit" 
@@ -81,7 +80,7 @@ export function CommentForm({
               size={compact ? "sm" : "default"}
             >
               <Send className="h-4 w-4 mr-2" />
-              {isPending ? 'Posting...' : (parentComment ? 'Reply' : 'Comment')}
+              {isPending ? 'Posting...' : (reply ? 'Reply' : 'Comment')}
             </Button>
           </div>
         </form>

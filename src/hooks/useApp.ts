@@ -72,6 +72,7 @@ function parseAppEvent(event: NostrEvent): AppInfo {
     tags,
     createdAt: event.created_at,
     dTag,
+    event,
   };
 }
 

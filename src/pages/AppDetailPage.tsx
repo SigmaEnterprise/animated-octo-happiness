@@ -451,6 +451,7 @@ export default function AppDetailPage() {
         <div className="mt-8">
           <CommentsSection 
             id={decodedId}
+            event={app.event}
             title="App Discussion"
             emptyStateMessage="No comments yet"
             emptyStateSubtitle="Share your experience with this app or ask questions!"

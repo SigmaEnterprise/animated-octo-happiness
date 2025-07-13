@@ -30,11 +30,11 @@ export default function CommunityPage() {
   const communityMetadata = community ? extractCommunityMetadata(community) : null;
   
   // Create naddr for the community event to use with CommentsSection
-  const communityNaddr = community ? nip19.naddrEncode({
+  const communityNaddr = nip19.naddrEncode({
     kind: 34550,
     pubkey: COMMUNITY_PUBKEY,
     identifier: COMMUNITY_IDENTIFIER,
-  }) : null;
+  });
 
   return (
     <Layout>
@@ -50,7 +50,7 @@ export default function CommunityPage() {
               </div>
             </CardHeader>
           </Card>
-        ) : communityError || !communityMetadata ? (
+        ) : (communityError || !communityMetadata) ? (
           <Card className="border-destructive/50">
             <CardContent className="py-8 text-center">
               <div className="space-y-4">
@@ -110,9 +110,10 @@ export default function CommunityPage() {
         )}
 
         {/* Community Discussion */}
-        {communityNaddr && (
+        {(community && communityNaddr) && (
           <CommentsSection
             id={nip19.decode(communityNaddr)}
+            event={community}
             title="Community Discussion"
             emptyStateMessage="No posts in this community yet"
             emptyStateSubtitle="Be the first to share something with the community!"

@@ -19,6 +19,7 @@ export interface AppInfo {
   tags: string[];
   createdAt: number;
   dTag: string;
+  event: NostrEvent; // Include the original event for reference
 }
 
 function validateAppEvent(event: NostrEvent): boolean {
@@ -89,6 +90,7 @@ function parseAppEvent(event: NostrEvent): AppInfo {
     tags,
     createdAt: event.created_at,
     dTag,
+    event,
   };
 }
 

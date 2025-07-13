@@ -1,50 +1,59 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNostrPublish } from '@/hooks/useNostrPublish';
-import { nip19 } from 'nostr-tools';
-import { NostrEvent } from '@nostrify/nostrify';
+import { NKinds, type NostrEvent } from '@nostrify/nostrify';
 
 interface PostCommentParams {
+  root: NostrEvent; // The root event to comment on
+  reply?: NostrEvent; // Optional reply to another comment
   content: string;
-  id: nip19.DecodedResult;
-  parentComment?: NostrEvent;
 }
 
+/** Post a NIP-22 (kind 1111) comment on an event. */
 export function usePostComment() {
   const { mutateAsync: publishEvent } = useNostrPublish();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ content, id, parentComment }: PostCommentParams) => {
-      if (id.type !== 'naddr') {
-        throw new Error('Invalid naddr format');
-      }
+    mutationFn: async ({ root, reply, content }: PostCommentParams) => {
+      const tags: string[][] = [];
 
-      const addr = id.data;
-      const addrString = `${addr.kind}:${addr.pubkey}:${addr.identifier}`;
+      // d-tag identifiers
+      const dRoot = root.tags.find(([name]) => name === 'd')?.[1] ?? '';
+      const dReply = reply?.tags.find(([name]) => name === 'd')?.[1] ?? '';
 
-      const tags: string[][] = [
-        // Root content tags (uppercase)
-        ['A', addrString],
-        ['K', addr.kind.toString()],
-        ['P', addr.pubkey],
-      ];
-
-      if (parentComment) {
-        // This is a reply to another comment (nested reply)
-        // Only include lowercase tags for the parent comment, NOT the root content
-        tags.push(
-          ['e', parentComment.id],
-          ['k', '1111'],
-          ['p', parentComment.pubkey]
-        );
+      // Root event tags
+      if (NKinds.addressable(root.kind)) {
+        tags.push(['A', `${root.kind}:${root.pubkey}:${dRoot}`]);
+      } else if (NKinds.replaceable(root.kind)) {
+        tags.push(['A', `${root.kind}:${root.pubkey}:`]);
       } else {
-        // This is a top-level comment on the addressable event
-        // Include lowercase tags that match the root content
-        tags.push(
-          ['a', addrString],
-          ['k', addr.kind.toString()],
-          ['p', addr.pubkey]
-        );
+        tags.push(['E', root.id]);
+      }
+      tags.push(['K', root.kind.toString()]);
+      tags.push(['P', root.pubkey]);
+
+      // Reply event tags
+      if (reply) {
+        if (NKinds.addressable(reply.kind)) {
+          tags.push(['a', `${reply.kind}:${reply.pubkey}:${dReply}`]);
+        } else if (NKinds.replaceable(reply.kind)) {
+          tags.push(['a', `${reply.kind}:${reply.pubkey}:`]);
+        } else {
+          tags.push(['e', reply.id]);
+        }
+        tags.push(['k', reply.kind.toString()]);
+        tags.push(['p', reply.pubkey]);
+      } else {
+        // If this is a top-level comment, use the root event's tags
+        if (NKinds.addressable(root.kind)) {
+          tags.push(['a', `${root.kind}:${root.pubkey}:${dRoot}`]);
+        } else if (NKinds.replaceable(root.kind)) {
+          tags.push(['a', `${root.kind}:${root.pubkey}:`]);
+        } else {
+          tags.push(['e', root.id]);
+        }
+        tags.push(['k', root.kind.toString()]);
+        tags.push(['p', root.pubkey]);
       }
 
       const event = await publishEvent({
@@ -55,9 +64,9 @@ export function usePostComment() {
 
       return event;
     },
-    onSuccess: (_, { id }) => {
+    onSuccess: (_, { root }) => {
       // Invalidate and refetch all comments for this addressable event
-      queryClient.invalidateQueries({ queryKey: ['comments', id] });
+      queryClient.invalidateQueries({ queryKey: ['comments', root.id] });
     },
   });
 }

@@ -22,13 +22,14 @@ import { formatDistanceToNow } from 'date-fns';
 import { genUserName } from '@/lib/genUserName';
 
 interface CommentProps {
-  comment: NostrEvent;
   id: nip19.DecodedResult;
+  root: NostrEvent;
+  comment: NostrEvent;
   depth?: number;
   maxDepth?: number;
 }
 
-export function Comment({ comment, id, depth = 0, maxDepth = 3 }: CommentProps) {
+export function Comment({ root, comment, id, depth = 0, maxDepth = 3 }: CommentProps) {
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [showReplies, setShowReplies] = useState(depth < 2); // Auto-expand first 2 levels
   const [showSourceDialog, setShowSourceDialog] = useState(false);
@@ -183,8 +184,8 @@ export function Comment({ comment, id, depth = 0, maxDepth = 3 }: CommentProps) 
       {showReplyForm && (
         <div className="ml-6">
           <CommentForm
-            id={id}
-            parentComment={comment}
+            root={root}
+            reply={comment}
             onSuccess={() => setShowReplyForm(false)}
             placeholder="Write a reply..."
             compact
@@ -199,6 +200,7 @@ export function Comment({ comment, id, depth = 0, maxDepth = 3 }: CommentProps) 
             {replies.map((reply) => (
               <Comment
                 key={reply.id}
+                root={root}
                 comment={reply}
                 id={id}
                 depth={depth + 1}
