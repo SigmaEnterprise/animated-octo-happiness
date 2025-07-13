@@ -35,9 +35,18 @@ export function useComments(root: NostrEvent | URL, limit?: number) {
         return tag?.[1];
       };
 
-      // Filter top-level comments (those with lowercase "a" tag matching the addressable event addr)
+      // Filter top-level comments (those with lowercase tag matching the root)
       const topLevelComments = events.filter(comment => {
-        return (getTagValue(comment, 'A') === getTagValue(comment, 'a')) || (getTagValue(comment, 'E') === getTagValue(comment, 'e'));
+        if (root instanceof URL) {
+          return getTagValue(comment, 'i') === root.toString();
+        } else if (NKinds.addressable(root.kind)) {
+          const d = getTagValue(root, 'd') ?? '';
+          return getTagValue(comment, 'a') === `${root.kind}:${root.pubkey}:${d}`;
+        } else if (NKinds.replaceable(root.kind)) {
+          return getTagValue(comment, 'a') === `${root.kind}:${root.pubkey}:`;
+        } else {
+          return getTagValue(comment, 'e') === root.id;
+        }
       });
 
       // Helper function to get all descendants of a comment
