@@ -114,7 +114,7 @@ export default function RepositoryPage() {
   const readmeLoading = readmeQueries.some(query => query.isLoading);
   const readmeError = readmeQueries.every(query => query.error || (!query.data && !query.isLoading));
 
-  const author = useAuthor(repository?.pubkey || '');
+  const author = useAuthor(repository?.pubkey);
   const { user } = useCurrentUser();
 
   const repoData = repository ? parseRepositoryEvent(repository) : null;
@@ -187,6 +187,37 @@ export default function RepositoryPage() {
   };
 
   const rootPatches = patches?.filter(isRootPatch) || [];
+
+  // Pre-parse and categorize clone URLs by protocol
+  const cloneUrlsByProtocol: Record<string, string[]> = {};
+
+  // Add Nostr URL first
+  if (decoded) {
+    cloneUrlsByProtocol['Nostr'] = [`nostr://${author.data?.metadata?.nip05 ?? nip19.npubEncode(decoded.pubkey)}/${decoded.identifier}`];
+  }
+
+  // Categorize other clone URLs
+  if (repoData?.clone) {
+    repoData.clone.forEach((url) => {
+      let protocol: string;
+      if (url.startsWith('https://')) {
+        protocol = 'HTTPS';
+      } else if (url.startsWith('git@')) {
+        protocol = 'SSH';
+      } else if (url.startsWith('http://')) {
+        protocol = 'HTTP';
+      } else if (url.startsWith('git://')) {
+        protocol = 'Git';
+      } else {
+        protocol = 'Other';
+      }
+
+      if (!cloneUrlsByProtocol[protocol]) {
+        cloneUrlsByProtocol[protocol] = [];
+      }
+      cloneUrlsByProtocol[protocol].push(url);
+    });
+  }
 
   return (
     <Layout>
@@ -341,27 +372,29 @@ export default function RepositoryPage() {
                           <div className="p-3">
                             <h4 className="font-medium mb-3">Clone this repository</h4>
                             <div className="space-y-3">
-                              {repoData.clone.map((url, index) => (
-                                <div key={index} className="space-y-2">
-                                  <div className="text-xs text-muted-foreground font-medium">
-                                    {url.includes('https://') ? 'HTTPS' : url.includes('git@') ? 'SSH' : 'URL'}
+                              {Object.entries(cloneUrlsByProtocol).map(([protocol, urls]) => (
+                                <div key={protocol} className="space-y-2">
+                                  <div className="text-xs text-muted-foreground font-medium uppercase">
+                                    {protocol}
                                   </div>
-                                  <div className="flex items-center gap-2">
-                                    <Input
-                                      value={url}
-                                      readOnly
-                                      className="font-mono text-xs h-8"
-                                      onClick={(e) => e.currentTarget.select()}
-                                    />
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => handleCopyClone(url)}
-                                      className="h-8 w-8 p-0 flex-shrink-0"
-                                    >
-                                      <Copy className="h-3 w-3" />
-                                    </Button>
-                                  </div>
+                                  {urls.map((url, index) => (
+                                    <div key={index} className="flex items-center gap-2">
+                                      <Input
+                                        value={url}
+                                        readOnly
+                                        className="font-mono text-xs h-8"
+                                        onClick={(e) => e.currentTarget.select()}
+                                      />
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleCopyClone(url)}
+                                        className="h-8 w-8 p-0 flex-shrink-0"
+                                      >
+                                        <Copy className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                  ))}
                                 </div>
                               ))}
                             </div>

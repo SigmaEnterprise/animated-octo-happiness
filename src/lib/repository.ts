@@ -4,11 +4,11 @@ export interface RepositoryData {
   id: string;
   name?: string;
   description?: string;
-  web?: string[];
-  clone?: string[];
-  relays?: string[];
-  maintainers?: string[];
-  tags?: string[];
+  web: string[];
+  clone: string[];
+  relays: string[];
+  maintainers: string[];
+  tags: string[];
   earliestCommit?: string;
 }
 
@@ -33,21 +33,40 @@ export function parseRepositoryEvent(event: NostrEvent): RepositoryData {
   const earliestCommit = tags.find(([name, _value, marker]) => name === 'r' && marker === 'euc')?.[1];
   
   // Collect multiple values for certain tags
-  const web = tags.filter(([name]) => name === 'web').map(([, _value]) => _value).filter(Boolean);
-  const clone = tags.filter(([name]) => name === 'clone').map(([, _value]) => _value).filter(Boolean);
-  const relays = tags.filter(([name]) => name === 'relays').map(([, _value]) => _value).filter(Boolean);
-  const maintainers = tags.filter(([name]) => name === 'maintainers').map(([, _value]) => _value).filter(Boolean);
-  const repoTags = tags.filter(([name]) => name === 't').map(([, _value]) => _value).filter(Boolean);
+  const web = new Set<string>();
+  const clone = new Set<string>();
+  const relays = new Set<string>();
+  const maintainers = new Set<string>();
+  const repoTags = new Set<string>();
+
+  const isWebURL = (url: string) => isURL(url, ['http:', 'https:']);
+  const isRelayURL = (url: string) => isURL(url, ['ws:', 'wss:']);
+
+  for (const [name, ...values] of tags) {
+    if (name === 'web') {
+      values.filter(isWebURL).forEach(value => web.add(value));
+    } else if (name === 'clone') {
+      values.filter(isWebURL).forEach(value => clone.add(value));
+    } else if (name === 'relays') {
+      values.filter(isRelayURL).forEach(value => relays.add(value));
+    } else if (name === 'maintainers') {
+      values.forEach(value => maintainers.add(value));
+    } else if (name === 't') {
+      if (values[0]) {
+        repoTags.add(values[0]);
+      }
+    }
+  }
 
   return {
     id,
     name,
     description,
-    web: web.length > 0 ? web : undefined,
-    clone: clone.length > 0 ? clone : undefined,
-    relays: relays.length > 0 ? relays : undefined,
-    maintainers: maintainers.length > 0 ? maintainers : undefined,
-    tags: repoTags.length > 0 ? repoTags : undefined,
+    web: [...web],
+    clone: [...clone],
+    relays: [...relays],
+    maintainers: [...maintainers],
+    tags: [...repoTags],
     earliestCommit,
   };
 }
@@ -136,4 +155,13 @@ export function formatCloneUrl(url: string): string {
  */
 export function getRepositoryDisplayName(repo: RepositoryData): string {
   return repo.name || repo.id;
+}
+
+function isURL(url: string, protocol?: string[]): boolean {
+  try {
+    const { protocol: urlProtocol } = new URL(url);
+    return !protocol || protocol.includes(urlProtocol);
+  } catch {
+    return false;
+  }
 }
