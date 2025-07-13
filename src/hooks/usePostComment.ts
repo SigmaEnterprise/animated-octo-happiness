@@ -3,8 +3,8 @@ import { useNostrPublish } from '@/hooks/useNostrPublish';
 import { NKinds, type NostrEvent } from '@nostrify/nostrify';
 
 interface PostCommentParams {
-  root: NostrEvent; // The root event to comment on
-  reply?: NostrEvent; // Optional reply to another comment
+  root: NostrEvent | URL; // The root event to comment on
+  reply?: NostrEvent | URL; // Optional reply to another comment
   content: string;
 }
 
@@ -18,42 +18,60 @@ export function usePostComment() {
       const tags: string[][] = [];
 
       // d-tag identifiers
-      const dRoot = root.tags.find(([name]) => name === 'd')?.[1] ?? '';
-      const dReply = reply?.tags.find(([name]) => name === 'd')?.[1] ?? '';
+      const dRoot = root instanceof URL ? '' : root.tags.find(([name]) => name === 'd')?.[1] ?? '';
+      const dReply = reply instanceof URL ? '' : reply?.tags.find(([name]) => name === 'd')?.[1] ?? '';
 
       // Root event tags
-      if (NKinds.addressable(root.kind)) {
+      if (root instanceof URL) {
+        tags.push(['I', root.toString()]);
+      } else if (NKinds.addressable(root.kind)) {
         tags.push(['A', `${root.kind}:${root.pubkey}:${dRoot}`]);
       } else if (NKinds.replaceable(root.kind)) {
         tags.push(['A', `${root.kind}:${root.pubkey}:`]);
       } else {
         tags.push(['E', root.id]);
       }
-      tags.push(['K', root.kind.toString()]);
-      tags.push(['P', root.pubkey]);
+      if (root instanceof URL) {
+        tags.push(['K', root.hostname]);
+      } else {
+        tags.push(['K', root.kind.toString()]);
+        tags.push(['P', root.pubkey]);
+      }
 
       // Reply event tags
       if (reply) {
-        if (NKinds.addressable(reply.kind)) {
+        if (reply instanceof URL) {
+          tags.push(['i', reply.toString()]);
+        } else if (NKinds.addressable(reply.kind)) {
           tags.push(['a', `${reply.kind}:${reply.pubkey}:${dReply}`]);
         } else if (NKinds.replaceable(reply.kind)) {
           tags.push(['a', `${reply.kind}:${reply.pubkey}:`]);
         } else {
           tags.push(['e', reply.id]);
         }
-        tags.push(['k', reply.kind.toString()]);
-        tags.push(['p', reply.pubkey]);
+        if (reply instanceof URL) {
+          tags.push(['k', reply.hostname]);
+        } else {
+          tags.push(['k', reply.kind.toString()]);
+          tags.push(['p', reply.pubkey]);
+        }
       } else {
         // If this is a top-level comment, use the root event's tags
-        if (NKinds.addressable(root.kind)) {
+        if (root instanceof URL) {
+          tags.push(['i', root.toString()]);
+        } else if (NKinds.addressable(root.kind)) {
           tags.push(['a', `${root.kind}:${root.pubkey}:${dRoot}`]);
         } else if (NKinds.replaceable(root.kind)) {
           tags.push(['a', `${root.kind}:${root.pubkey}:`]);
         } else {
           tags.push(['e', root.id]);
         }
-        tags.push(['k', root.kind.toString()]);
-        tags.push(['p', root.pubkey]);
+        if (root instanceof URL) {
+          tags.push(['k', root.hostname]);
+        } else {
+          tags.push(['k', root.kind.toString()]);
+          tags.push(['p', root.pubkey]);
+        }
       }
 
       const event = await publishEvent({
@@ -64,9 +82,9 @@ export function usePostComment() {
 
       return event;
     },
-    onSuccess: (_, { root }) => {
+    onSuccess: (_, { root, reply }) => {
       // Invalidate and refetch all comments for this addressable event
-      queryClient.invalidateQueries({ queryKey: ['comments', root.id] });
+      queryClient.invalidateQueries({ queryKey: ['comments', root, reply] });
     },
   });
 }
