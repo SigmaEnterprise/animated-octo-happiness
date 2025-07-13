@@ -161,14 +161,6 @@ export default function AppDetailPage() {
   const authorName = authorMetadata?.name || genUserName(app.pubkey);
   const isOwner = user?.pubkey === app.pubkey;
 
-    let decodedId;
-  try {
-    decodedId = nip19.decode(nip19Param);
-  } catch (e) {
-    console.error("Failed to decode nip19 param:", e);
-    return <NotFound />;
-  }
-
   return (
     <Layout>
       <div className="max-w-4xl mx-auto px-4 sm:px-0">
@@ -450,8 +442,7 @@ export default function AppDetailPage() {
         {/* Comments Section */}
         <div className="mt-8">
           <CommentsSection 
-            id={decodedId}
-            event={app.event}
+            root={app.event}
             title="App Discussion"
             emptyStateMessage="No comments yet"
             emptyStateSubtitle="Share your experience with this app or ask questions!"

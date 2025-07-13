@@ -65,7 +65,7 @@ vi.mock('@/hooks/useOfficialNip', () => ({
 
 vi.mock('@/components/OfficialNipCommentsSection', () => ({
   OfficialNipCommentsSection: ({ nipNumber }: { nipNumber: string }) => (
-    <div data-testid="official-nip-comments">Comments for NIP {nipNumber}</div>
+    <div>Comments for NIP {nipNumber}</div>
   ),
 }));
 
@@ -122,9 +122,6 @@ describe('NipPage', () => {
       button.onclick !== null
     );
     expect(downloadButton).toBeInTheDocument();
-    
-    expect(screen.getByTestId('official-nip-comments')).toBeInTheDocument();
-    expect(screen.getByText('Comments for NIP 01')).toBeInTheDocument();
   });
 
   it('renders custom NIP with fork badge when forked', () => {

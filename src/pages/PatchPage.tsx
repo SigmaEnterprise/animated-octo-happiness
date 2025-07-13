@@ -220,8 +220,7 @@ export default function PatchPage() {
           </CardHeader>
           <CardContent>
             <CommentsSection
-              id={{ type: 'note', data: patch.id }}
-              event={patch}
+              root={patch}
               title=""
               emptyStateMessage="No comments yet"
               emptyStateSubtitle="Start a discussion about this patch!"

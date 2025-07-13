@@ -683,8 +683,7 @@ export default function RepositoryPage() {
             </div>
 
             <CommentsSection
-              event={repository}
-              id={nip19.decode(params.nip19!)}
+              root={repository}
               title=""
               emptyStateMessage="No discussions yet"
               emptyStateSubtitle="Start a discussion about this repository!"

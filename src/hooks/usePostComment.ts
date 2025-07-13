@@ -82,9 +82,11 @@ export function usePostComment() {
 
       return event;
     },
-    onSuccess: (_, { root, reply }) => {
-      // Invalidate and refetch all comments for this addressable event
-      queryClient.invalidateQueries({ queryKey: ['comments', root, reply] });
+    onSuccess: (_, { root }) => {
+      // Invalidate and refetch comments
+      queryClient.invalidateQueries({
+        queryKey: ['comments', root instanceof URL ? root.toString() : root.id]
+      });
     },
   });
 }

@@ -22,21 +22,21 @@ import { formatDistanceToNow } from 'date-fns';
 import { genUserName } from '@/lib/genUserName';
 
 interface CommentProps {
-  id: nip19.DecodedResult;
-  root: NostrEvent;
+  root: NostrEvent | URL;
   comment: NostrEvent;
   depth?: number;
   maxDepth?: number;
+  limit?: number;
 }
 
-export function Comment({ root, comment, id, depth = 0, maxDepth = 3 }: CommentProps) {
+export function Comment({ root, comment, depth = 0, maxDepth = 3, limit }: CommentProps) {
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [showReplies, setShowReplies] = useState(depth < 2); // Auto-expand first 2 levels
   const [showSourceDialog, setShowSourceDialog] = useState(false);
   
   const author = useAuthor(comment.pubkey);
   const { user } = useCurrentUser();
-  const { data: commentsData } = useComments(id);
+  const { data: commentsData } = useComments(root, limit);
   const { mutate: deleteComment, isPending: isDeleting } = useDeleteComment();
   
   const metadata = author.data?.metadata;
@@ -202,9 +202,9 @@ export function Comment({ root, comment, id, depth = 0, maxDepth = 3 }: CommentP
                 key={reply.id}
                 root={root}
                 comment={reply}
-                id={id}
                 depth={depth + 1}
                 maxDepth={maxDepth}
+                limit={limit}
               />
             ))}
           </CollapsibleContent>

@@ -4,7 +4,6 @@ import { EventSourceDialog } from '@/components/EventSourceDialog';
 import { Layout } from '@/components/Layout';
 import { LikeButton } from '@/components/LikeButton';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { OfficialNipCommentsSection } from '@/components/OfficialNipCommentsSection';
 import { ZapCustomNip } from '@/components/ZapCustomNip';
 import { useSeoMeta } from '@unhead/react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -218,7 +217,9 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
         </Card>
 
         {/* Comments Section */}
-        <OfficialNipCommentsSection nipNumber={nipNumber} />
+        <CommentsSection
+          root={new URL(`https://github.com/nostr-protocol/nips/blob/master/${nipNumber}.md`)}
+        />
       </div>
     </Layout>
   );
@@ -530,21 +531,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
         <ZapCustomNip event={event} />
 
         {/* Comments Section */}
-        <CommentsSection event={event} id={(() => {
-          try {
-            return nip19.decode(naddr);
-          } catch {
-            // Fallback for invalid naddr (e.g., in tests)
-            return {
-              type: 'naddr' as const,
-              data: {
-                kind: 30817,
-                pubkey: 'test-pubkey',
-                identifier: 'test-identifier',
-              }
-            };
-          }
-        })()} />
+        <CommentsSection root={event} />
 
         {isOwner && event && (
           <DeleteNipDialog

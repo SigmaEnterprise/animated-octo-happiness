@@ -9,8 +9,8 @@ import { NostrEvent } from '@nostrify/nostrify';
 import { MessageSquare, Send } from 'lucide-react';
 
 interface CommentFormProps {
-  root: NostrEvent;
-  reply?: NostrEvent;
+  root: NostrEvent | URL;
+  reply?: NostrEvent | URL;
   onSuccess?: () => void;
   placeholder?: string;
   compact?: boolean;

@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoteContent } from '@/components/NoteContent';
 import { AlertCircle } from 'lucide-react';
-import { IssueCommentsSection } from '@/components/IssueCommentsSection';
+import { CommentsSection } from '@/components/CommentsSection';
 
 export default function IssuePage() {
   const params = useParams<{ nip19: string, issueId: string }>();
@@ -158,9 +158,8 @@ export default function IssuePage() {
           </CardContent>
         </Card>
 
-        <IssueCommentsSection 
-          repositoryId={nip19.decode(params.nip19!)}
-          issueId={issue.id}
+        <CommentsSection
+          root={issue}
           title="Comments"
           emptyStateMessage="No comments yet"
           emptyStateSubtitle="Be the first to comment on this issue."

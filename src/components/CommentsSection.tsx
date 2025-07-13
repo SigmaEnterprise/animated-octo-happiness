@@ -4,28 +4,27 @@ import { Comment } from '@/components/Comment';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MessageSquare } from 'lucide-react';
-import { nip19 } from 'nostr-tools';
 import { cn } from '@/lib/utils';
 import type { NostrEvent } from '@nostrify/nostrify';
 
 interface CommentsSectionProps {
-  id: nip19.DecodedResult;
-  event: NostrEvent;
+  root: NostrEvent | URL;
   title?: string;
   emptyStateMessage?: string;
   emptyStateSubtitle?: string;
   className?: string;
+  limit?: number;
 }
 
 export function CommentsSection({ 
-  id,
-  event,
+  root,
   title = "Comments",
   emptyStateMessage = "No comments yet",
   emptyStateSubtitle = "Be the first to share your thoughts!",
   className,
+  limit = 500,
 }: CommentsSectionProps) {
-  const { data: commentsData, isLoading, error } = useComments(id);
+  const { data: commentsData, isLoading, error } = useComments(root, limit);
   const comments = commentsData?.topLevelComments || [];
 
   if (error) {
@@ -56,7 +55,7 @@ export function CommentsSection({
       </CardHeader>
       <CardContent className="px-2 pb-6 pt-4 sm:p-6 sm:pt-0 space-y-6">
         {/* Comment Form */}
-        <CommentForm root={event} />
+        <CommentForm root={root} />
 
         {/* Comments List */}
         {isLoading ? (
@@ -89,9 +88,8 @@ export function CommentsSection({
             {comments.map((comment) => (
               <Comment
                 key={comment.id}
-                root={event}
+                root={root}
                 comment={comment}
-                id={id}
               />
             ))}
           </div>
