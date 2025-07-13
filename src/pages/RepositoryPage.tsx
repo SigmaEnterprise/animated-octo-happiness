@@ -678,13 +678,9 @@ export default function RepositoryPage() {
 
           {/* Discussions Tab Content */}
           <TabsContent value="discussions" className="mt-0 py-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Discussions</h2>
-            </div>
-
             <CommentsSection
               root={repository}
-              title=""
+              title="Discussions"
               emptyStateMessage="No discussions yet"
               emptyStateSubtitle="Start a discussion about this repository!"
               className="border-none"
