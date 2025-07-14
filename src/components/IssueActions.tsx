@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { NostrEvent } from '@nostrify/nostrify';
 import { Button } from '@/components/ui/button';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator 
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 import {
   AlertDialog,
@@ -33,7 +33,7 @@ import { useDeleteIssue } from '@/hooks/useDeleteIssue';
 import { useUpdateIssueStatus, type IssueStatus } from '@/hooks/useIssueStatus';
 import { useToast } from '@/hooks/useToast';
 import { parseRepositoryEvent } from '@/lib/repository';
-import { MoreHorizontal, Trash2, CheckCircle, XCircle, Circle, FileText } from 'lucide-react';
+import { MoreHorizontal, Trash2, CheckCircle, XCircle, AlertCircle, FileText } from 'lucide-react';
 
 interface IssueActionsProps {
   issue: NostrEvent;
@@ -46,7 +46,7 @@ export function IssueActions({ issue, repository, currentStatus }: IssueActionsP
   const { toast } = useToast();
   const { mutate: deleteIssue, isPending: isDeleting } = useDeleteIssue();
   const { mutate: updateStatus, isPending: isUpdatingStatus } = useUpdateIssueStatus();
-  
+
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showStatusDialog, setShowStatusDialog] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<IssueStatus>('open');
@@ -58,10 +58,10 @@ export function IssueActions({ issue, repository, currentStatus }: IssueActionsP
   const isIssueAuthor = user.pubkey === issue.pubkey;
   const isRepositoryOwner = user.pubkey === repository.pubkey;
   const isMaintainer = repositoryData.maintainers.includes(user.pubkey);
-  
+
   // Users who can manage issue status (open/close/resolve)
   const canManageStatus = isRepositoryOwner || isMaintainer;
-  
+
   // Only issue author can delete their own issues
   const canDelete = isIssueAuthor;
 
@@ -122,7 +122,7 @@ export function IssueActions({ issue, repository, currentStatus }: IssueActionsP
   };
 
   const statusOptions = [
-    { value: 'open' as IssueStatus, label: 'Open', icon: Circle },
+    { value: 'open' as IssueStatus, label: 'Open', icon: AlertCircle },
     { value: 'resolved' as IssueStatus, label: 'Resolved', icon: CheckCircle },
     { value: 'closed' as IssueStatus, label: 'Closed', icon: XCircle },
     { value: 'draft' as IssueStatus, label: 'Draft', icon: FileText },
@@ -159,7 +159,7 @@ export function IssueActions({ issue, repository, currentStatus }: IssueActionsP
               {canDelete && <DropdownMenuSeparator />}
             </>
           )}
-          
+
           {canDelete && (
             <DropdownMenuItem
               onClick={() => setShowDeleteDialog(true)}
@@ -203,7 +203,7 @@ export function IssueActions({ issue, repository, currentStatus }: IssueActionsP
               Change the status of this issue to "{selectedStatus}".
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="status-comment">Comment (optional)</Label>

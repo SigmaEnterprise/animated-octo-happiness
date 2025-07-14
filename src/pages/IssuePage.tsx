@@ -16,6 +16,7 @@ import { IssueActions } from '@/components/IssueActions';
 import { IssueStatusBadge } from '@/components/IssueStatusBadge';
 import { AlertCircle } from 'lucide-react';
 import { CommentsSection } from '@/components/CommentsSection';
+import { formatDistanceToNow } from 'date-fns';
 
 export default function IssuePage() {
   const params = useParams<{ nip19: string, issueId: string }>();
@@ -157,7 +158,9 @@ export default function IssuePage() {
                   >
                     {authorName}
                   </Link>
-                  <p className="text-sm text-muted-foreground">Issue Reporter</p>
+                  <p className="text-sm text-muted-foreground">
+                    opened {formatDistanceToNow(new Date(issue.created_at * 1000), { addSuffix: true })}
+                  </p>
                 </div>
               </div>
 

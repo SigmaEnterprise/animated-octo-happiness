@@ -21,14 +21,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { GitBranch, Globe, Copy, GitPullRequest, AlertCircle, Plus, MessageSquare, Code, BookOpen, ChevronDown, MoreHorizontal } from 'lucide-react';
+import { GitBranch, Globe, Copy, GitPullRequest, AlertCircle, Plus, MessageSquare, Code, BookOpen, ChevronDown, MoreHorizontal, CheckCircle, XCircle, FileText } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
 import { useToast } from '@/hooks/useToast';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Link } from 'react-router-dom';
 import { CommentsSection } from '@/components/CommentsSection';
 import { SubmitPatchDialog } from '@/components/SubmitPatchDialog';
 import { GitFileBrowser } from '@/components/GitFileBrowser';
-import { IssueStatusBadge } from '@/components/IssueStatusBadge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 // Component for displaying a single contributor
@@ -63,6 +63,25 @@ function IssueItem({ issue, repositoryNaddr }: { issue: NostrEvent; repositoryNa
   const { data: issueStatus } = useIssueStatus(issue.id);
   const subject = getIssueSubject(issue);
   const labels = getIssueLabels(issue);
+  const status = issueStatus?.status || 'open';
+
+  // Get appropriate icon and color for status (matching GitHub's design)
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'open':
+        return { Icon: AlertCircle, className: 'text-green-600 dark:text-green-400' };
+      case 'resolved':
+        return { Icon: CheckCircle, className: 'text-purple-600 dark:text-purple-400' };
+      case 'closed':
+        return { Icon: XCircle, className: 'text-red-600 dark:text-red-400' };
+      case 'draft':
+        return { Icon: FileText, className: 'text-gray-600 dark:text-gray-400' };
+      default:
+        return { Icon: AlertCircle, className: 'text-green-600 dark:text-green-400' };
+    }
+  };
+
+  const { Icon: StatusIcon, className: statusIconClass } = getStatusIcon(status);
 
   return (
     <div className="border-b border-border last:border-b-0 transition-colors duration-100 hover:bg-muted/30">
@@ -72,13 +91,12 @@ function IssueItem({ issue, repositoryNaddr }: { issue: NostrEvent; repositoryNa
       >
         <div className="p-4">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+            <StatusIcon className={`h-5 w-5 mt-0.5 flex-shrink-0 ${statusIconClass}`} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="font-medium text-foreground hover:text-primary">
-                  {subject || `Issue #${issue.id.slice(0, 8)}`}
+                  {subject || `Issue ${issue.id.slice(0, 8)}`}
                 </h3>
-                <IssueStatusBadge status={issueStatus?.status || 'open'} />
                 {labels.map((label) => (
                   <Badge key={label} variant="outline" className="text-xs">
                     {label}
@@ -86,7 +104,7 @@ function IssueItem({ issue, repositoryNaddr }: { issue: NostrEvent; repositoryNa
                 ))}
               </div>
               <div className="text-sm text-muted-foreground">
-                #{issue.id.slice(0, 8)} opened {new Date(issue.created_at * 1000).toLocaleDateString()}
+                opened {formatDistanceToNow(new Date(issue.created_at * 1000), { addSuffix: true })}
               </div>
             </div>
           </div>
