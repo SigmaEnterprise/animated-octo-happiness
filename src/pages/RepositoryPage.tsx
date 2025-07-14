@@ -1,9 +1,11 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
+import type { NostrEvent } from '@nostrify/nostrify';
 import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
 import { useRepository, useRepositoryState, useRepositoryPatches, useRepositoryIssues } from '@/hooks/useRepositories';
+import { useIssueStatus } from '@/hooks/useIssueStatus';
 import { useGitRepository } from '@/hooks/useGitRepository';
 import { useAuthor } from '@/hooks/useAuthor';
 import { parseRepositoryEvent, parseRepositoryState, getRepositoryDisplayName, getIssueSubject, getIssueLabels, isRootPatch } from '@/lib/repository';
@@ -26,6 +28,7 @@ import { Link } from 'react-router-dom';
 import { CommentsSection } from '@/components/CommentsSection';
 import { SubmitPatchDialog } from '@/components/SubmitPatchDialog';
 import { GitFileBrowser } from '@/components/GitFileBrowser';
+import { IssueStatusBadge } from '@/components/IssueStatusBadge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 // Component for displaying a single contributor
@@ -52,6 +55,44 @@ function ContributorAvatar({ pubkey }: { pubkey: string }) {
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
+  );
+}
+
+// Component for displaying a single issue with status
+function IssueItem({ issue, repositoryNaddr }: { issue: NostrEvent; repositoryNaddr: string }) {
+  const { data: issueStatus } = useIssueStatus(issue.id);
+  const subject = getIssueSubject(issue);
+  const labels = getIssueLabels(issue);
+
+  return (
+    <div className="border-b border-border last:border-b-0 transition-colors duration-100 hover:bg-muted/30">
+      <Link
+        to={`/repositories/${repositoryNaddr}/issues/${issue.id}`}
+        className="block"
+      >
+        <div className="p-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="font-medium text-foreground hover:text-primary">
+                  {subject || `Issue #${issue.id.slice(0, 8)}`}
+                </h3>
+                <IssueStatusBadge status={issueStatus?.status || 'open'} />
+                {labels.map((label) => (
+                  <Badge key={label} variant="outline" className="text-xs">
+                    {label}
+                  </Badge>
+                ))}
+              </div>
+              <div className="text-sm text-muted-foreground">
+                #{issue.id.slice(0, 8)} opened {new Date(issue.created_at * 1000).toLocaleDateString()}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Link>
+    </div>
   );
 }
 
@@ -563,41 +604,13 @@ export default function RepositoryPage() {
               </div>
             ) : (
               <div className="border border-border rounded-lg overflow-hidden">
-                {issues.map((issue, index) => {
-                  const subject = getIssueSubject(issue);
-                  const labels = getIssueLabels(issue);
-
-                  return (
-                    <div key={issue.id} className="border-b border-border last:border-b-0 transition-colors duration-100 hover:bg-muted/30">
-                      <Link
-                        to={`/repositories/${params.nip19}/issues/${issue.id}`}
-                        className="block"
-                      >
-                        <div className="p-4">
-                          <div className="flex items-start gap-3">
-                            <AlertCircle className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-medium text-foreground hover:text-primary">
-                                  {subject || `Issue #${issue.id.slice(0, 8)}`}
-                                </h3>
-                                {labels.map((label) => (
-                                  <Badge key={label} variant="outline" className="text-xs">
-                                    {label}
-                                  </Badge>
-                                ))}
-                              </div>
-                              <div className="text-sm text-muted-foreground">
-                                #{issue.id.slice(0, 8)} opened {new Date(issue.created_at * 1000).toLocaleDateString()}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                      {index < issues.length - 1 && <Separator />}
-                    </div>
-                  );
-                })}
+                {issues.map((issue) => (
+                  <IssueItem
+                    key={issue.id}
+                    issue={issue}
+                    repositoryNaddr={params.nip19!}
+                  />
+                ))}
               </div>
             )}
           </TabsContent>

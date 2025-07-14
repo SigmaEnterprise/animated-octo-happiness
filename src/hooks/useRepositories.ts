@@ -254,3 +254,25 @@ export function usePatchComments(patchId: string) {
     enabled: !!patchId,
   });
 }
+
+/**
+ * Hook to fetch issue status events for a specific issue
+ */
+export function useIssueStatusEvents(issueId: string) {
+  const { nostr } = useNostr();
+
+  return useQuery({
+    queryKey: ['issue-status-events', issueId],
+    queryFn: async (c) => {
+      const signal = AbortSignal.any([c.signal, AbortSignal.timeout(5000)]);
+      const events = await nostr.query([{
+        kinds: [1630, 1631, 1632, 1633], // Open, Resolved, Closed, Draft
+        '#e': [issueId],
+        limit: 20
+      }], { signal });
+
+      return events.sort((a, b) => b.created_at - a.created_at);
+    },
+    enabled: !!issueId,
+  });
+}

@@ -2,8 +2,9 @@ import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
 import { Layout } from '@/components/Layout';
-import { useRepositoryIssues } from '@/hooks/useRepositories';
+import { useRepositoryIssues, useRepository } from '@/hooks/useRepositories';
 import { useAuthor } from '@/hooks/useAuthor';
+import { useIssueStatus } from '@/hooks/useIssueStatus';
 import { getIssueSubject, getIssueLabels } from '@/lib/repository';
 import { genUserName } from '@/lib/genUserName';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -11,6 +12,8 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NoteContent } from '@/components/NoteContent';
+import { IssueActions } from '@/components/IssueActions';
+import { IssueStatusBadge } from '@/components/IssueStatusBadge';
 import { AlertCircle } from 'lucide-react';
 import { CommentsSection } from '@/components/CommentsSection';
 
@@ -31,12 +34,18 @@ export default function IssuePage() {
   })() : null;
 
   const { data: issues, isLoading: issuesLoading } = useRepositoryIssues(
-    decoded?.pubkey || '', 
+    decoded?.pubkey || '',
+    decoded?.identifier || ''
+  );
+
+  const { data: repository, isLoading: repositoryLoading } = useRepository(
+    decoded?.pubkey || '',
     decoded?.identifier || ''
   );
 
   const issue = issues?.find(issue => issue.id === params.issueId);
 
+  const { data: issueStatus, isLoading: statusLoading } = useIssueStatus(issue?.id || '');
   const author = useAuthor(issue?.pubkey || '');
 
   const authorName = author.data?.metadata?.name ?? genUserName(issue?.pubkey || '');
@@ -62,7 +71,7 @@ export default function IssuePage() {
     );
   }
 
-  if (issuesLoading) {
+  if (issuesLoading || repositoryLoading) {
     return (
       <Layout>
         <div className="max-w-4xl mx-auto space-y-6">
@@ -114,7 +123,21 @@ export default function IssuePage() {
                       {subject}
                     </h1>
                   </div>
+                  <div className="flex items-center gap-2">
+                    {statusLoading ? (
+                      <Skeleton className="h-6 w-16" />
+                    ) : (
+                      <IssueStatusBadge status={issueStatus?.status || 'open'} />
+                    )}
+                  </div>
                 </div>
+                {repository && (
+                  <IssueActions
+                    issue={issue}
+                    repository={repository}
+                    currentStatus={issueStatus?.status || 'open'}
+                  />
+                )}
               </div>
 
               {/* Author */}
@@ -128,7 +151,7 @@ export default function IssuePage() {
                   </Avatar>
                 </Link>
                 <div>
-                  <Link 
+                  <Link
                     to={`/${nip19.npubEncode(issue.pubkey)}`}
                     className="font-medium hover:text-primary transition-colors"
                   >
