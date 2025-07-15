@@ -16,6 +16,7 @@ export function useDeleteRepository() {
         content: reason || 'Deletion requested',
         tags: [
           ['a', `30617:${event.pubkey}:${dTag}`],
+          ['e', event.id],
           ['k', '30617'],
         ],
       });

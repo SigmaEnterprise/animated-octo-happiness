@@ -14,6 +14,7 @@ export function useDeleteApp() {
         content: reason || 'Deletion requested',
         tags: [
           ['a', `31990:${app.pubkey}:${app.dTag}`],
+          ['e', app.id],
           ['k', '31990'],
         ],
       });

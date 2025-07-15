@@ -19,6 +19,7 @@ export function useDeleteNip() {
         content: reason || 'Deletion requested',
         tags: [
           ['a', `${event.kind}:${event.pubkey}:${dTag}`],
+          ['e', event.id],
           ['k', event.kind.toString()],
         ],
       });
