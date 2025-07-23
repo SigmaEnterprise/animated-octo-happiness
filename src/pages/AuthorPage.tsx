@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
+import { useAppConfig } from '@/components/AppProvider';
 import { Layout } from '@/components/Layout';
 import { CustomNipCard } from '@/components/CustomNipCard';
 import { AppCard } from '@/components/AppCard';
@@ -35,7 +36,7 @@ import NotFound from './NotFound';
 
 export default function AuthorPage() {
   const { nip19: nip19Param } = useParams<{ nip19: string }>();
-  
+
   if (!nip19Param) {
     return <NotFound />;
   }
@@ -43,7 +44,7 @@ export default function AuthorPage() {
   // Try to decode as nip19
   try {
     const decoded = nip19.decode(nip19Param);
-    
+
     if (decoded.type === 'npub') {
       return <AuthorView pubkey={decoded.data} />;
     } else if (decoded.type === 'nprofile') {
@@ -71,7 +72,8 @@ function AuthorView({ pubkey }: { pubkey: string }) {
   const [deletingNipId, setDeletingNipId] = useState<string | null>(null);
   const [deletingAppId, setDeletingAppId] = useState<string | null>(null);
   const [deletingRepositoryId, setDeletingRepositoryId] = useState<string | null>(null);
-  
+  const { config } = useAppConfig();
+
   // Check if this is the current user's profile
   const isOwnProfile = user?.pubkey === pubkey;
 
@@ -164,6 +166,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
       identifier: dTag,
       pubkey: event.pubkey,
       kind: event.kind,
+      relays: [config.relayUrl],
     });
 
     return (
@@ -218,6 +221,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
       identifier: app.dTag,
       pubkey: app.pubkey,
       kind: 31990,
+      relays: [config.relayUrl],
     });
 
     return (
@@ -306,7 +310,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
       </DropdownMenu>
     );
   };
-  
+
   const userName = metadata?.name || genUserName(pubkey);
   const website = metadata?.website;
   const nip05 = metadata?.nip05;
@@ -324,7 +328,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
               Back to Home
             </Link>
           </Button>
-          
+
           <Card>
             <CardHeader>
               <div className="flex items-start space-x-4">
@@ -338,7 +342,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
               </div>
             </CardHeader>
           </Card>
-          
+
           <div className="space-y-4">
             <Skeleton className="h-6 w-32" />
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -347,7 +351,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
               ))}
             </div>
           </div>
-          
+
           <div className="space-y-4">
             <Skeleton className="h-6 w-24" />
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -356,7 +360,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
               ))}
             </div>
           </div>
-          
+
           <div className="space-y-4">
             <Skeleton className="h-6 w-32" />
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -379,14 +383,14 @@ function AuthorView({ pubkey }: { pubkey: string }) {
             Back to Home
           </Link>
         </Button>
-        
+
         {/* Author Profile Card */}
         <Card className="glass border-primary/20 shadow-lg shadow-primary/5 rounded-none md:rounded-lg">
           {bannerImage && (
             <div className="h-32 sm:h-48 bg-gradient-to-r from-primary/20 to-accent/20 rounded-t-lg overflow-hidden">
-              <img 
-                src={bannerImage} 
-                alt="Profile banner" 
+              <img
+                src={bannerImage}
+                alt="Profile banner"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -399,7 +403,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   {displayName[0]?.toUpperCase() || pubkey.slice(0, 2)}
                 </AvatarFallback>
               </Avatar>
-              
+
               <div className="flex-1 space-y-3">
                 <div>
                   <CardTitle className="text-2xl sm:text-3xl gradient-text">
@@ -409,16 +413,16 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                     <p className="text-muted-foreground">@{userName}</p>
                   )}
                 </div>
-                
+
                 {about && (
                   <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                     {about}
                   </p>
                 )}
-                
+
                 <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                   {website && (
-                    <a 
+                    <a
                       href={website.startsWith('http') ? website : `https://${website}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -428,7 +432,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                       <span className="hidden sm:inline">Website</span>
                     </a>
                   )}
-                  
+
                   {nip05 && (
                     <div className="flex items-center gap-1">
                       <MapPin className="h-4 w-4" />
@@ -438,7 +442,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                       </Badge>
                     </div>
                   )}
-                  
+
                   {lud16 && (
                     <div className="flex items-center gap-1">
                       <Zap className="h-4 w-4" />
@@ -449,7 +453,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                     </div>
                   )}
                 </div>
-                
+
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
                     NIP Author
@@ -605,9 +609,9 @@ function AuthorView({ pubkey }: { pubkey: string }) {
                   {hasCustomNips && (
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                       {customNips.map((event) => (
-                        <CustomNipCard 
-                          key={event.id} 
-                          event={event} 
+                        <CustomNipCard
+                          key={event.id}
+                          event={event}
                           actions={<NipActions event={event} />}
                         />
                       ))}

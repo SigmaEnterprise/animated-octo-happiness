@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { NostrEvent } from '@nostrify/nostrify';
 import { nip19 } from 'nostr-tools';
+import { useAppConfig } from '@/components/AppProvider';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +36,7 @@ export function EventViewer({ event, className }: EventViewerProps) {
   const { toast } = useToast();
   const author = useAuthor(event.pubkey);
   const { data: supportedApps, isLoading: isLoadingApps } = useAppsByKind(event.kind);
+  const { config } = useAppConfig();
 
   const handleCopyEventId = () => {
     const nevent = nip19.neventEncode({
@@ -53,7 +55,7 @@ export function EventViewer({ event, className }: EventViewerProps) {
   const handleOpenWithApp = (appWebHandler: string) => {
     // Generate the appropriate NIP-19 identifier for this event
     let nip19Id: string;
-    
+
     // For addressable events (30000-39999), use naddr
     if (event.kind >= 30000 && event.kind < 40000) {
       const dTag = event.tags.find(([name]) => name === 'd')?.[1];
@@ -62,6 +64,7 @@ export function EventViewer({ event, className }: EventViewerProps) {
           identifier: dTag,
           pubkey: event.pubkey,
           kind: event.kind,
+          relays: [config.relayUrl],
         });
       } else {
         // Fallback to nevent if no d tag found
@@ -215,7 +218,7 @@ export function EventViewer({ event, className }: EventViewerProps) {
                 {supportedApps.map((app) => {
                   // Find the first web handler for this app
                   const webHandler = app.webHandlers.find(handler => handler.url);
-                  
+
                   if (!webHandler) return null;
 
                   return (

@@ -8,6 +8,7 @@ import { useAuthor } from '@/hooks/useAuthor';
 import { genUserName } from '@/lib/genUserName';
 import type { AppInfo } from '@/hooks/useApps';
 import { ExternalLink, Globe, Smartphone, Monitor } from 'lucide-react';
+import { useAppConfig } from '@/components/AppProvider';
 
 interface AppCardProps {
   app: AppInfo;
@@ -46,21 +47,23 @@ function getAppName(app: AppInfo, authorName?: string): string {
 export function AppCard({ app, className }: AppCardProps) {
   const author = useAuthor(app.pubkey);
   const authorMetadata = author.data?.metadata;
-  
+  const { config } = useAppConfig();
+
   const appName = getAppName(app, authorMetadata?.name);
   const appIcon = getAppIcon(app) || authorMetadata?.picture;
   const appDescription = app.about || authorMetadata?.about;
   const appWebsite = app.website || authorMetadata?.website;
-    
+
   return (
     <Card className={`h-full flex flex-col hover:shadow-lg transition-all duration-300 hover:border-primary/50 ${className || ''}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start space-x-3">
-          <Link 
+          <Link
             to={`/${nip19.naddrEncode({
               kind: 31990,
               pubkey: app.pubkey,
               identifier: app.dTag,
+              relays: [config.relayUrl],
             })}`}
             className="hover:opacity-80 transition-opacity"
           >
@@ -71,13 +74,14 @@ export function AppCard({ app, className }: AppCardProps) {
               </AvatarFallback>
             </Avatar>
           </Link>
-          
+
           <div className="flex-1 min-w-0">
-            <Link 
+            <Link
               to={`/${nip19.naddrEncode({
                 kind: 31990,
                 pubkey: app.pubkey,
                 identifier: app.dTag,
+                relays: [config.relayUrl],
               })}`}
               className="hover:text-primary transition-colors"
             >
@@ -85,7 +89,7 @@ export function AppCard({ app, className }: AppCardProps) {
             </Link>
             <p className="text-sm text-muted-foreground mt-1">
               by{' '}
-              <Link 
+              <Link
                 to={`/${nip19.npubEncode(app.pubkey)}`}
                 className="hover:text-primary transition-colors hover:underline"
               >
@@ -94,14 +98,14 @@ export function AppCard({ app, className }: AppCardProps) {
             </p>
           </div>
         </div>
-        
+
         {appDescription && (
           <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
             {appDescription}
           </p>
         )}
       </CardHeader>
-      
+
       <CardContent className="flex-1 flex flex-col space-y-4">
         {/* Supported Event Types */}
         <div className="space-y-2">
@@ -119,6 +123,7 @@ export function AppCard({ app, className }: AppCardProps) {
                 kind: 31990,
                 pubkey: app.pubkey,
                 identifier: app.dTag,
+                relays: [config.relayUrl],
               })}`}>
                 <Badge variant="outline" className="text-xs hover:bg-accent transition-colors cursor-pointer">
                   +{app.supportedKinds.length - 3} more
@@ -127,7 +132,7 @@ export function AppCard({ app, className }: AppCardProps) {
             )}
           </div>
         </div>
-        
+
         {/* Tags */}
         {app.tags && app.tags.length > 0 && (
           <div className="space-y-2">
@@ -145,6 +150,7 @@ export function AppCard({ app, className }: AppCardProps) {
                   kind: 31990,
                   pubkey: app.pubkey,
                   identifier: app.dTag,
+                  relays: [config.relayUrl],
                 })}`}>
                   <Badge variant="outline" className="text-xs text-muted-foreground hover:bg-accent transition-colors cursor-pointer">
                     +{app.tags.length - 4} more
@@ -154,7 +160,7 @@ export function AppCard({ app, className }: AppCardProps) {
             </div>
           </div>
         )}
-        
+
         {/* Platform Availability */}
         {(app.webHandlers.length > 0 || app.iosHandlers.length > 0 || app.androidHandlers.length > 0) && (
           <div className="space-y-2">
@@ -181,7 +187,7 @@ export function AppCard({ app, className }: AppCardProps) {
             </div>
           </div>
         )}
-        
+
         {/* Action Buttons */}
         <div className="flex-1 flex flex-col justify-end space-y-2 pt-2">
           <Button asChild className="w-full">
@@ -189,13 +195,14 @@ export function AppCard({ app, className }: AppCardProps) {
               kind: 31990,
               pubkey: app.pubkey,
               identifier: app.dTag,
+              relays: [config.relayUrl],
             })}`}>
               View Details
             </Link>
           </Button>
-          
+
           {appWebsite && (
-            <Button 
+            <Button
               onClick={() => window.open(appWebsite, '_blank', 'noopener,noreferrer')}
               variant="outline"
               className="w-full"

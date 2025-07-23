@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
+import { useAppConfig } from '@/components/AppProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,7 +48,8 @@ export function SubmitAppForm() {
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const { toast } = useToast();
   const navigate = useNavigate();
-  
+  const { config } = useAppConfig();
+
   const [customKind, setCustomKind] = useState('');
   const [newWebHandler, setNewWebHandler] = useState({ url: '', type: '' });
   const [newIosHandler, setNewIosHandler] = useState('');
@@ -161,8 +163,8 @@ export function SubmitAppForm() {
     const tags: string[][] = [
       ['d', dTag],
       ...data.supportedKinds.map(kind => ['k', kind.toString()]),
-      ...data.webHandlers.map(handler => 
-        handler.type 
+      ...data.webHandlers.map(handler =>
+        handler.type
           ? ['web', handler.url, handler.type]
           : ['web', handler.url]
       ),
@@ -191,7 +193,7 @@ export function SubmitAppForm() {
             title: 'App Submitted Successfully!',
             description: 'Your app has been published to the Nostr network.',
           });
-          
+
           // Navigate to the newly created app
           const dTag = event.tags.find(([name]) => name === 'd')?.[1];
           if (dTag) {
@@ -199,6 +201,7 @@ export function SubmitAppForm() {
               kind: event.kind,
               pubkey: event.pubkey,
               identifier: dTag,
+              relays: [config.relayUrl],
             });
             navigate(`/${naddr}`);
           } else {
@@ -253,7 +256,7 @@ export function SubmitAppForm() {
           {/* Basic Information */}
           <div className="space-y-4">
             <h3 className="text-lg font-medium">Basic Information</h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">App Name *</Label>
@@ -345,8 +348,8 @@ export function SubmitAppForm() {
                     <div
                       key={kind}
                       className={`p-3 border rounded-lg cursor-pointer transition-colors ${
-                        isSelected 
-                          ? 'border-primary bg-primary/5' 
+                        isSelected
+                          ? 'border-primary bg-primary/5'
                           : 'border-border hover:border-primary/50'
                       }`}
                       onClick={() => isSelected ? removeKind(kind) : addKind(kind)}
@@ -444,7 +447,7 @@ export function SubmitAppForm() {
                 <Globe className="h-4 w-4" />
                 <span>Web Handlers</span>
               </h4>
-              
+
               <div className="flex space-x-2">
                 <Input
                   placeholder="https://myapp.com/view/<bech32>"
@@ -497,7 +500,7 @@ export function SubmitAppForm() {
                 <Smartphone className="h-4 w-4" />
                 <span>iOS Handlers</span>
               </h4>
-              
+
               <div className="flex space-x-2">
                 <Input
                   placeholder="myapp://<bech32>"
@@ -541,7 +544,7 @@ export function SubmitAppForm() {
                 <Monitor className="h-4 w-4" />
                 <span>Android Handlers</span>
               </h4>
-              
+
               <div className="flex space-x-2">
                 <Input
                   placeholder="intent://<bech32>#Intent;scheme=myapp;end"

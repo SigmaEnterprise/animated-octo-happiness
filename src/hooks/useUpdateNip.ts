@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNostrPublish } from './useNostrPublish';
 import { nip19 } from 'nostr-tools';
 import type { NostrEvent } from '@nostrify/nostrify';
+import { useAppConfig } from '@/components/AppProvider';
 
 interface UpdateNipParams {
   identifier: string;
@@ -14,6 +15,7 @@ interface UpdateNipParams {
 export function useUpdateNip() {
   const { mutateAsync: publishEvent } = useNostrPublish();
   const queryClient = useQueryClient();
+  const { config } = useAppConfig();
 
   return useMutation({
     mutationFn: async ({ identifier, title, content, kinds, originalEvent }: UpdateNipParams) => {
@@ -51,6 +53,7 @@ export function useUpdateNip() {
         identifier: newEvent.tags.find(tag => tag[0] === 'd')?.[1] || '',
         pubkey: newEvent.pubkey,
         kind: newEvent.kind,
+        relays: [config.relayUrl],
       });
 
       // Invalidate all relevant queries to refresh the UI
@@ -59,7 +62,7 @@ export function useUpdateNip() {
       queryClient.invalidateQueries({ queryKey: ['recent-custom-nips'] });
       queryClient.invalidateQueries({ queryKey: ['custom-nips-by-author'] });
       queryClient.invalidateQueries({ queryKey: ['nips-by-kind'] });
-      
+
       // Also invalidate the specific NIP query
       queryClient.invalidateQueries({ queryKey: ['custom-nip', newNaddr] });
     },

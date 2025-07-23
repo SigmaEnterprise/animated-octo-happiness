@@ -2,6 +2,7 @@ import { useSeoMeta } from '@unhead/react';
 import { Users, Calendar } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { nip19 } from 'nostr-tools';
+import { useAppConfig } from '@/components/AppProvider';
 
 import { Layout } from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +18,8 @@ const COMMUNITY_PUBKEY = '0461fcbecc4c3374439932d6b8f11269ccdb7cc973ad7a50ae362d
 const COMMUNITY_IDENTIFIER = 'nostr-developers-mbp9sz5o';
 
 export default function CommunityPage() {
+  const { config } = useAppConfig();
+
   useSeoMeta({
     title: 'Nostr Developers Community | NostrHub',
     description: 'Join the Nostr Developers community to discuss, share, and collaborate on Nostr protocol development.',
@@ -28,12 +31,13 @@ export default function CommunityPage() {
   );
 
   const communityMetadata = community ? extractCommunityMetadata(community) : null;
-  
+
   // Create naddr for the community event to use with CommentsSection
   const communityNaddr = nip19.naddrEncode({
     kind: 34550,
     pubkey: COMMUNITY_PUBKEY,
     identifier: COMMUNITY_IDENTIFIER,
+    relays: [config.relayUrl],
   });
 
   return (
@@ -93,11 +97,11 @@ export default function CommunityPage() {
                       </div>
                     </div>
                   </div>
-                  
+
                   {communityMetadata.description && (
                     <p className="text-muted-foreground">{communityMetadata.description}</p>
                   )}
-                  
+
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="secondary">NIP-72 Community</Badge>
                     <Badge variant="outline">Developers</Badge>

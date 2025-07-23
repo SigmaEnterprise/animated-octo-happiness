@@ -7,7 +7,7 @@ import { nip19 } from 'nostr-tools';
 import { NostrEvent } from '@/types/nostr';
 import { genUserName } from '@/lib/genUserName';
 import { GitFork } from 'lucide-react';
-
+import { useAppConfig } from './AppProvider';
 
 /**
  * Extracts the first paragraph from markdown/text content, skipping headers and other elements
@@ -108,6 +108,7 @@ export function CustomNipCard({
   const dTag = event.tags.find((tag: string[]) => tag[0] === 'd')?.[1] || '';
   const contentPreview = extractFirstParagraph(event.content, 140);
   const displayName = author.data?.metadata?.name ?? genUserName(event.pubkey);
+  const { config } = useAppConfig();
   
   // Check if this is a fork
   const forkATag = event.tags.find((tag: string[]) => tag[0] === 'a' && tag[3] === 'fork')?.[1];
@@ -118,6 +119,7 @@ export function CustomNipCard({
     identifier: dTag,
     pubkey: event.pubkey,
     kind: event.kind,
+    relays: [config.relayUrl],
   });
 
   return (

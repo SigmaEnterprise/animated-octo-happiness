@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import type { NostrEvent } from '@nostrify/nostrify';
+import { useAppConfig } from '@/components/AppProvider';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
   const { toast } = useToast();
   const author = useAuthor(event.pubkey);
   const repo = parseRepositoryEvent(event);
+  const { config } = useAppConfig();
 
   const displayName = getRepositoryDisplayName(repo);
   const authorName = author.data?.metadata?.name ?? genUserName(event.pubkey);
@@ -30,6 +32,7 @@ export function RepositoryCard({ event, className }: RepositoryCardProps) {
     identifier: repo.id,
     pubkey: event.pubkey,
     kind: 30617,
+    relays: [config.relayUrl],
   });
 
   const handleCopyClone = (url: string) => {

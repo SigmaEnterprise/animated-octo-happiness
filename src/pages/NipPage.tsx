@@ -6,6 +6,7 @@ import { LikeButton } from '@/components/LikeButton';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { ZapCustomNip } from '@/components/ZapCustomNip';
 import { useSeoMeta } from '@unhead/react';
+import { useAppConfig } from '@/components/AppProvider';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -166,8 +167,8 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
             <div className="flex gap-2">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     size="icon"
                     onClick={() => downloadNipAsMarkdown(data!.content, `NIP-${nipNumber}.md`)}
                   >
@@ -226,6 +227,7 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
 }
 
 function ForkInfo({ forkATag }: { forkATag: string }) {
+  const { config } = useAppConfig();
   const { data: forkSourceEvent } = useCustomNip(
     (() => {
       try {
@@ -234,6 +236,7 @@ function ForkInfo({ forkATag }: { forkATag: string }) {
           kind: parseInt(kind),
           pubkey,
           identifier,
+          relays: [config.relayUrl],
         });
       } catch {
         return '';
@@ -249,6 +252,7 @@ function ForkInfo({ forkATag }: { forkATag: string }) {
       kind: parseInt(kind),
       pubkey,
       identifier,
+      relays: [config.relayUrl],
     });
 
     return (
@@ -405,8 +409,8 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
               )}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     size="icon"
                     onClick={() => downloadNipAsMarkdown(event.content, 'NIP.md')}
                   >
@@ -419,8 +423,8 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     size="icon"
                     onClick={() => setShowSourceDialog(true)}
                   >

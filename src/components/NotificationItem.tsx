@@ -11,6 +11,7 @@ import { Heart, MessageCircle, GitFork } from 'lucide-react';
 import { NostrEvent } from '@/types/nostr';
 import { NoteContent } from '@/components/NoteContent';
 import { nip19 } from 'nostr-tools';
+import { useAppConfig } from '@/components/AppProvider';
 
 interface NotificationItemProps {
   event: NostrEvent;
@@ -20,21 +21,22 @@ export function NotificationItem({ event }: NotificationItemProps) {
   const author = useAuthor(event.pubkey);
   const metadata = author.data?.metadata;
   const { markAsRead, isRead } = useNotificationReadState();
-  
+  const { config } = useAppConfig();
+
   const displayName = metadata?.name ?? genUserName(event.pubkey);
   const profileImage = metadata?.picture;
-  
+
   const isReaction = event.kind === 7;
   const isComment = event.kind === 1111;
   const isFork = event.kind === 30817 && event.tags.some(tag => tag[0] === 'a' && tag[3] === 'fork');
   const isUnread = !isRead(event.id);
-  
+
   // Get the referenced NIP from the 'a' tag
   const aTag = event.tags.find(tag => tag[0] === 'a')?.[1];
-  const nipTitle = isFork 
+  const nipTitle = isFork
     ? event.tags.find(tag => tag[0] === 'title')?.[1] || 'Untitled NIP'
     : getNipTitle(aTag);
-  
+
   const timeAgo = formatDistanceToNow(new Date(event.created_at * 1000), { addSuffix: true });
 
   // Mark as read when the component is rendered (viewed)
@@ -59,10 +61,10 @@ export function NotificationItem({ event }: NotificationItemProps) {
               <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
           </Link>
-          
+
           <div className="flex-1 min-w-0">
             <div className="flex items-center space-x-2 mb-1">
-              <Link 
+              <Link
                 to={`/${nip19.npubEncode(event.pubkey)}`}
                 className="font-medium text-sm hover:text-primary transition-colors"
               >
@@ -91,7 +93,7 @@ export function NotificationItem({ event }: NotificationItemProps) {
               )}
               <span className="text-xs text-muted-foreground">{timeAgo}</span>
             </div>
-            
+
             <div className="text-sm text-muted-foreground mb-2">
               {isReaction && 'liked your NIP'}
               {isComment && 'commented on your NIP'}
@@ -104,17 +106,17 @@ export function NotificationItem({ event }: NotificationItemProps) {
                 </span>
               )}
             </div>
-            
+
             {isComment && event.content && (
               <div className="text-sm bg-muted/50 rounded-md p-2 mt-2">
                 <NoteContent event={event} className="text-sm" />
               </div>
             )}
-            
+
             {(aTag || isFork) && (
               <div className="mt-2">
-                <Link 
-                  to={isFork ? `/${createNaddrFromEvent(event)}` : `/${createNaddrFromATag(aTag!)}`}
+                <Link
+                  to={isFork ? `/${createNaddrFromEvent(event, config.relayUrl)}` : `/${createNaddrFromATag(aTag!, config.relayUrl)}`}
                   className="text-xs text-primary hover:underline"
                 >
                   View NIP →
@@ -130,7 +132,7 @@ export function NotificationItem({ event }: NotificationItemProps) {
 
 function getNipTitle(aTag: string | undefined): string | null {
   if (!aTag) return null;
-  
+
   // aTag format: "kind:pubkey:identifier"
   const parts = aTag.split(':');
   if (parts.length >= 3) {
@@ -139,45 +141,47 @@ function getNipTitle(aTag: string | undefined): string | null {
     // This is a simple heuristic - in a real app you might want to fetch the actual event
     return identifier.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   }
-  
+
   return null;
 }
 
-function createNaddrFromATag(aTag: string): string {
+function createNaddrFromATag(aTag: string, relayUrl: string): string {
   const parts = aTag.split(':');
   if (parts.length >= 3) {
     const [kind, pubkey, identifier] = parts;
-    
+
     try {
       return nip19.naddrEncode({
         identifier,
         pubkey,
         kind: parseInt(kind, 10),
+        relays: [relayUrl],
       });
     } catch (error) {
       console.warn('Failed to encode naddr:', error);
       return aTag;
     }
   }
-  
+
   return aTag;
 }
 
-function createNaddrFromEvent(event: NostrEvent): string {
+function createNaddrFromEvent(event: NostrEvent, relayUrl: string): string {
   const identifier = event.tags.find(tag => tag[0] === 'd')?.[1];
-  
+
   if (identifier) {
     try {
       return nip19.naddrEncode({
         identifier,
         pubkey: event.pubkey,
         kind: event.kind,
+        relays: [relayUrl],
       });
     } catch (error) {
       console.warn('Failed to encode naddr from event:', error);
       return event.id;
     }
   }
-  
+
   return event.id;
 }

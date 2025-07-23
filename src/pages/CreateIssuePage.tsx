@@ -1,13 +1,14 @@
 import { useParams, Link } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
+import { useAppConfig } from '@/components/AppProvider';
 import { Layout } from '@/components/Layout';
 import { CreateIssueForm } from '@/components/CreateIssueForm';
 import { useRepository } from '@/hooks/useRepositories';
 import { parseRepositoryEvent, getRepositoryDisplayName } from '@/lib/repository';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { 
+import {
   Breadcrumb,
   BreadcrumbList,
   BreadcrumbItem,
@@ -19,6 +20,7 @@ import { AlertCircle, GitBranch } from 'lucide-react';
 
 export default function CreateIssuePage() {
   const params = useParams<{ naddr: string }>();
+  const { config } = useAppConfig();
 
   useSeoMeta({
     title: 'Create Issue | NostrHub',
@@ -39,7 +41,7 @@ export default function CreateIssuePage() {
   })() : null;
 
   const { data: repository, isLoading, error } = useRepository(
-    decoded?.pubkey || '', 
+    decoded?.pubkey || '',
     decoded?.identifier || ''
   );
 
@@ -105,6 +107,7 @@ export default function CreateIssuePage() {
     identifier: repo.id,
     pubkey: repository.pubkey,
     kind: 30617,
+    relays: [config.relayUrl],
   });
 
   return (

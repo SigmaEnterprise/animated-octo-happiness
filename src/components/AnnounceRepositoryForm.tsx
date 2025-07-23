@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useNostrPublish } from '@/hooks/useNostrPublish';
+import { useAppConfig } from '@/components/AppProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +30,7 @@ export function AnnounceRepositoryForm() {
   const { user } = useCurrentUser();
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const { toast } = useToast();
+  const { config } = useAppConfig();
 
   const [formData, setFormData] = useState<FormData>({
     id: '',
@@ -56,12 +58,12 @@ export function AnnounceRepositoryForm() {
 
   const handleArrayAdd = (field: keyof Pick<FormData, 'web' | 'clone' | 'relays' | 'maintainers' | 'tags'>, value: string) => {
     if (!value.trim()) return;
-    
+
     setFormData(prev => ({
       ...prev,
       [field]: [...prev[field], value.trim()]
     }));
-    
+
     setNewInputs(prev => ({ ...prev, [field === 'relays' ? 'relay' : field === 'maintainers' ? 'maintainer' : field]: '' }));
   };
 
@@ -74,7 +76,7 @@ export function AnnounceRepositoryForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!user) {
       toast({
         title: "Authentication required",
@@ -142,12 +144,13 @@ export function AnnounceRepositoryForm() {
             title: "Repository added!",
             description: "Your repository has been added on Nostr",
           });
-          
+
           // Navigate to the repository page
           const naddr = nip19.naddrEncode({
             identifier: formData.id.trim(),
             pubkey: user.pubkey,
             kind: 30617,
+            relays: [config.relayUrl],
           });
           navigate(`/${naddr}`);
         },
@@ -360,7 +363,7 @@ export function AnnounceRepositoryForm() {
           {/* Advanced fields */}
           <details className="space-y-4">
             <summary className="cursor-pointer font-medium">Advanced Options</summary>
-            
+
             <div className="space-y-4 pl-4">
               <div className="space-y-2">
                 <Label htmlFor="earliestCommit">Earliest Unique Commit</Label>

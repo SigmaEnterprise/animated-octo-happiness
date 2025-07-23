@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
+import { useAppConfig } from '@/components/AppProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -62,7 +63,8 @@ export function EditAppForm({ app }: EditAppFormProps) {
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const { toast } = useToast();
   const navigate = useNavigate();
-  
+  const { config } = useAppConfig();
+
   const [customKind, setCustomKind] = useState('');
   const [newWebHandler, setNewWebHandler] = useState({ url: '', type: '' });
   const [newIosHandler, setNewIosHandler] = useState('');
@@ -188,8 +190,8 @@ export function EditAppForm({ app }: EditAppFormProps) {
     const tags: string[][] = [
       ['d', app.dTag],
       ...data.supportedKinds.map(kind => ['k', kind.toString()]),
-      ...data.webHandlers.map(handler => 
-        handler.type 
+      ...data.webHandlers.map(handler =>
+        handler.type
           ? ['web', handler.url, handler.type]
           : ['web', handler.url]
       ),
@@ -218,7 +220,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
             title: 'App Updated Successfully!',
             description: 'Your app changes have been published to the Nostr network.',
           });
-          
+
           // Navigate to the updated app
           const dTag = event.tags.find(([name]) => name === 'd')?.[1];
           if (dTag) {
@@ -226,6 +228,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
               kind: event.kind,
               pubkey: event.pubkey,
               identifier: dTag,
+              relays: [config.relayUrl],
             });
             navigate(`/${naddr}`);
           }
@@ -327,7 +330,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
           {/* Basic Information */}
           <div className="space-y-4">
             <h3 className="text-lg font-medium">Basic Information</h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">App Name *</Label>
@@ -419,8 +422,8 @@ export function EditAppForm({ app }: EditAppFormProps) {
                     <div
                       key={kind}
                       className={`p-3 border rounded-lg cursor-pointer transition-colors ${
-                        isSelected 
-                          ? 'border-primary bg-primary/5' 
+                        isSelected
+                          ? 'border-primary bg-primary/5'
                           : 'border-border hover:border-primary/50'
                       }`}
                       onClick={() => isSelected ? removeKind(kind) : addKind(kind)}
@@ -518,7 +521,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
                 <Globe className="h-4 w-4" />
                 <span>Web Handlers</span>
               </h4>
-              
+
               <div className="flex space-x-2">
                 <Input
                   placeholder="https://myapp.com/view/<bech32>"
@@ -571,7 +574,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
                 <Smartphone className="h-4 w-4" />
                 <span>iOS Handlers</span>
               </h4>
-              
+
               <div className="flex space-x-2">
                 <Input
                   placeholder="myapp://<bech32>"
@@ -615,7 +618,7 @@ export function EditAppForm({ app }: EditAppFormProps) {
                 <Monitor className="h-4 w-4" />
                 <span>Android Handlers</span>
               </h4>
-              
+
               <div className="flex space-x-2">
                 <Input
                   placeholder="intent://<bech32>#Intent;scheme=myapp;end"
@@ -658,9 +661,9 @@ export function EditAppForm({ app }: EditAppFormProps) {
 
           {/* Submit Buttons */}
           <div className="flex justify-between">
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={() => navigate('/apps')}
             >
               Cancel

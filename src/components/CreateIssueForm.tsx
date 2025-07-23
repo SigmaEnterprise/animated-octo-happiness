@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { nip19 } from 'nostr-tools';
+import { useAppConfig } from '@/components/AppProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
   const { toast } = useToast();
   const { user } = useCurrentUser();
   const { mutate: createIssue, isPending } = useCreateIssue();
+  const { config } = useAppConfig();
 
   const [formData, setFormData] = useState({
     subject: '',
@@ -31,7 +33,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!user) {
       toast({
         title: "Authentication required",
@@ -72,13 +74,13 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
           title: "Issue created",
           description: "Your issue has been submitted successfully.",
         });
-        
+
         // Reset form
         setFormData({
           subject: '',
           content: '',
         });
-        
+
         if (onSuccess) {
           onSuccess();
         } else {
@@ -87,6 +89,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
             identifier: repositoryId,
             pubkey: repositoryPubkey,
             kind: 30617,
+            relays: [config.relayUrl],
           });
           navigate(`/${naddr}`);
         }
@@ -171,6 +174,7 @@ export function CreateIssueForm({ repositoryPubkey, repositoryId, onSuccess }: C
                     identifier: repositoryId,
                     pubkey: repositoryPubkey,
                     kind: 30617,
+                    relays: [config.relayUrl],
                   });
                   navigate(`/${naddr}`);
                 }

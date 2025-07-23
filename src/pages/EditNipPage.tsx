@@ -6,6 +6,7 @@ import { KindInput } from '@/components/KindInput';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCustomNip } from '@/hooks/useCustomNip';
 import { useNostrPublish } from '@/hooks/useNostrPublish';
+import { useAppConfig } from '@/components/AppProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,7 +26,8 @@ export default function EditNipPage() {
   const { data: event, isLoading, error } = useCustomNip(naddr!);
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const navigate = useNavigate();
-  
+  const { config } = useAppConfig();
+
   const [title, setTitle] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [content, setContent] = useState('');
@@ -41,7 +43,7 @@ export default function EditNipPage() {
       const titleTag = event.tags.find(tag => tag[0] === 'title')?.[1] || '';
       const dTag = event.tags.find(tag => tag[0] === 'd')?.[1] || '';
       const kindTags = event.tags.filter(tag => tag[0] === 'k').map(tag => tag[1]);
-      
+
       setTitle(titleTag);
       setIdentifier(dTag);
       setContent(event.content);
@@ -152,7 +154,7 @@ export default function EditNipPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!title.trim() || !identifier.trim() || !content.trim()) {
       toast.error('Please fill in all required fields');
       return;
@@ -190,6 +192,7 @@ export default function EditNipPage() {
             identifier: identifier.trim(),
             pubkey: newEvent.pubkey,
             kind: newEvent.kind,
+            relays: [config.relayUrl],
           });
           toast.success('NIP updated successfully!');
           navigate(`/${newNaddr}`);
@@ -230,7 +233,7 @@ export default function EditNipPage() {
                     required
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="identifier">Identifier *</Label>
                   <Input

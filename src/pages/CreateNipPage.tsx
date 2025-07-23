@@ -7,6 +7,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useCustomNip } from '@/hooks/useCustomNip';
 import { useOfficialNip } from '@/hooks/useOfficialNip';
 import { useNostrPublish } from '@/hooks/useNostrPublish';
+import { useAppConfig } from '@/components/AppProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,6 +26,7 @@ export default function CreateNipPage() {
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { config } = useAppConfig();
 
   useSeoMeta({
     title: 'Create Custom NIP | NostrHub',
@@ -34,7 +36,7 @@ export default function CreateNipPage() {
   // Get fork parameters from URL
   const forkParam = searchParams.get('fork');
   const officialForkParam = searchParams.get('officialFork');
-  
+
   const [title, setTitle] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [content, setContent] = useState('');
@@ -69,7 +71,7 @@ export default function CreateNipPage() {
     if (forkSource && customForkSource) {
       const titleTag = customForkSource.tags.find(tag => tag[0] === 'title')?.[1] || '';
       const kindTags = customForkSource.tags.filter(tag => tag[0] === 'k').map(tag => tag[1]);
-      
+
       setTitle(titleTag);
       setContent(customForkSource.content);
       setKinds(kindTags);
@@ -78,7 +80,7 @@ export default function CreateNipPage() {
       const lines = officialForkSourceData.content.split('\n');
       const titleLine = lines.find(line => line.startsWith('# '));
       const extractedTitle = titleLine ? titleLine.replace('# ', '').trim() : `NIP-${officialForkSource}`;
-      
+
       setTitle(extractedTitle);
       setContent(officialForkSourceData.content);
       setKinds([]); // Official NIPs don't have specific kinds in the same way
@@ -111,7 +113,7 @@ export default function CreateNipPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!title.trim() || !identifier.trim() || !content.trim()) {
       toast.error('Please fill in all required fields');
       return;
@@ -149,6 +151,7 @@ export default function CreateNipPage() {
             identifier: identifier.trim(),
             pubkey: event.pubkey,
             kind: event.kind,
+            relays: [config.relayUrl],
           });
           toast.success('NIP published successfully!');
           navigate(`/${naddr}`);
@@ -232,7 +235,7 @@ export default function CreateNipPage() {
                     required
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="identifier">Identifier *</Label>
                   <Input
