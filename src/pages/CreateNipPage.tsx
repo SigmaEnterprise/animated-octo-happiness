@@ -17,11 +17,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { ArrowLeft, AlertCircle, Save, GitFork, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/useToast';
 import { nip19 } from 'nostr-tools';
 import { slugify } from '@/lib/utils';
 
 export default function CreateNipPage() {
+  const { toast } = useToast();
   const { user } = useCurrentUser();
   const { mutate: publishEvent, isPending } = useNostrPublish();
   const navigate = useNavigate();
@@ -115,7 +116,11 @@ export default function CreateNipPage() {
     e.preventDefault();
 
     if (!title.trim() || !identifier.trim() || !content.trim()) {
-      toast.error('Please fill in all required fields');
+      toast({
+        title: 'Missing required fields',
+        description: 'Please fill in all required fields',
+        variant: 'destructive',
+      });
       return;
     }
 
@@ -153,11 +158,17 @@ export default function CreateNipPage() {
             kind: event.kind,
             relays: [config.relayUrl],
           });
-          toast.success('NIP published successfully!');
+          toast({
+            title: 'NIP published successfully!',
+          });
           navigate(`/${naddr}`);
         },
         onError: (error) => {
-          toast.error('Failed to publish NIP: ' + error.message);
+          toast({
+            title: 'Failed to publish NIP',
+            description: error.message,
+            variant: 'destructive',
+          });
         },
       }
     );

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Plus, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/useToast';
 
 interface KindInputProps {
   kinds: string[];
@@ -19,6 +19,7 @@ export function KindInput({
   label = "Event Kinds (optional)",
   placeholder = "e.g., 30000"
 }: KindInputProps) {
+  const { toast } = useToast();
   const [newKind, setNewKind] = useState('');
 
   const addKind = () => {
@@ -29,7 +30,11 @@ export function KindInput({
     
     const kindNumber = parseInt(trimmedKind, 10);
     if (isNaN(kindNumber) || kindNumber < 0 || !Number.isInteger(Number(trimmedKind))) {
-      toast.error('Event kind must be a valid non-negative integer');
+      toast({
+        title: 'Invalid event kind',
+        description: 'Event kind must be a valid non-negative integer',
+        variant: 'destructive',
+      });
       return;
     }
     
@@ -38,7 +43,10 @@ export function KindInput({
       onKindsChange([...kinds, kindString]);
       setNewKind('');
     } else {
-      toast.error('This event kind is already added');
+      toast({
+        title: 'Event kind already added',
+        variant: 'destructive',
+      });
     }
   };
 

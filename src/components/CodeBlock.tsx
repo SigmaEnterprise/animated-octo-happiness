@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Copy, Check } from 'lucide-react';
 import { copyToClipboard } from '@/lib/utils';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/useToast';
 
 interface CodeBlockProps {
   children: React.ReactNode;
@@ -26,6 +26,7 @@ function extractTextFromChildren(children: React.ReactNode): string {
 }
 
 export function CodeBlock({ children, className, ...props }: CodeBlockProps) {
+  const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const preRef = useRef<HTMLPreElement>(null);
 
@@ -42,11 +43,17 @@ export function CodeBlock({ children, className, ...props }: CodeBlockProps) {
       if (text) {
         await copyToClipboard(text);
         setCopied(true);
-        toast.success('Code copied to clipboard!');
+        toast({
+          title: 'Code copied to clipboard',
+        });
         setTimeout(() => setCopied(false), 2000);
       }
     } catch (error) {
-      toast.error('Failed to copy code');
+      toast({
+        title: 'Failed to copy code',
+        description: 'Please try copying the code manually.',
+        variant: 'destructive',
+      });
       console.error('Copy failed:', error);
     }
   };

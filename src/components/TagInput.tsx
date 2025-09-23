@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Plus, X, Tag } from 'lucide-react';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/useToast';
 
 interface TagInputProps {
   tags: string[];
@@ -21,6 +21,7 @@ export function TagInput({
   placeholder = "e.g., social, messaging, tools",
   description = "Add tags to help users discover your content. Press Enter, comma, Tab, or space to add."
 }: TagInputProps) {
+  const { toast } = useToast();
   const [newTag, setNewTag] = useState('');
 
   const addTag = () => {
@@ -31,13 +32,21 @@ export function TagInput({
     
     // Check for valid tag format (alphanumeric, hyphens, underscores)
     if (!/^[a-z0-9_-]+$/.test(trimmedTag)) {
-      toast.error('Tags can only contain lowercase letters, numbers, hyphens, and underscores');
+      toast({
+        title: 'Invalid tag format',
+        description: 'Tags can only contain lowercase letters, numbers, hyphens, and underscores',
+        variant: 'destructive',
+      });
       return;
     }
     
     // Check for reasonable length
     if (trimmedTag.length > 50) {
-      toast.error('Tags must be 50 characters or less');
+      toast({
+        title: 'Tag too long',
+        description: 'Tags must be 50 characters or less',
+        variant: 'destructive',
+      });
       return;
     }
     
@@ -45,7 +54,11 @@ export function TagInput({
       onTagsChange([...tags, trimmedTag]);
       setNewTag('');
     } else {
-      toast.error('This tag is already added');
+      toast({
+        title: 'Tag already added',
+        description: 'This tag is already added',
+        variant: 'destructive',
+      });
     }
   };
 

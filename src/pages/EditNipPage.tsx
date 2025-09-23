@@ -17,10 +17,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { ArrowLeft, AlertCircle, Save } from 'lucide-react';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/useToast';
 import { nip19 } from 'nostr-tools';
 
 export default function EditNipPage() {
+  const { toast } = useToast();
   const { naddr } = useParams<{ naddr: string }>();
   const { user } = useCurrentUser();
   const { data: event, isLoading, error } = useCustomNip(naddr!);
@@ -156,7 +157,11 @@ export default function EditNipPage() {
     e.preventDefault();
 
     if (!title.trim() || !identifier.trim() || !content.trim()) {
-      toast.error('Please fill in all required fields');
+      toast({
+        title: 'Missing required fields',
+        description: 'Please fill in all required fields',
+        variant: 'destructive',
+      });
       return;
     }
 
@@ -194,11 +199,17 @@ export default function EditNipPage() {
             kind: newEvent.kind,
             relays: [config.relayUrl],
           });
-          toast.success('NIP updated successfully!');
+          toast({
+            title: 'NIP updated successfully!',
+          });
           navigate(`/${newNaddr}`);
         },
         onError: (error) => {
-          toast.error('Failed to update NIP: ' + error.message);
+          toast({
+            title: 'Failed to update NIP',
+            description: error.message,
+            variant: 'destructive',
+          });
         },
       }
     );

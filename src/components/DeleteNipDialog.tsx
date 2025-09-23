@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useDeleteNip } from '@/hooks/useDeleteNip';
 import { NostrEvent } from '@/types/nostr';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/useToast';
 
 interface DeleteNipDialogProps {
   open: boolean;
@@ -23,6 +23,7 @@ interface DeleteNipDialogProps {
 }
 
 export function DeleteNipDialog({ open, onOpenChange, event, title }: DeleteNipDialogProps) {
+  const { toast } = useToast();
   const [reason, setReason] = useState('');
   const { mutate: deleteNip, isPending } = useDeleteNip();
 
@@ -31,12 +32,18 @@ export function DeleteNipDialog({ open, onOpenChange, event, title }: DeleteNipD
       { event, reason: reason.trim() || undefined },
       {
         onSuccess: () => {
-          toast.success('Deletion request published successfully');
+          toast({
+            title: 'Deletion request published',
+          })
           onOpenChange(false);
           setReason('');
         },
         onError: (error) => {
-          toast.error('Failed to publish deletion request: ' + error.message);
+          toast({
+            title: 'Failed to publish deletion request',
+            description: error.message,
+            variant: 'destructive',
+          });
         },
       }
     );
