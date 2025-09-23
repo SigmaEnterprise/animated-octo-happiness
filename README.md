@@ -1,5 +1,9 @@
 # NostrHub
 
+<a href="https://act2.shakespeare.to/clone?url=https://gitlab.com/soapbox-pub/nostrhub.git">
+  <img src="https://act2.shakespeare.to/badge.svg" alt="Edit with Shakespeare" />
+</a>
+
 A website for viewing official Nostr Implementation Possibilities (NIPs) and publishing custom NIPs on the Nostr network.
 
 🌐 **Live Site**: [https://nostrhub.io/](https://nostrhub.io/)
