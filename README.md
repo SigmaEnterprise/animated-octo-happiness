@@ -1,8 +1,6 @@
 # NostrHub
 
-<a href="https://shakespeare.diy/clone?url=https://gitlab.com/soapbox-pub/nostrhub.git">
-  <img src="https://shakespeare.diy/badge.svg" alt="Edit with Shakespeare" />
-</a>
+[![Edit with Shakespeare](https://shakespeare.diy/badge.svg)](https://shakespeare.diy/clone?url=https://gitlab.com/soapbox-pub/nostrhub.git)
 
 A website for viewing official Nostr Implementation Possibilities (NIPs) and publishing custom NIPs on the Nostr network.
 
