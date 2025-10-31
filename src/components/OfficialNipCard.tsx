@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink } from 'lucide-react';
+import { VoteButtons } from '@/components/VoteButtons';
 import type { OfficialNip } from '@/hooks/useOfficialNips';
 
 interface OfficialNipCardProps {
@@ -24,11 +25,11 @@ export function OfficialNipCard({
       <Link to={`/${nip.number}`} className="block h-full">
         <CardContent className="p-3 sm:p-4 card-content h-full flex flex-col">
           <div className="space-y-2 sm:space-y-3 flex flex-col h-full">
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2 flex-wrap">
               <h3 className="font-semibold text-primary group-hover:text-accent transition-colors text-sm sm:text-base leading-tight flex-1 min-w-0">
                 NIP-{nip.number}
               </h3>
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto justify-end">
                 <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs">
                   Official
                 </Badge>
@@ -37,6 +38,9 @@ export function OfficialNipCard({
                     Deprecated
                   </Badge>
                 )}
+                <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                  <VoteButtons nipNumber={nip.number} compact/>
+                </div>
               </div>
             </div>
             
@@ -77,17 +81,22 @@ export function OfficialNipCard({
               <span className="text-xs text-muted-foreground/60 flex-shrink-0">
                 Official Protocol
               </span>
-              <button
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  window.open(`https://github.com/nostr-protocol/nips/blob/master/${nip.number}.md`, '_blank');
-                }}
-              >
-                <ExternalLink className="h-3 w-3" />
-                GitHub
-              </button>
+              <div className="flex items-center gap-2">
+                <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                  <VoteButtons nipNumber={nip.number} />
+                </div>
+                <button
+                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.open(`https://github.com/nostr-protocol/nips/blob/master/${nip.number}.md`, '_blank');
+                  }}
+                >
+                  <ExternalLink className="h-3 w-3" />
+                  GitHub
+                </button>
+              </div>
             </div>
           </div>
         </CardContent>

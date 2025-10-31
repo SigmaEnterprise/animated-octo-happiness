@@ -1,4 +1,5 @@
 import { CustomNipCard } from '@/components/CustomNipCard';
+import { VoteButtons } from '@/components/VoteButtons';
 import { Layout } from '@/components/Layout';
 import { RelaySelector } from '@/components/RelaySelector';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +10,9 @@ import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carouse
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { OfficialNip, useOfficialNips } from '@/hooks/useOfficialNips';
+import { SortFilterBar } from '@/components/SortFilterBar';
+import { useAppConfig } from '@/components/AppProvider';
+import { useNipVotes } from '@/hooks/useNipVotes';
 import { useRecentCustomNips } from '@/hooks/useRecentCustomNips';
 import { useSeoMeta } from '@unhead/react';
 import { AlertTriangle, BookOpen, Plus, Search, Users } from 'lucide-react';
@@ -26,6 +30,7 @@ const Index = () => {
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const carouselRef = useRef<HTMLDivElement>(null);
   const { data: recentNips, isLoading: isLoadingRecent } = useRecentCustomNips();
+  const { config } = useAppConfig();
   const {
     data: officialNips,
     isLoading: isLoadingOfficial,
@@ -61,6 +66,18 @@ const Index = () => {
       kinds.some((kind) => kind.includes(searchTerm))
     );
   });
+
+  // Batch scoring for custom NIPs (client-side)
+  const { data: votesMap } = useNipVotes(filteredCustomNips);
+  const customNipsSorted = (() => {
+    if (!filteredCustomNips) return [] as typeof filteredCustomNips;
+    if (!config.sortByWeightedVotes || !votesMap) return filteredCustomNips;
+    return [...filteredCustomNips].sort((a, b) => {
+      const sa = votesMap[a.id]?.score ?? 0;
+      const sb = votesMap[b.id]?.score ?? 0;
+      return sb - sa;
+    });
+  })();
 
   useEffect(() => {
     const carouselElement = carouselRef.current;
@@ -138,6 +155,11 @@ const Index = () => {
           </div>
         </div>
 
+        {/* Sort & Filter */}
+        <div className="max-w-4xl mx-auto">
+          <SortFilterBar />
+        </div>
+
         {/* Official NIPs - Horizontal Slider */}
         <div className="space-y-4 sm:space-y-6">
           <div className="flex items-center justify-between">
@@ -194,10 +216,15 @@ const Index = () => {
                           <CardContent className="p-4 flex flex-col justify-between h-full">
                             <div className="flex flex-col justify-between h-full">
                               <div>
-                                <h3 className="font-semibold text-primary group-hover:text-accent transition-colors">
-                                  NIP-{nip.number}
-                                </h3>
-                                <p className="text-sm text-muted-foreground group-hover:text-foreground/80 transition-colors line-clamp-2">
+                                <div className="flex items-start justify-between gap-2">
+                                  <h3 className="font-semibold text-primary group-hover:text-accent transition-colors">
+                                    NIP-{nip.number}
+                                  </h3>
+                                  <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                                    <VoteButtons nipNumber={nip.number} compact />
+                                  </div>
+                                </div>
+                                <p className="text-sm text-muted-foreground group-hover:text-foreground/80 transition-colors line-clamp-2 mt-1">
                                   {nip.title}
                                 </p>
                                 {nip.eventKinds && nip.eventKinds.length > 0 && (
@@ -290,8 +317,8 @@ const Index = () => {
                   </CardContent>
                 </Card>
               ))
-            ) : filteredCustomNips && filteredCustomNips.length > 0 ? (
-              filteredCustomNips.map((event) => <CustomNipCard key={event.id} event={event} />)
+            ) : customNipsSorted && customNipsSorted.length > 0 ? (
+              customNipsSorted.map((event) => <CustomNipCard key={event.id} event={event} />)
             ) : recentNips && recentNips.length > 0 && searchTerm ? (
               <div className="col-span-full">
                 <Card className="border-dashed">

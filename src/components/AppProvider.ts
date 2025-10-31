@@ -5,6 +5,8 @@ interface AppConfig {
   relayUrl: string;
   /** Theme preference */
   theme: 'light' | 'dark';
+  /** Sort lists by weighted votes when available */
+  sortByWeightedVotes: boolean;
 }
 
 interface RelayInfo {
@@ -26,6 +28,7 @@ export const RELAY_OPTIONS: RelayInfo[] = [
 const DEFAULT_CONFIG: AppConfig = {
   relayUrl: 'wss://relay.primal.net',
   theme: 'dark',
+  sortByWeightedVotes: false,
 };
 
 interface AppContextType {
