@@ -2,7 +2,7 @@ import { CommentsSection } from '@/components/CommentsSection';
 import { DeleteNipDialog } from '@/components/DeleteNipDialog';
 import { EventSourceDialog } from '@/components/EventSourceDialog';
 import { Layout } from '@/components/Layout';
-import { LikeButton } from '@/components/LikeButton';
+import { VoteButtons } from '@/components/VoteButtons';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { ZapCustomNip } from '@/components/ZapCustomNip';
 import { useSeoMeta } from '@unhead/react';
@@ -163,52 +163,55 @@ function OfficialNipView({ nipNumber }: { nipNumber: string }) {
               Home
             </Link>
           </Button>
-          <TooltipProvider>
-            <div className="flex gap-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => downloadNipAsMarkdown(data!.content, `NIP-${nipNumber}.md`)}
-                  >
-                    <Download className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Download</p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="icon" asChild>
-                    <Link to={`/create?officialFork=${nipNumber}`}>
-                      <GitFork className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Fork</p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="outline" size="icon" asChild>
-                    <a
-                      href={`https://github.com/nostr-protocol/nips/blob/master/${nipNumber}.md`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+          <div className="flex items-center gap-3">
+            <TooltipProvider>
+              <div className="flex gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => downloadNipAsMarkdown(data!.content, `NIP-${nipNumber}.md`)}
                     >
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>View on GitHub</p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
-          </TooltipProvider>
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Download</p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" asChild>
+                      <Link to={`/create?officialFork=${nipNumber}`}>
+                        <GitFork className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Fork</p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" asChild>
+                      <a
+                        href={`https://github.com/nostr-protocol/nips/blob/master/${nipNumber}.md`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>View on GitHub</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            </TooltipProvider>
+            <VoteButtons nipNumber={nipNumber} />
+          </div>
         </div>
 
         <Card className="glass border-primary/20 shadow-lg shadow-primary/5 rounded-none sm:rounded-lg mx-0 sm:mx-0">
@@ -494,7 +497,7 @@ function CustomNipView({ naddr, user }: { naddr: string; user: User | null }) {
                 </div>
               </div>
               <div className="ml-4">
-                <LikeButton event={event} naddr={naddr} />
+                <VoteButtons event={event} />
               </div>
             </div>
 

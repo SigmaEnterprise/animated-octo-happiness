@@ -3,6 +3,7 @@ import { nip19 } from 'nostr-tools';
 import { useSeoMeta } from '@unhead/react';
 import { useAppConfig } from '@/components/AppProvider';
 import { Layout } from '@/components/Layout';
+import { SortFilterBar } from '@/components/SortFilterBar';
 import { CustomNipCard } from '@/components/CustomNipCard';
 import { AppCard } from '@/components/AppCard';
 import { RepositoryCard } from '@/components/RepositoryCard';
@@ -33,6 +34,7 @@ import { useState } from 'react';
 import type { NostrEvent } from '@/types/nostr';
 import type { AppInfo } from '@/hooks/useApps';
 import NotFound from './NotFound';
+import { useNipVotes } from '@/hooks/useNipVotes';
 
 export default function AuthorPage() {
   const { nip19: nip19Param } = useParams<{ nip19: string }>();
@@ -73,6 +75,17 @@ function AuthorView({ pubkey }: { pubkey: string }) {
   const [deletingAppId, setDeletingAppId] = useState<string | null>(null);
   const [deletingRepositoryId, setDeletingRepositoryId] = useState<string | null>(null);
   const { config } = useAppConfig();
+  const { data: votesMap } = useNipVotes(customNips || []);
+
+  const sortedCustomNips = (() => {
+    if (!customNips) return customNips;
+    if (!config.sortByWeightedVotes || !votesMap) return customNips;
+    return [...customNips].sort((a, b) => {
+      const sa = votesMap[a.id]?.score ?? 0;
+      const sb = votesMap[b.id]?.score ?? 0;
+      return sb - sa;
+    });
+  })();
 
   // Check if this is the current user's profile
   const isOwnProfile = user?.pubkey === pubkey;
@@ -384,6 +397,9 @@ function AuthorView({ pubkey }: { pubkey: string }) {
           </Link>
         </Button>
 
+        {/* Sort & Filter */}
+        <SortFilterBar />
+
         {/* Author Profile Card */}
         <Card className="glass border-primary/20 shadow-lg shadow-primary/5 rounded-none md:rounded-lg">
           {bannerImage && (
@@ -608,7 +624,7 @@ function AuthorView({ pubkey }: { pubkey: string }) {
 
                   {hasCustomNips && (
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                      {customNips.map((event) => (
+                      {(sortedCustomNips || customNips).map((event) => (
                         <CustomNipCard
                           key={event.id}
                           event={event}

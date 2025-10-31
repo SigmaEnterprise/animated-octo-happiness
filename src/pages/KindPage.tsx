@@ -11,11 +11,36 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ArrowLeft, FileText, AlertCircle, Hash } from 'lucide-react';
 import type { NostrEvent } from '@/types/nostr';
 import type { OfficialNip } from '@/hooks/useOfficialNips';
+import { SortFilterBar } from '@/components/SortFilterBar';
+import { useAppConfig } from '@/components/AppProvider';
+import { useNipVotes } from '@/hooks/useNipVotes';
 
 export default function KindPage() {
   const { k } = useParams<{ k: string }>();
   const kind = k || '';
   const { data: nips, isLoading, error } = useAllNipsByKind(kind);
+  const { config } = useAppConfig();
+
+  // Batch scoring for custom NIPs only
+  const customEvents: NostrEvent[] = (nips || [])
+    .filter((n) => n.type === 'custom')
+    .map((n) => n.data as NostrEvent);
+  const { data: votesMap } = useNipVotes(customEvents);
+
+  const nipsSorted = (() => {
+    if (!nips) return nips;
+    if (!config.sortByWeightedVotes || !votesMap) return nips;
+    const officials = nips.filter((n) => n.type === 'official');
+    const customs = nips.filter((n) => n.type === 'custom');
+    const customsSorted = [...customs].sort((a, b) => {
+      const ea = a.data as NostrEvent;
+      const eb = b.data as NostrEvent;
+      const sa = votesMap[ea.id]?.score ?? 0;
+      const sb = votesMap[eb.id]?.score ?? 0;
+      return sb - sa;
+    });
+    return [...officials, ...customsSorted];
+  })();
 
   useSeoMeta({
     title: `Kind ${kind} NIPs | NostrHub`,
@@ -42,6 +67,9 @@ export default function KindPage() {
           <p className="text-muted-foreground">
             Official and custom NIPs that define event kind {kind}
           </p>
+
+          {/* Sort & Filter */}
+          <SortFilterBar />
 
           {isLoading ? (
             <div className="space-y-4">
@@ -70,9 +98,9 @@ export default function KindPage() {
                 Failed to load NIPs for kind {kind}. Please try again.
               </AlertDescription>
             </Alert>
-          ) : nips && nips.length > 0 ? (
+          ) : nipsSorted && nipsSorted.length > 0 ? (
             <div className="space-y-4">
-              {nips.map((nipResult) => {
+              {nipsSorted.map((nipResult) => {
                 if (nipResult.type === 'official') {
                   const officialNip = nipResult.data as OfficialNip;
                   return (
