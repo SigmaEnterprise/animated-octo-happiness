@@ -7,6 +7,7 @@ import { nip19 } from 'nostr-tools';
 import { NostrEvent } from '@/types/nostr';
 import { genUserName } from '@/lib/genUserName';
 import { GitFork } from 'lucide-react';
+import { VoteButtons } from '@/components/VoteButtons';
 import { useAppConfig } from './AppProvider';
 
 /**
@@ -141,6 +142,9 @@ export function CustomNipCard({
                     Fork
                   </Badge>
                 )}
+                <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                  <VoteButtons event={event} compact />
+                </div>
 
                 {actions && (
                   <div onClick={(e) => {
