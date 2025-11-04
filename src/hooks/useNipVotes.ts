@@ -82,7 +82,7 @@ export function useNipVotes(targets: Array<NostrEvent | number>, options?: NipVo
 export function useNipVotes(targetOrTargets: NostrEvent | number | Array<NostrEvent | number> | undefined, options?: NipVoteOptions) {
   const { nostr } = useNostr();
   const queryClient = useQueryClient();
-  const { getRating, loadRatings, providerPubkey } = useTrustedAssertions();
+  const { getRating, loadRatings, providerPubkey, providerLoading } = useTrustedAssertions();
 
   const opts = { ...DEFAULT_OPTIONS, ...(options ?? {}) };
 
@@ -368,7 +368,9 @@ export function useNipVotes(targetOrTargets: NostrEvent | number | Array<NostrEv
       }
       return out;
     },
-    enabled: targets.length > 0,
+    // Avoid initial flicker: wait until TA provider is resolved so ratings can be loaded
+    // Still allow running when no provider exists (will yield zeros), UI can decide how to display
+    enabled: targets.length > 0 && !providerLoading,
     staleTime: opts.staleTime,
   });
 }

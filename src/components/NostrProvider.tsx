@@ -20,12 +20,19 @@ const NostrProvider: React.FC<NostrProviderProps> = (props) => {
   // Use refs so the pool always has the latest data
   const relayUrl = useRef<string>(config.relayUrl);
   const available = useRef(availableRelays);
+  // Track first render to avoid resetting queries on initial mount
+  const didMount = useRef(false);
 
   // Update refs when config changes
   useEffect(() => {
     relayUrl.current = config.relayUrl;
     available.current = availableRelays;
-    queryClient.resetQueries();
+    
+    if (didMount.current) {
+      queryClient.resetQueries();
+    } else {
+      didMount.current = true;
+    }
   }, [config.relayUrl, availableRelays, queryClient]);
 
   // Initialize NPool only once

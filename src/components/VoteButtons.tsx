@@ -35,12 +35,15 @@ export function VoteButtons({ event, nipNumber, className, compact = false }: Vo
   const up = votes?.upCount ?? 0;
   const down = votes?.downCount ?? 0;
   // const score = data?.score ?? 0;
-  const scoreDisplay = isLoading ? '—' : formatScore((votes?.upCount ?? 0) - (votes?.downCount ?? 0));
+  const pending = isLoading || !votes;
+  const scoreDisplay = pending ? '—' : formatScore((votes?.upCount ?? 0) - (votes?.downCount ?? 0));
+  const upDisplay = pending ? '—' : formatCount(up);
+  const downDisplay = pending ? '—' : formatCount(down);
 
   const myPub = user?.pubkey;
   const isUpvoter = !!myPub && !!votes?.upVoters?.includes(myPub);
   const isDownvoter = !!myPub && !!votes?.downVoters?.includes(myPub);
-  const canVote = !!user && !isPending && !isLoading && !isUpvoter && !isDownvoter;
+  const canVote = !!user && !isPending && !pending && !isUpvoter && !isDownvoter;
 
   return (
     <div className={`flex items-center gap-2 ${className ?? ''}`}>
@@ -68,7 +71,7 @@ export function VoteButtons({ event, nipNumber, className, compact = false }: Vo
                 <p>Up Vote this NIP</p>
               </TooltipContent>
             </Tooltip>
-            <span className="text-sm font-medium">{formatCount(up)}</span>
+            <span className="text-sm font-medium">{upDisplay}</span>
           </Button>
           <Button
             variant="ghost"
@@ -89,7 +92,7 @@ export function VoteButtons({ event, nipNumber, className, compact = false }: Vo
                 <p>Down Vote this NIP</p>
               </TooltipContent>
             </Tooltip>
-            <span className="text-sm font-medium">{formatCount(down)}</span>
+            <span className="text-sm font-medium">{downDisplay}</span>
           </Button>
           {/* <span className="text-xs text-muted-foreground">of {totalInt}</span> */}
         </>
