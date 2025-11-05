@@ -11,8 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { OfficialNip, useOfficialNips } from '@/hooks/useOfficialNips';
 import { SortFilterBar } from '@/components/SortFilterBar';
-import { useAppConfig } from '@/components/AppProvider';
-import { useNipVotes } from '@/hooks/useNipVotes';
+import { useSortByNipVotes } from '@/hooks/useSortByNipVotes';
 import { useRecentCustomNips } from '@/hooks/useRecentCustomNips';
 import { useSeoMeta } from '@unhead/react';
 import { AlertTriangle, BookOpen, Plus, Search, Users } from 'lucide-react';
@@ -30,7 +29,6 @@ const Index = () => {
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
   const carouselRef = useRef<HTMLDivElement>(null);
   const { data: recentNips, isLoading: isLoadingRecent } = useRecentCustomNips();
-  const { config } = useAppConfig();
   const {
     data: officialNips,
     isLoading: isLoadingOfficial,
@@ -67,17 +65,11 @@ const Index = () => {
     );
   });
 
-  // Batch scoring for custom NIPs (client-side)
-  const { data: votesMap } = useNipVotes(filteredCustomNips);
-  const customNipsSorted = (() => {
-    if (!filteredCustomNips) return [] as typeof filteredCustomNips;
-    if (!config.sortByWeightedVotes || !votesMap) return filteredCustomNips;
-    return [...filteredCustomNips].sort((a, b) => {
-      const sa = votesMap[a.id]?.score ?? 0;
-      const sb = votesMap[b.id]?.score ?? 0;
-      return sb - sa;
-    });
-  })();
+  // Centralized sorting by trusted votes
+  const { sorted: customNipsSorted } = useSortByNipVotes({
+    items: filteredCustomNips,
+    getCustomEvent: (ev) => ev,
+  });
 
   useEffect(() => {
     const carouselElement = carouselRef.current;

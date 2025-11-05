@@ -20,10 +20,10 @@ function formatCount(n: number): string {
   return n.toString();
 }
 
-function formatScore(n: number): string {
-  const s = (Math.round(n * 10) / 10).toFixed(1);
-  return s.endsWith('.0') ? s.slice(0, -2) : s;
-}
+// function formatScore(n: number): string {
+//   const s = (Math.round(n * 10) / 10).toFixed(1);
+//   return s.endsWith('.0') ? s.slice(0, -2) : s;
+// }
 
 export function VoteButtons({ event, nipNumber, className, compact = false }: VoteButtonsProps) {
   const { user } = useCurrentUser();
@@ -32,11 +32,11 @@ export function VoteButtons({ event, nipNumber, className, compact = false }: Vo
   const { data: votes, isLoading } = useNipVotes(target);
   const { mutate: vote, isPending } = useVoteOnNip();
 
-  const up = votes?.upCount ?? 0;
-  const down = votes?.downCount ?? 0;
-  // const score = data?.score ?? 0;
+  const up = votes?.upVoters.length ?? 0;
+  const down = votes?.downVoters.length ?? 0;
+  // const score = (votes?.upCount ?? 0) + (votes?.downCount ?? 0);
   const pending = isLoading || !votes;
-  const scoreDisplay = pending ? '—' : formatScore((votes?.upCount ?? 0) - (votes?.downCount ?? 0));
+  const scoreDisplay = pending ? '—' : votes?.score ?? 0; //formatScore((votes?.upCount ?? 0) - (votes?.downCount ?? 0));
   const upDisplay = pending ? '—' : formatCount(up);
   const downDisplay = pending ? '—' : formatCount(down);
 
