@@ -21,8 +21,8 @@ export default function Nip19Page() {
     return <NotFound />;
   }
 
-  // Check if it's an official NIP (2-character hex string)
-  const isOfficialNip = /^[0-9A-F]{2}$/i.test(nip19Param);
+  // Check if it's an official NIP (hex string)
+  const isOfficialNip = /^[0-9A-F]+$/i.test(nip19Param);
   
   if (isOfficialNip) {
     // It's an official NIP, render directly
