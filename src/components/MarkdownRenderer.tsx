@@ -44,9 +44,20 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
           // Custom link handling to open external links in new tab
           a: ({ href, children, ...props }) => {
             const isExternal = href?.startsWith('http');
+            
+            // Transform NIP markdown links (e.g., "65.md" -> "/65")
+            let transformedHref = href;
+            if (href && !isExternal) {
+              // Match pattern like "XX.md" where XX is any hex number (NIP number)
+              const nipLinkMatch = href.match(/^([0-9A-F]+)\.md$/i);
+              if (nipLinkMatch) {
+                transformedHref = `/${nipLinkMatch[1]}`;
+              }
+            }
+            
             return (
               <a
-                href={href}
+                href={transformedHref}
                 target={isExternal ? '_blank' : undefined}
                 rel={isExternal ? 'noopener noreferrer' : undefined}
                 className="text-accent hover:text-accent/80 underline transition-colors duration-200"
