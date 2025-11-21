@@ -34,7 +34,7 @@ import { useState } from 'react';
 import type { NostrEvent } from '@/types/nostr';
 import type { AppInfo } from '@/hooks/useApps';
 import NotFound from './NotFound';
-import { useNipVotes } from '@/hooks/useNipVotes';
+import { useSortByNipVotes } from '@/hooks/useSortByNipVotes';
 
 export default function AuthorPage() {
   const { nip19: nip19Param } = useParams<{ nip19: string }>();
@@ -75,17 +75,10 @@ function AuthorView({ pubkey }: { pubkey: string }) {
   const [deletingAppId, setDeletingAppId] = useState<string | null>(null);
   const [deletingRepositoryId, setDeletingRepositoryId] = useState<string | null>(null);
   const { config } = useAppConfig();
-  const { data: votesMap } = useNipVotes(customNips || []);
-
-  const sortedCustomNips = (() => {
-    if (!customNips) return customNips;
-    if (!config.sortByWeightedVotes || !votesMap) return customNips;
-    return [...customNips].sort((a, b) => {
-      const sa = votesMap[a.id]?.score ?? 0;
-      const sb = votesMap[b.id]?.score ?? 0;
-      return sb - sa;
-    });
-  })();
+  const { sorted: sortedCustomNips } = useSortByNipVotes({
+    items: customNips,
+    getCustomEvent: (ev) => ev,
+  });
 
   // Check if this is the current user's profile
   const isOwnProfile = user?.pubkey === pubkey;

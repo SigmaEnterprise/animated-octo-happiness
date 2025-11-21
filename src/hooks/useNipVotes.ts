@@ -12,7 +12,7 @@ export interface NipVotesData {
   total: number; // total number of reaction events retrieved (after filtering deletions)
   upVoterWeights: number; // sum of ratings for upVoters
   downVoterWeights: number; // sum of ratings for downVoters
-  score: number; // (upVoterWeights / upVoters.length) - (downVoterWeights / downVoters.length)
+  score: number; // number of trusted voters (upCount + downCount)
 }
 
 export type NipVotesMap = Record<string, NipVotesData>;
@@ -76,7 +76,32 @@ function chunk<T>(arr: T[], size: number): T[][] {
 
 type Filter = { kinds: number[]; limit?: number } & { [K in `#${string}`]?: string[] };
 
-// Overloads
+/**
+ * Requests reaction (kind 17) events for one or more NIPs, calculates trust scores, and caches a map of weighted votes.
+ *
+ * Overloads:
+ * - useNipVotes(target: NostrEvent | number | undefined, options?): UseQueryResult<NipVotesData>
+ * - useNipVotes(targets: Array<NostrEvent | number>, options?): UseQueryResult<NipVotesMap>
+ *
+ * Targets:
+ * - NostrEvent: must be addressable (kind >= 30000) and include a 'd' tag. Invalid single inputs throw.
+ * - number: official NIP number (e.g., 1, 19). Legacy kind-17 URL mapping is supported for votes.
+ *
+ * Options (NipVoteOptions):
+ * - chunkSize: number of IDs per filter chunk (default 300)
+ * - maxConcurrent: concurrent relay query calls (default 4)
+ * - timeoutMs: abort timeout per call in ms (default 10_000)
+ * - staleTime: react-query staleTime in ms (default 30_000)
+ * - legacyRepoUrl: base URL for legacy official NIP docs (default GitHub NIPs repo)
+ *
+ * Returns:
+ * - For a single target: NipVotesData with up/down voters, counts, weights, total, and a weighted 'score'.
+ * - For multiple targets: NipVotesMap keyed by event.id or 'nip:<number>'.
+ *
+ * Notes:
+ * - Ratings are provided by useTrustedAssertions.
+ * - Uses default values when data is not available.
+ */
 export function useNipVotes(target: NostrEvent | number | undefined, options?: NipVoteOptions): UseQueryResult<NipVotesData>;
 export function useNipVotes(targets: Array<NostrEvent | number>, options?: NipVoteOptions): UseQueryResult<NipVotesMap>;
 export function useNipVotes(targetOrTargets: NostrEvent | number | Array<NostrEvent | number> | undefined, options?: NipVoteOptions) {
@@ -349,9 +374,10 @@ export function useNipVotes(targetOrTargets: NostrEvent | number | Array<NostrEv
           downVoterWeights += w;
           if (w >= THRESHOLD_RANK) downCount += 1;
         }
-        const upAvg = upVoters.length ? upVoterWeights / upVoters.length : 0;
-        const downAvg = downVoters.length ? downVoterWeights / downVoters.length : 0;
-        const score = upAvg - downAvg;
+        // const upAvg = upVoters.length ? upVoterWeights / upVoters.length : 0;
+        // const downAvg = downVoters.length ? downVoterWeights / downVoters.length : 0;
+        const score = upCount + downCount;
+
         return { upVoters, downVoters, upCount, downCount, total: entry.total, upVoterWeights, downVoterWeights, score };
       };
 
