@@ -14,16 +14,8 @@ interface VoteButtonsProps {
 }
 
 function formatCount(n: number): string {
-  // Show with 1 decimal, trim trailing .0
-  // const s = (Math.round(n * 10) / 10).toFixed(1);
-  // return s.endsWith('.0') ? s.slice(0, -2) : s;
   return n.toString();
 }
-
-// function formatScore(n: number): string {
-//   const s = (Math.round(n * 10) / 10).toFixed(1);
-//   return s.endsWith('.0') ? s.slice(0, -2) : s;
-// }
 
 export function VoteButtons({ event, nipNumber, className, compact = false }: VoteButtonsProps) {
   const { user } = useCurrentUser();
@@ -36,7 +28,7 @@ export function VoteButtons({ event, nipNumber, className, compact = false }: Vo
   const down = votes?.downVoters.length ?? 0;
   // const score = (votes?.upCount ?? 0) + (votes?.downCount ?? 0);
   const pending = isLoading || !votes;
-  const scoreDisplay = pending ? '—' : votes?.score ?? 0; //formatScore((votes?.upCount ?? 0) - (votes?.downCount ?? 0));
+  const scoreDisplay = pending ? '—' : votes?.score ?? 0; 
   const upDisplay = pending ? '—' : formatCount(up);
   const downDisplay = pending ? '—' : formatCount(down);
 
@@ -94,7 +86,6 @@ export function VoteButtons({ event, nipNumber, className, compact = false }: Vo
             </Tooltip>
             <span className="text-sm font-medium">{downDisplay}</span>
           </Button>
-          {/* <span className="text-xs text-muted-foreground">of {totalInt}</span> */}
         </>
       )}
       {/* Display total in all views */}
