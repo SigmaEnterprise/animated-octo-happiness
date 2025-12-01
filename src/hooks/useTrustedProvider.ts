@@ -1,11 +1,35 @@
 import { useQuery } from '@tanstack/react-query';
-import { NPool, NRelay1, type NostrFilter, type NostrEvent } from '@nostrify/nostrify';
+import { type NostrFilter, type NostrEvent } from '@nostrify/nostrify';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { nip19 } from 'nostr-tools';
 import { useAppConfig } from '@/components/AppProvider';
+import { useNostr } from '@nostrify/react';
 export interface TrustedProvider {
   providerPubkey: string | null;
   relay: string | null;
+}
+
+// Use the app-wide pool (from NostrProvider) to query a single selected relay,
+// matching the behavior before commit c03b8af.
+async function fetchLatestTrustedProvider(
+  nostr: { query: (filters: NostrFilter[], opts: { signal: AbortSignal }) => Promise<NostrEvent[]> },
+  authorHex: string,
+  signal: AbortSignal,
+): Promise<TrustedProvider | null> {
+  const events: NostrEvent[] = await nostr.query(
+    [
+      {
+        kinds: [10040],
+        authors: [authorHex],
+        limit: 5,
+      },
+    ],
+    { signal },
+  );
+  console.debug('[TP] 10040 events for author', authorHex, events);
+  const latest = events.sort((a, b) => b.created_at - a.created_at)[0];
+  console.debug('[TP] chosen latest 10040', latest);
+  return latest ? parseProviderFrom10040(latest) : null;
 }
 
 function persistTaRelay(relay: string | null) {
@@ -76,32 +100,10 @@ function parseProviderFrom10040(event: NostrEvent): TrustedProvider | null {
   return null;
 }
 
-interface NostrLike {
-  query: (filters: NostrFilter[], opts: { signal: AbortSignal }) => Promise<NostrEvent[]>;
-}
-
-async function fetchLatestTrustedProvider(
-  nostr: NostrLike,
-  authorHex: string,
-  signal: AbortSignal,
-): Promise<TrustedProvider | null> {
-  const events: NostrEvent[] = await nostr.query(
-    [
-      {
-        kinds: [10040],
-        authors: [authorHex],
-        limit: 5,
-      },
-    ],
-    { signal },
-  );
-  // Use ONLY the most recently published TA provider preferences
-  const latest = events.sort((a, b) => b.created_at - a.created_at)[0];
-  return latest ? parseProviderFrom10040(latest) : null;
-}
 
 export function useTrustedProvider() {
   const { user } = useCurrentUser();
+  const { nostr } = useNostr();
   const { availableRelays, config } = useAppConfig();
 
   return useQuery<TrustedProvider>({
@@ -135,18 +137,10 @@ export function useTrustedProvider() {
         // ignore
         void 0;
       }
-      const discoveryRelays = Array.from(discoverySet);
-      const broadcastPool = new NPool({
-        open(url: string) { return new NRelay1(url); },
-        reqRouter(filters: NostrFilter[]) {
-          return new Map(discoveryRelays.map((url) => [url, filters]));
-        },
-        eventRouter() { return discoveryRelays; },
-      });
 
       // 1) Try user's own preference (kind 10040 authored by user)
       if (user?.pubkey) {
-        const fromUser = await fetchLatestTrustedProvider(broadcastPool, user.pubkey, signal);
+        const fromUser = await fetchLatestTrustedProvider(nostr, user.pubkey, signal);
         if (fromUser) {
           console.log('Using user TA preferences', fromUser);
           persistTaRelay(fromUser.relay ?? null);
@@ -159,7 +153,7 @@ export function useTrustedProvider() {
       // 2) Try app's default preference
       const appHex = decodeNpubToHex(APP_OWNER_NPUB);
       if (appHex) {
-        const fromApp = await fetchLatestTrustedProvider(broadcastPool, appHex, signal);
+        const fromApp = await fetchLatestTrustedProvider(nostr, appHex, signal);
         if (fromApp) {
           console.log('Using app TA preferences', fromApp);
           persistTaRelay(fromApp.relay ?? null);
@@ -172,7 +166,7 @@ export function useTrustedProvider() {
       // 3) Fallback to app owner's published preference
       const ownerHex = decodeNpubToHex(APP_DEMO_NPUB);
       if (ownerHex) {
-        const fromOwner = await fetchLatestTrustedProvider(broadcastPool, ownerHex, signal);
+        const fromOwner = await fetchLatestTrustedProvider(nostr, ownerHex, signal);
         if (fromOwner) {
           console.log('Using app owner TA preferences', fromOwner);
           persistTaRelay(fromOwner.relay ?? null);
