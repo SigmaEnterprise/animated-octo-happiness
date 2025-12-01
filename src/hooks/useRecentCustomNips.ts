@@ -10,7 +10,10 @@ export function useRecentCustomNips() {
       const events = await nostr.query(
         [{
           kinds: [30817],
-          limit: 20,
+          // TODO : instead of an arbitrary limit, 
+          // we should use a WoT filter to only get reliable NIP proposals
+          // as well as pagination to help navigate long lists.
+          limit: 100,
         }],
         { signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) }
       );
