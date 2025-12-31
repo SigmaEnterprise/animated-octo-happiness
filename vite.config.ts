@@ -19,7 +19,7 @@ export default defineConfig(() => ({
   },
   plugins: [
     react(),
-    process.env.PRERENDER ? prerender({
+    ...(process.env.PRERENDER ? [prerender({
       routes: [
         "/",
         "/apps",
@@ -123,7 +123,7 @@ export default defineConfig(() => ({
         // Apps
         "/apps/t/mkstack",
       ],
-    }) : null,
+    })] : []),
   ],
   test: {
     globals: true,
